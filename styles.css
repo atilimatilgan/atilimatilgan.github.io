@@ -425,7 +425,11 @@ body {
 }
 
 .publication {
-    padding: 30px;
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    column-gap: 1rem;
+    align-items: start;
+    padding: 24px 30px;
     border-bottom: 1px solid #eee;
     transition: background-color 0.3s ease;
 }
@@ -434,42 +438,63 @@ body {
     background-color: #f8f8f8;
 }
 
-.publication__header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
-}
-
 .publication__icon {
-    font-size: 1.5rem;
-    color: #666;
-    margin-top: 0.2rem;
+    font-size: 1.25rem;
+    color: #888;
+    margin-top: 0.25rem;
     width: 24px;
     text-align: center;
 }
 
-/* Kitap bölümleri için farklı ikon */
-.publication[data-tags="book-chapter"] .publication__icon::before {
-    content: "\f518";
-    /* fa-book-open ikonu */
+/* APA 7 reference with hanging indent */
+.publication__ref {
+    padding-left: 2em;
+    text-indent: -2em;
+    line-height: 1.65;
+    color: #555;
+    overflow-wrap: anywhere;
 }
 
-.publication__title {
-    font-size: 1.1rem;
-    font-weight: 600;
+.publication__ref strong {
     color: var(--text-color);
+    font-weight: 700;
 }
 
-.publication__authors {
-    color: #666;
-    margin-bottom: 5px;
+.publication__ref-title {
+    color: var(--text-color);
+    font-weight: 600;
 }
 
-.publication__journal {
-    color: #888;
-    font-style: italic;
-    margin-bottom: 10px;
+.publication__doi {
+    color: #1a5fb4;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(26, 95, 180, 0.3);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.publication__doi:hover,
+.publication__doi:focus-visible {
+    color: #0b3d7a;
+    border-bottom-color: currentColor;
+}
+
+.publication__doi i {
+    text-indent: 0;
+    font-size: 0.7em;
+    margin-left: 0.35em;
+    vertical-align: 0.1em;
+}
+
+@media (max-width: 768px) {
+    .publication {
+        grid-template-columns: 1fr;
+        row-gap: 0.5rem;
+        padding: 20px 16px;
+    }
+
+    .publication__icon {
+        text-align: left;
+    }
 }
 
 .publication__citations {
