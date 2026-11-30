@@ -311,81 +311,148 @@ body {
     color: #000;
 }
 
-/* Intro bölümü stilleri */
-.intro__title {
-    text-align: center;
-    margin-bottom: 30px;
-    font-size: 2rem;
-    font-weight: 700;
-}
-
+/* Intro bölümü stilleri: TR | EN iki sütun, ortada dikey çizgi.
+   Başlık ve her paragraf iki dilde aynı satırdan başlar (subgrid). */
 .intro__content {
-    display: flex;
-    gap: 0;
-    align-items: flex-start;
-    border-radius: 8px;
-    background: #fff;
-    border-bottom: 2px solid #000;
-    margin-bottom: 30px;
-    padding-bottom: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    row-gap: 16px;
+    margin: 8px 0 30px;
 }
 
 .intro__text {
-    flex: 1;
-    font-size: 1.1rem;
-    line-height: 1.6;
-    padding: 20px 30px;
+    display: grid;
+    grid-row: 1 / span 4;
+    grid-template-rows: subgrid;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--notion-text-color);
+    padding: 12px 40px 0;
 }
 
 .intro__text--tr {
     text-align: right;
+    padding-left: 8px;
 }
 
 .intro__text--en {
     text-align: left;
+    padding-right: 8px;
 }
 
-.intro__divider {
-    width: 2px;
-    height: 100%;
-    align-self: stretch;
-    background: #000000;
+.section .intro__text p {
     margin: 0;
-    border-radius: 1px;
-    box-shadow: -1px 0 2px rgba(0, 0, 0, 0.1), 1px 0 2px rgba(0, 0, 0, 0.1);
-    position: relative;
-    opacity: 0.8;
 }
 
-.intro__divider::before,
-.intro__divider::after {
+/* Ortadaki dikey çizgi: uçlara doğru solan ince hat */
+.intro__divider {
+    grid-row: 1 / span 4;
+    width: 1px;
+    background: linear-gradient(to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.3) 10%,
+        rgba(0, 0, 0, 0.3) 90%,
+        transparent 100%);
+}
+
+/* Karşılama başlığı */
+.intro__greeting {
+    padding-bottom: 20px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--divider-color);
+}
+
+.section .intro__heading {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #111;
+    margin-bottom: 14px;
+}
+
+/* Başlık altında çizgiye doğru duran kısa vurgu çizgisi */
+.intro__heading::after {
     content: '';
-    position: absolute;
-    left: 50%;
-    width: 6px;
-    height: 6px;
-    background: #000;
-    border-radius: 50%;
-    transform: translateX(-50%);
+    display: block;
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: #7cc4ea;
+    margin-top: 12px;
 }
 
-.intro__divider::before {
-    top: -3px;
+.intro__text--tr .intro__heading::after {
+    margin-left: auto;
 }
 
-.intro__divider::after {
-    bottom: -3px;
+.section .intro__lead {
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: #666;
 }
 
-.intro__text p {
-    margin-bottom: 15px;
+/* Orta genişlikler: yan yana kalır, boşluklar ve yazı biraz küçülür */
+@media (max-width: 1100px) {
+    .intro__text {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .intro__text--tr {
+        padding-left: 0;
+    }
+
+    .intro__text--en {
+        padding-right: 0;
+    }
+
+    .section .intro__heading {
+        font-size: 1.9rem;
+    }
+
+    .section .intro__lead {
+        font-size: 1rem;
+    }
 }
 
-/* Yeni: Intro Başlık Stili */
-.intro__heading {
-    font-size: 2rem;
-    font-weight: bold;
-    margin-bottom: 20px;
+/* Yalnızca telefon genişliğinde: sütunlar alt alta, çizgi yataya döner */
+@media (max-width: 560px) {
+    .intro__content {
+        grid-template-columns: 1fr;
+        grid-template-rows: none;
+    }
+
+    .intro__text,
+    .intro__divider {
+        grid-row: auto;
+    }
+
+    .intro__text {
+        display: block;
+        text-align: left;
+        padding: 8px 4px 0;
+    }
+
+    .section .intro__text p {
+        margin-bottom: 14px;
+    }
+
+    .intro__text--tr .intro__heading::after {
+        margin-left: 0;
+    }
+
+    .intro__divider {
+        width: auto;
+        height: 1px;
+        margin: 10px 0;
+        background: linear-gradient(to right,
+            transparent, rgba(0, 0, 0, 0.3) 15%,
+            rgba(0, 0, 0, 0.3) 85%, transparent);
+    }
 }
 
 /* Publications Styles */
