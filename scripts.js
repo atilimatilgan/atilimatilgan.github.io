@@ -78,28 +78,66 @@ if (blogTags.length > 0 && postPreviews.length > 0) {
     });
 }
 
-// Publications filtering code
-const publicationTags = document.querySelectorAll('.tag');
-const publicationItems = document.querySelectorAll('.publication');
+// Publications: filtre + yıllara göre gruplama.
+// Yıl, kaynakçadaki "(YYYY" kısmından okunur; "in press" gibi yılı olmayanlar
+// için <article data-year="..."> ile elle verilebilir.
+const publicationsList = document.querySelector('.publications__list');
 
-if (publicationTags.length > 0 && publicationItems.length > 0) {
-    publicationTags.forEach(tagBtn => {
-        tagBtn.addEventListener('click', () => {
-            publicationTags.forEach(btn => btn.classList.remove('active'));
-            tagBtn.classList.add('active');
-            
-            const filter = tagBtn.getAttribute('data-tag');
-            
-            publicationItems.forEach(item => {
-                const itemTags = item.getAttribute('data-tags');
-                if (filter === 'all' || itemTags.includes(filter)) {
-                    item.style.display = '';
-                } else {
-                    item.style.display = 'none';
-                }
+if (publicationsList) {
+    const pubItems = Array.from(publicationsList.querySelectorAll('.publication'));
+    const pubTags = document.querySelectorAll('.publications .tag');
+
+    pubItems.forEach(item => {
+        if (!item.dataset.year) {
+            const ref = item.querySelector('.publication__ref');
+            const match = ref ? ref.textContent.match(/\((\d{4})/) : null;
+            item.dataset.year = match ? match[1] : String(new Date().getFullYear());
+        }
+    });
+
+    const renderPublications = filter => {
+        const byYear = new Map();
+        pubItems
+            .filter(item => filter === 'all' || item.dataset.tags.split(' ').includes(filter))
+            .forEach(item => {
+                const year = item.dataset.year;
+                if (!byYear.has(year)) byYear.set(year, []);
+                byYear.get(year).push(item);
             });
+
+        const fragment = document.createDocumentFragment();
+        [...byYear.keys()]
+            .sort((a, b) => Number(b) - Number(a))
+            .forEach(year => {
+                const items = byYear.get(year);
+                const section = document.createElement('section');
+                section.className = 'pub-year';
+                section.setAttribute('aria-labelledby', `pub-year-${year}`);
+                section.innerHTML = `
+                    <header class="pub-year__header">
+                        <h2 class="pub-year__label" id="pub-year-${year}">${year}</h2>
+                    </header>
+                    <div class="pub-year__items"></div>`;
+                const list = section.querySelector('.pub-year__items');
+                items.forEach(item => list.appendChild(item));
+                fragment.appendChild(section);
+            });
+
+        publicationsList.replaceChildren(fragment);
+    };
+
+    pubTags.forEach(tagBtn => {
+        tagBtn.addEventListener('click', () => {
+            pubTags.forEach(btn => {
+                btn.classList.toggle('active', btn === tagBtn);
+                btn.setAttribute('aria-pressed', btn === tagBtn ? 'true' : 'false');
+            });
+            renderPublications(tagBtn.dataset.tag);
         });
     });
+
+    const activeTag = document.querySelector('.publications .tag.active');
+    renderPublications(activeTag ? activeTag.dataset.tag : 'all');
 }
 
 // Yardımcı fonksiyonlar: öğeyi gizle/göster
