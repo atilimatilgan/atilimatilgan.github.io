@@ -577,6 +577,88 @@ body {
     }
 }
 
+/* Yıllara göre gruplanmış yayın listesi */
+.publications .tag i {
+    margin-right: 7px;
+    font-size: 0.85em;
+    opacity: 0.75;
+}
+
+.pub-year {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 8px;
+    border-top: 1px solid #e4e4e4;
+    animation: pubYearIn 0.35s ease both;
+}
+
+.pub-year:first-child {
+    border-top: none;
+}
+
+/* Yıl etiketi kaydırırken solda sabit kalır */
+.pub-year__header {
+    position: sticky;
+    top: 64px;
+    align-self: start;
+    padding: 24px 0 12px 4px;
+}
+
+.publications .pub-year__label {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #111;
+}
+
+/* Yılın altında kısa vurgu çizgisi (ana sayfadaki başlıklarla aynı dil) */
+.pub-year__label::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: #7cc4ea;
+    margin-top: 8px;
+}
+
+.pub-year__items .publication:last-child {
+    border-bottom: none;
+}
+
+@keyframes pubYearIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub-year { animation: none; }
+}
+
+@media (max-width: 768px) {
+    .pub-year {
+        grid-template-columns: 1fr;
+    }
+
+    .pub-year__header {
+        top: 48px;
+        z-index: 1;
+        padding: 14px 4px 10px;
+        background: #fff;
+        border-bottom: 1px solid #eee;
+    }
+
+    .publications .pub-year__label {
+        font-size: 1.35rem;
+    }
+
+    .pub-year__label::after {
+        display: none;
+    }
+}
+
 .publication__citations {
     display: inline-block;
     padding: 4px 8px;

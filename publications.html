@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yayınlar - Atılım Atılgan</title>
-    <link rel="stylesheet" href="styles.css?v=1.4">
+    <link rel="stylesheet" href="styles.css?v=2.0">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
@@ -67,14 +67,14 @@
             </section>
 
             <div class="blog__tags">
-                <button class="tag active" data-tag="all">All</button>
-                <button class="tag" data-tag="article">Article</button>
-                <button class="tag" data-tag="book-chapter">Book Chapter</button>
-                <button class="tag" data-tag="oral-presentation">Oral Presentation</button>
+                <button class="tag active" data-tag="all" aria-pressed="true"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>All</button>
+                <button class="tag" data-tag="article" aria-pressed="false"><i class="fa-solid fa-file-lines" aria-hidden="true"></i>Article</button>
+                <button class="tag" data-tag="book-chapter" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Book Chapter</button>
+                <button class="tag" data-tag="oral-presentation" aria-pressed="false"><i class="fa-solid fa-microphone" aria-hidden="true"></i>Oral Presentation</button>
             </div>
 
             <div class="publications__list">
-                <article class="publication" data-tags="article">
+                <article class="publication" data-tags="article" data-year="2026">
                     <i class="publication__icon fa-solid fa-file-lines" aria-hidden="true"></i>
                     <p class="publication__ref"><strong>Atılgan, A.</strong>, Torun Topçu, M., Erinç, M., &amp; Kalcıoğlu, M. T. (in press). <span class="publication__ref-title">The role of clinician-corrected AutoART in MED-EL cochlear implant programming</span>. <i>International Journal of Audiology</i>.</p>
                 </article>
@@ -213,7 +213,7 @@
             </div>
         </main>
     </div>
-    <script src="scripts.js"></script>
+    <script src="scripts.js?v=2.0"></script>
 </body>
 
 </html>
