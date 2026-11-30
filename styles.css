@@ -317,18 +317,18 @@ body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
     grid-template-rows: repeat(4, auto);
-    row-gap: 16px;
-    margin: 8px 0 30px;
+    row-gap: 10px;
+    margin: 0 0 20px;
 }
 
 .intro__text {
     display: grid;
     grid-row: 1 / span 4;
     grid-template-rows: subgrid;
-    font-size: 1rem;
-    line-height: 1.7;
+    font-size: 0.92rem;
+    line-height: 1.55;
     color: var(--notion-text-color);
-    padding: 12px 40px 0;
+    padding: 4px 36px 0;
 }
 
 .intro__text--tr {
@@ -358,18 +358,16 @@ body {
 
 /* Karşılama başlığı */
 .intro__greeting {
-    padding-bottom: 20px;
-    margin-bottom: 8px;
-    border-bottom: 1px solid var(--divider-color);
+    margin-bottom: 6px;
 }
 
 .section .intro__heading {
-    font-size: 2.2rem;
+    font-size: 1.9rem;
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
     color: #111;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 
 /* Başlık altında çizgiye doğru duran kısa vurgu çizgisi */
@@ -380,7 +378,7 @@ body {
     height: 3px;
     border-radius: 2px;
     background: #7cc4ea;
-    margin-top: 12px;
+    margin-top: 8px;
 }
 
 .intro__text--tr .intro__heading::after {
@@ -388,16 +386,16 @@ body {
 }
 
 .section .intro__lead {
-    font-size: 1.05rem;
-    line-height: 1.55;
+    font-size: 0.97rem;
+    line-height: 1.5;
     color: #666;
 }
 
 /* Orta genişlikler: yan yana kalır, boşluklar ve yazı biraz küçülür */
 @media (max-width: 1100px) {
     .intro__text {
-        font-size: 0.95rem;
-        line-height: 1.6;
+        font-size: 0.88rem;
+        line-height: 1.5;
         padding-left: 20px;
         padding-right: 20px;
     }
@@ -411,11 +409,11 @@ body {
     }
 
     .section .intro__heading {
-        font-size: 1.9rem;
+        font-size: 1.7rem;
     }
 
     .section .intro__lead {
-        font-size: 1rem;
+        font-size: 0.93rem;
     }
 }
 
