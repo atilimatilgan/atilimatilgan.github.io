@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog - Atılım Atılgan</title>
-    <link rel="stylesheet" href="styles.css?v=1.1">
+    <link rel="stylesheet" href="styles.css?v=2.2">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
     <header class="header">
@@ -45,45 +46,51 @@
     </header>
     
     <div class="container">
-        <main class="blog">
-            <h1 class="blog__title">Blog</h1>
-            
+        <main class="listing">
+            <section class="listing__header">
+                <h1>Blog</h1>
+                <div class="listing__metrics">
+                    <div class="metric">
+                        <span class="metric__number" data-count="items">1</span>
+                        <span class="metric__label">Posts</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric__number" data-count="tags">4</span>
+                        <span class="metric__label">Topics</span>
+                    </div>
+                </div>
+            </section>
+
             <div class="blog__tags">
-                <button class="tag active" data-tag="all">All</button>
-                <button class="tag" data-tag="research">Research</button>
-                <button class="tag" data-tag="audiology">Audiology</button>
-                <button class="tag" data-tag="cochlear-implants">Cochlear Implants</button>
-                <button class="tag" data-tag="auditory-neuropathy">Auditory Neuropathy</button>
+                <button class="tag active" data-tag="all" aria-pressed="true"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>All</button>
+                <button class="tag" data-tag="research" aria-pressed="false"><i class="fa-solid fa-flask" aria-hidden="true"></i>Research</button>
+                <button class="tag" data-tag="audiology" aria-pressed="false"><i class="fa-solid fa-ear-listen" aria-hidden="true"></i>Audiology</button>
+                <button class="tag" data-tag="cochlear-implants" aria-pressed="false"><i class="fa-solid fa-microchip" aria-hidden="true"></i>Cochlear Implants</button>
+                <button class="tag" data-tag="auditory-neuropathy" aria-pressed="false"><i class="fa-solid fa-wave-square" aria-hidden="true"></i>Auditory Neuropathy</button>
             </div>
 
-            <div class="blog__posts">
-                <article class="post" data-tags="research,audiology,cochlear-implants,auditory-neuropathy">
-                    <div class="post__header-row">
-                        <div class="post__image-section">
-                            <img src="images/Supression2.png" alt="Suppression graph thumbnail" class="post__list-thumbnail">
-                        </div>
-                        <div class="post__content-section">
-                            <h2 class="post__title"><a href="posts/silent-pathway-cochlear-implant.html">A Silent Pathway: Can a Cochlear Implant "Talk" to the Other Ear in Auditory Neuropathy?</a></h2>
-                            <div class="post__meta">
-                                <time class="post__date">February 8, 2025</time>
-                                <div class="post__tags">
-                                    <span class="post__tag">Research</span>
-                                    <span class="post__tag">Audiology</span>
-                                    <span class="post__tag">Cochlear Implants</span>
-                                    <span class="post__tag">Auditory Neuropathy</span>
-                                </div>
+            <!-- Yeni yazıyı en üste ekleyin; yıl <time datetime> değerinden okunur. -->
+            <div class="blog__posts" id="blog-list" data-year-list data-empty-text="No posts on this topic yet.">
+                <article class="entry" data-tags="research audiology cochlear-implants auditory-neuropathy">
+                    <i class="entry__icon fa-solid fa-flask" aria-hidden="true"></i>
+                    <div class="entry__body">
+                        <h3 class="entry__title"><a href="posts/silent-pathway-cochlear-implant.html">A Silent Pathway: Can a Cochlear Implant "Talk" to the Other Ear in Auditory Neuropathy?</a></h3>
+                        <div class="entry__meta">
+                            <time datetime="2025-02-08">February 8, 2025</time>
+                            <div class="entry__tags">
+                                <span class="entry__tag">Research</span>
+                                <span class="entry__tag">Audiology</span>
+                                <span class="entry__tag">Cochlear Implants</span>
+                                <span class="entry__tag">Auditory Neuropathy</span>
                             </div>
-                            <p class="post__excerpt">Our recent study explores whether electrical stimulation from a cochlear implant can activate the brain's efferent feedback loop to the non-implanted ear in individuals with Auditory Neuropathy Spectrum Disorder...</p>
-                            <a href="posts/silent-pathway-cochlear-implant.html" class="post__link read-more-btn">Read more</a>
                         </div>
+                        <p class="entry__excerpt">Our recent study explores whether electrical stimulation from a cochlear implant can activate the brain's efferent feedback loop to the non-implanted ear in individuals with Auditory Neuropathy Spectrum Disorder...</p>
                     </div>
+                    <img class="entry__thumb" src="images/Supression2.png" alt="" loading="lazy">
                 </article>
-
-                <!-- Diğer blog yazıları buraya eklenecek -->
             </div>
         </main>
     </div>
-    <script src="scripts.js"></script>
-    <script src="blog.js"></script>
+    <script src="scripts.js?v=2.2"></script>
 </body>
 </html> 
