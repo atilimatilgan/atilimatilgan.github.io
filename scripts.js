@@ -84,6 +84,10 @@ function initYearList(list) {
     scope.querySelectorAll('[data-count="tags"]').forEach(el => {
         el.textContent = Array.from(tagButtons).filter(b => b.dataset.tag !== 'all').length;
     });
+    scope.querySelectorAll('[data-count^="tag:"]').forEach(el => {
+        const tag = el.dataset.count.slice(4);
+        el.textContent = items.filter(item => item.dataset.tags.split(' ').includes(tag)).length;
+    });
 
     const render = filter => {
         const byYear = new Map();
