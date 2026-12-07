@@ -58,46 +58,36 @@ document.getElementById('cvDownloadEng')?.addEventListener('click', () => {
     alert('Downloading CV (English)...');
 });
 
-// Günce için filtreleme kodu: yalnızca .post--preview öğeleri filtrelensin
-const blogTags = document.querySelectorAll('.tag');
-const postPreviews = document.querySelectorAll('.post--preview');
+// Filtre + yıllara göre gruplanmış listeler (yayınlar, blog, günce).
+// Liste kapsayıcısı [data-year-list] taşır; her öğe data-tags (boşlukla ayrılmış)
+// taşır. Yıl sırasıyla: data-year, <time datetime="YYYY-..">, metindeki "(YYYY".
+// Aynı yıl içindeki sıra HTML'deki sırayla aynı kalır (en yeni üstte yazılmalı).
+function initYearList(list) {
+    const scope = list.closest('main') || document;
+    const items = Array.from(list.children).filter(el => el.matches('[data-tags]'));
+    const tagButtons = scope.querySelectorAll('.tag[data-tag]');
+    const emptyText = list.dataset.emptyText || 'Nothing here yet.';
 
-if (blogTags.length > 0 && postPreviews.length > 0) {
-    blogTags.forEach(tagBtn => {
-        tagBtn.addEventListener('click', () => {
-            // Sayfa durumunu sıfırla
-            resetPageState();
-
-            // Etiket butonlarını güncelle
-            blogTags.forEach(btn => btn.classList.remove('active'));
-            tagBtn.classList.add('active');
-
-            // Filtrelemeyi uygula
-            filterPosts(tagBtn.getAttribute('data-tag'));
-        });
-    });
-}
-
-// Publications: filtre + yıllara göre gruplama.
-// Yıl, kaynakçadaki "(YYYY" kısmından okunur; "in press" gibi yılı olmayanlar
-// için <article data-year="..."> ile elle verilebilir.
-const publicationsList = document.querySelector('.publications__list');
-
-if (publicationsList) {
-    const pubItems = Array.from(publicationsList.querySelectorAll('.publication'));
-    const pubTags = document.querySelectorAll('.publications .tag');
-
-    pubItems.forEach(item => {
-        if (!item.dataset.year) {
-            const ref = item.querySelector('.publication__ref');
-            const match = ref ? ref.textContent.match(/\((\d{4})/) : null;
-            item.dataset.year = match ? match[1] : String(new Date().getFullYear());
-        }
+    items.forEach(item => {
+        if (item.dataset.year) return;
+        const time = item.querySelector('time[datetime]');
+        const match = time
+            ? time.getAttribute('datetime').match(/^(\d{4})/)
+            : item.textContent.match(/\((\d{4})/);
+        item.dataset.year = match ? match[1] : String(new Date().getFullYear());
     });
 
-    const renderPublications = filter => {
+    // "Posts / Yazı" gibi sayaçları kendiliğinden güncelle
+    scope.querySelectorAll('[data-count="items"]').forEach(el => {
+        el.textContent = items.length;
+    });
+    scope.querySelectorAll('[data-count="tags"]').forEach(el => {
+        el.textContent = Array.from(tagButtons).filter(b => b.dataset.tag !== 'all').length;
+    });
+
+    const render = filter => {
         const byYear = new Map();
-        pubItems
+        items
             .filter(item => filter === 'all' || item.dataset.tags.split(' ').includes(filter))
             .forEach(item => {
                 const year = item.dataset.year;
@@ -109,85 +99,61 @@ if (publicationsList) {
         [...byYear.keys()]
             .sort((a, b) => Number(b) - Number(a))
             .forEach(year => {
-                const items = byYear.get(year);
+                const id = `${list.id || 'list'}-year-${year}`;
                 const section = document.createElement('section');
                 section.className = 'pub-year';
-                section.setAttribute('aria-labelledby', `pub-year-${year}`);
+                section.setAttribute('aria-labelledby', id);
                 section.innerHTML = `
                     <header class="pub-year__header">
-                        <h2 class="pub-year__label" id="pub-year-${year}">${year}</h2>
+                        <h2 class="pub-year__label" id="${id}">${year}</h2>
                     </header>
                     <div class="pub-year__items"></div>`;
-                const list = section.querySelector('.pub-year__items');
-                items.forEach(item => list.appendChild(item));
+                const group = section.querySelector('.pub-year__items');
+                byYear.get(year).forEach(item => group.appendChild(item));
                 fragment.appendChild(section);
             });
 
-        publicationsList.replaceChildren(fragment);
+        if (!byYear.size) {
+            const empty = document.createElement('p');
+            empty.className = 'listing__empty';
+            empty.textContent = emptyText;
+            fragment.appendChild(empty);
+        }
+
+        list.replaceChildren(fragment);
     };
 
-    pubTags.forEach(tagBtn => {
+    tagButtons.forEach(tagBtn => {
         tagBtn.addEventListener('click', () => {
-            pubTags.forEach(btn => {
+            tagButtons.forEach(btn => {
                 btn.classList.toggle('active', btn === tagBtn);
                 btn.setAttribute('aria-pressed', btn === tagBtn ? 'true' : 'false');
             });
-            renderPublications(tagBtn.dataset.tag);
+            render(tagBtn.dataset.tag);
         });
     });
 
-    const activeTag = document.querySelector('.publications .tag.active');
-    renderPublications(activeTag ? activeTag.dataset.tag : 'all');
+    const activeTag = scope.querySelector('.tag.active[data-tag]');
+    render(activeTag ? activeTag.dataset.tag : 'all');
 }
 
-// Yardımcı fonksiyonlar: öğeyi gizle/göster
-function hideElement(el) {
-    el.classList.add('hidden');
+document.querySelectorAll('[data-year-list]').forEach(initYearList);
+
+// Günce: tam metin aynı sayfada açılır; adres #yazi-kimligi olarak paylaşılabilir.
+const gunceIndex = document.getElementById('gunce-index');
+
+if (gunceIndex) {
+    const fullPosts = document.querySelectorAll('.post--full');
+
+    const showFromHash = () => {
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        const target = id ? document.getElementById(`${id}-full`) : null;
+
+        fullPosts.forEach(post => post.classList.toggle('hidden', post !== target));
+        gunceIndex.classList.toggle('hidden', Boolean(target));
+        window.scrollTo(0, 0);
+    };
+
+    window.addEventListener('hashchange', showFromHash);
+    showFromHash();
 }
-
-function showElement(el) {
-    el.classList.remove('hidden');
-}
-
-// Sayfa durumunu sıfırlama fonksiyonu
-function resetPageState() {
-    // Tüm tam metinleri gizle
-    document.querySelectorAll('.post--full').forEach(post => {
-        post.classList.add('hidden');
-    });
-    
-    // Tüm özetleri göster
-    document.querySelectorAll('.post--preview').forEach(preview => {
-        preview.classList.remove('hidden');
-    });
-}
-
-// Post filtreleme fonksiyonu
-function filterPosts(filter) {
-    postPreviews.forEach(item => {
-        const itemTag = item.getAttribute('data-tag');
-        if (filter === 'all' || itemTag === filter) {
-            item.classList.remove('hidden');
-        } else {
-            item.classList.add('hidden');
-        }
-    });
-    // Filtre uygulandıktan sonra tüm tam metin öğelerinin gizli olduğundan emin ol
-    document.querySelectorAll('.post--full').forEach(post => {
-        post.classList.add('hidden');
-    });
-}
-
-function showFullPost(postId) {
-    // Önce tüm özetleri ve tam metinleri gizle
-    document.querySelectorAll('.post--preview').forEach(post => {
-        post.classList.add('hidden');
-    });
-    document.querySelectorAll('.post--full').forEach(post => {
-        post.classList.add('hidden');
-    });
-
-    // Sadece seçilen postun tam metnini göster
-    document.getElementById(postId + '-full').classList.remove('hidden');
-    window.scrollTo(0, 0);
-} 
