@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why I Check Every AutoART Result - Audio-blog - Atılım Atılgan</title>
+    <meta name="description" content="Why clinician correction of AutoART ECAP thresholds matters in MED-EL cochlear implant programming, and how I check every channel in the clinic">
+    <link rel="stylesheet" href="../styles.css?v=2.5">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <!-- Header will be loaded here by JavaScript -->
+        </nav>
+    </header>
+
+    <div class="container">
+        <main class="listing">
+            <a class="listing__back" href="../blog.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Audio-blog</a>
+
+            <article class="article">
+                <aside class="article__aside" aria-hidden="true">
+                    <span class="pub-year__label">2026</span>
+                </aside>
+
+                <div class="article__main">
+                    <header class="article__header">
+                        <h1 class="article__title">Why I Check Every AutoART Result</h1>
+                        <div class="entry__meta">
+                            <time datetime="2026-12-04">December 4, 2026</time>
+                            <div class="entry__tags">
+                                <span class="entry__tag">Research</span>
+                                <span class="entry__tag">Audiology</span>
+                                <span class="entry__tag">Cochlear Implants</span>
+                                <span class="entry__tag">Clinical Practice</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="article__body">
+                        <h2>Where the question came from</h2>
+
+                        <p>AutoART is a very useful tool in MED-EL programming. It measures Electrically Evoked Compound Action Potential (ECAP) thresholds on all channels in a few minutes, and the result can go straight into ARTFit to build a first map. Fast, objective, and no patient response needed.</p>
+
+                        <p>But when I looked at the amplitude growth functions behind the numbers, I often did not agree with the algorithm. Sometimes the algorithm placed the threshold below the level where I could see a clear N1–P2 response. At other times, especially at basal electrodes, I could see clear peaks, but the algorithm gave no threshold, because its sigmoid fit failed. This made me wonder what we were missing in the profile that went into ARTFit.</p>
+
+                        <figure>
+                            <img src="../images/autoart-schematic.svg" alt="Schematic of two amplitude growth functions. Left: the AutoART threshold sits below the level where the response clearly rises, and the clinician's threshold sits at the rise. Right: a small but growing basal response that AutoART reports as no response, with the clinician's threshold at the first rise." loading="lazy">
+                            <figcaption>
+                                <strong>Figure 1:</strong> Two ways the automatic result and the clinician can disagree. Left: the sigmoid fit puts the threshold below the level where the response clearly rises. Right: at a basal electrode the response is small but grows with level; the fit fails and AutoART reports no response. Schematic illustration, not patient data.
+                            </figcaption>
+                        </figure>
+
+                        <p>And when I built a map from the fully automatic profile with ARTFit and later compared it with the profile from behavioural MCLs, I saw differences, especially at the two ends of the array. At the base, I wondered what we would gain by recovering the lost responses. At the apex, the threshold was sometimes very close to the level where the patient felt discomfort, and I suspected that a different mechanism was at work there.</p>
+
+                        <p>This is how a research question took shape: does correcting AutoART really matter, or am I only changing numbers? I shared it with my colleagues, and this article grew out of that question.</p>
+
+                        <h2>What we did</h2>
+
+                        <p>We looked back at the programming data of 33 adults with a MED-EL cochlear implant. For each of the 12 electrodes, we had three values from the same programming session:</p>
+
+                        <ul>
+                            <li><strong>AutoART:</strong> ECAP threshold the software found automatically</li>
+                            <li><strong>CC-ART:</strong> ECAP threshold after the clinician checked the amplitude growth function</li>
+                            <li><strong>MCL:</strong> the most comfortable loudness level from the routine fitting, set by the patient on a loudness scale and then balanced across electrodes</li>
+                        </ul>
+
+                        <p>We asked three questions. Which ECAP value comes closer to MCL on each electrode? Which one better follows the shape of the MCL profile across the array? And how often can the clinician find an ECAP threshold where AutoART found none?</p>
+
+                        <h2>What we found</h2>
+
+                        <p>Clinician correction made the ECAP profile closer to what patients need, at every electrode. Three findings stood out.</p>
+
+                        <h3>Corrected thresholds were closer to MCL</h3>
+
+                        <p>Clinicians set the threshold at the point where the amplitude growth function first rose above the baseline, and checked it against the visible N1–P1 response. Even so, the corrected thresholds were closer to MCL than AutoART at all 12 electrodes. The effect was largest in the middle of the array and smallest at the apex.</p>
+
+                        <h3>Clinicians recovered lost measurements</h3>
+
+                        <p>Clinicians found a response in most of the measurements that AutoART had rejected as "no response". The largest gain was at the basal electrodes, where ECAPs are small and noisy.</p>
+
+                        <h3>ECAP is still not MCL!</h3>
+
+                        <p>Even after correction, a clear gap to MCL remained. ECAP can show the shape of the map, but it cannot tell us the exact comfortable level.</p>
+
+                        <p>The regional results and the full agreement analysis are in the article.</p>
+
+                        <h2>What I do in the clinic</h2>
+
+                        <p>A full check of all 12 AutoART channels takes me no more than about five minutes per ear. My routine has three steps:</p>
+
+                        <figure>
+                            <img src="../images/autoart-clinic-routine.svg" alt="Three-step routine: 1, check every channel and correct thresholds; 2, build a map with ARTFit; 3, set a global MCL in live mode. The whole check takes about five minutes per ear." loading="lazy">
+                            <figcaption>
+                                <strong>Figure 2:</strong> My three-step routine with AutoART in the clinic. The full check adds about five minutes per ear.
+                            </figcaption>
+                        </figure>
+
+                        <ul>
+                            <li><strong>Check the whole profile first.</strong> I look at the amplitude growth function and the ECAP traces on every channel and correct the thresholds that do not match the response. I pay special attention to basal electrodes, where small but repeatable responses are easy to miss.</li>
+                            <li><strong>Then use ARTFit.</strong> I believe the corrected profile gives a better starting shape for the map.</li>
+                            <li><strong>Finish with a global MCL in live mode.</strong> Because ECAP and MCL do not match exactly, I start from the level ARTFit sets and switch to live speech. I talk to the patient and raise all channels together until my voice is as loud as possible without discomfort. I do not adjust the electrodes one by one.</li>
+                        </ul>
+
+                        <p>In my clinical experience, I think this approach is especially useful at the first fitting for new users. I have also seen that correcting AutoART adds only a small and clearly acceptable amount of time to the programming session.</p>
+
+                        <h2>What we don't know yet</h2>
+
+                        <p>This was a retrospective study from one centre. We did not measure speech understanding, and we did not ask patients how the map sounded to them after use. I expect the benefit of correction to show more in sound quality and in loudness that feels balanced across all frequencies than in speech scores, especially in adults and older children who can give reliable behavioural responses, so that their MCL can be measured safely. This still needs to be tested.</p>
+
+                        <p>Two questions from our clinic also remain open. What does recovering basal responses give patients, for example in hearing high-frequency speech sounds? And why is the link between ECAP and comfortable loudness so variable at the apex? Our data cannot answer these yet.</p>
+
+                        <p>Our data also come only from adults. Whether the same is true for children still needs to be studied.</p>
+
+                        <p>As a next step, we are planning a study that compares a map built from corrected ECAP values plus a global loudness adjustment with a map where comfortable levels are measured on each channel. I hope to share more when we have data.</p>
+
+                        <p>I would also like to hear from you. How do you use AutoART in your clinic? Do you check or correct the results, and what have you seen? If you have worked on this question, please share your experience or your studies with me.</p>
+
+                        <p>If you cannot access the full text, send me a message and I will share a free link.</p>
+
+                        <p>Many thanks to my co-authors and to our patients. I also thank MED-EL for designing software that lets clinicians see and correct the automatic result, which made this study possible.</p>
+
+                        <footer class="article__ref">
+                            <p class="article__ref-label">Original study</p>
+                            <p class="publication__ref"><strong>Atılgan, A.</strong>, Torun Topçu, M., Erinç, M., &amp; Kalcıoğlu, M. T. (2026). <span class="publication__ref-title">The role of clinician-corrected AutoART in MED-EL cochlear implant programming</span>. <i>International Journal of Audiology</i>. Advance online publication. <a class="publication__doi" href="https://doi.org/10.1080/14992027.2026.2770289" target="_blank" rel="noopener noreferrer" aria-label="DOI 10.1080/14992027.2026.2770289 (opens in a new tab)">https://doi.org/10.1080/14992027.2026.2770289<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></p>
+                        </footer>
+                    </div>
+                </div>
+            </article>
+
+            <a class="listing__back listing__back--bottom" href="../blog.html"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>All Audio-blog posts</a>
+        </main>
+    </div>
+
+    <script src="post-scripts.js?v=2.5"></script>
+</body>
+</html>
