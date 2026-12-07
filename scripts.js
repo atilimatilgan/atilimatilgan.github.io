@@ -143,7 +143,7 @@ document.querySelectorAll('[data-year-list]').forEach(initYearList);
 const gunceIndex = document.getElementById('gunce-index');
 
 if (gunceIndex) {
-    const fullPosts = document.querySelectorAll('.post--full');
+    const fullPosts = document.querySelectorAll('.article-view');
 
     const showFromHash = () => {
         const id = decodeURIComponent(window.location.hash.slice(1));

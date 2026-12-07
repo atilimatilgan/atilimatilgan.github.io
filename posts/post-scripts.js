@@ -13,13 +13,10 @@ document.addEventListener("DOMContentLoaded", () => {
             .then(html => {
                 headerNav.innerHTML = html;
                 
-                // Set active class for the current page link
-                const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-                const navLinks = headerNav.querySelectorAll('.nav__link');
-                
-                navLinks.forEach(link => {
+                // Yazı sayfalarında menüde Audio-blog bağlantısı etkin görünsün
+                headerNav.querySelectorAll('.nav__link').forEach(link => {
                     const linkPage = new URL(link.href).pathname.split('/').pop();
-                    if (linkPage === currentPage) {
+                    if (linkPage === 'blog.html') {
                         link.classList.add('active');
                     }
                 });
