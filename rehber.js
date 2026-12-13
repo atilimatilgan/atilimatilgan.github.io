@@ -172,6 +172,34 @@
         }
     }
     RG.updateProgress = updateProgress;
+    RG.isDone = isDone;
+    RG.MODULE_IDS = MODULE_IDS;
+
+    /* ---------- Çalışma kaydı: aktif süre ve özetin sonuna kadar okunması ---------- */
+    let currentMod = null, lastActivity = Date.now();
+    ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(ev =>
+        window.addEventListener(ev, () => { lastActivity = Date.now(); }, { passive: true }));
+    setInterval(() => {
+        if (!currentMod || document.visibilityState !== 'visible' || Date.now() - lastActivity > 60000) return;
+        const m = store.mod(currentMod);
+        m.time = (m.time || 0) + 5;
+        store.save();
+    }, 5000);
+    const readObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+        entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            const id = en.target.closest('.rg-module').id;
+            const m = store.mod(id);
+            if (!m.readEnd) { m.readEnd = 1; store.save(); }
+            readObserver.unobserve(en.target);
+        });
+    }, { threshold: 0.5 }) : null;
+    function watchRead(section) {
+        if (!readObserver || section.dataset.readWatch || MODULE_IDS.indexOf(section.id) < 0) return;
+        section.dataset.readWatch = '1';
+        const cards = section.querySelectorAll('.rg-grid > .rg-card');
+        if (cards.length) readObserver.observe(cards[cards.length - 1]);
+    }
 
     /* ---------- Soru motoru ---------- */
     function initQuiz(el) {
@@ -217,6 +245,8 @@
         }
         function finish() {
             const m = store.mod(modId);
+            m.attempts = (m.attempts || 0) + 1;
+            if (m.first == null) m.first = Math.round(100 * score / order.length);
             const prev = m.quiz && m.quiz.total ? m.quiz.best / m.quiz.total : -1;
             if (score / order.length > prev) m.quiz = { best: score, total: order.length };
             store.save();
@@ -293,7 +323,7 @@
 
     /* ---------- Yönlendirme ---------- */
     const modules = Array.from(document.querySelectorAll('.rg-module'));
-    const order = ['giris'].concat(MODULE_IDS);
+    const order = ['giris'].concat(MODULE_IDS, ['sinav']);
 
     function buildPager(section) {
         const pager = section.querySelector('.rg-pager');
@@ -303,7 +333,7 @@
         const title = id => (document.getElementById(id) || {}).dataset ? document.getElementById(id).dataset.title : '';
         if (prev) pager.append(RG.h('a', { class: 'rg-pager__link', href: '#' + prev }, RG.h('small', null, '← Önceki'), RG.h('span', null, title(prev))));
         else pager.append(RG.h('span'));
-        if (next) pager.append(RG.h('a', { class: 'rg-pager__link rg-pager__link--next', href: '#' + next }, RG.h('small', null, 'Sonraki →'), RG.h('span', null, (MODULE_IDS.indexOf(next) + 1) + '. ' + title(next))));
+        if (next) pager.append(RG.h('a', { class: 'rg-pager__link rg-pager__link--next', href: '#' + next }, RG.h('small', null, 'Sonraki →'), RG.h('span', null, (MODULE_IDS.indexOf(next) >= 0 ? (MODULE_IDS.indexOf(next) + 1) + '. ' : '') + title(next))));
     }
 
     function route() {
@@ -315,7 +345,10 @@
         document.querySelectorAll('.rg-nav a[data-mod]').forEach(a => {
             if (a.dataset.mod === section.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
-        if (section.id !== 'giris') { store.mod(section.id).seen = 1; store.save(); }
+        if (MODULE_IDS.indexOf(section.id) >= 0) { store.mod(section.id).seen = 1; store.save(); }
+        currentMod = MODULE_IDS.indexOf(section.id) >= 0 ? section.id : null;
+        watchRead(section);
+        if (RG.onSection) RG.onSection(section.id);
         initTools(section);
         buildPager(section);
         updateProgress();

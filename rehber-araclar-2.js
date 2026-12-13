@@ -215,6 +215,8 @@
         return { res, where, why, path: p };
     }
     const RES_TXT = { P: 'Var', E: 'Yükselmiş / yok', A: 'Yok', U: '?' };
+    RG.rx = { LESIONS, rxResult, RES_TXT };
+    RG.tympType = tympType;
     const RES_CLS = { P: 'is-present', E: 'is-elevated', A: 'is-absent', U: 'is-unknown' };
 
     T.refleks = function (root, ctx) {

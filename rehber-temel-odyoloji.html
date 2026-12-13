@@ -8,7 +8,7 @@
     <meta name="description" content="Temel Odyoloji dersi için interaktif çalışma rehberi: ses, işitme fizyolojisi, işitme kaybının derecesi ve tipi, saf ses ve konuşma odyometrisi, çocuklarda odyometri, maskeleme, akustik immitansmetri ve otoakustik emisyonlar.">
     <link rel="canonical" href="https://atilimatilgan.github.io/rehber-temel-odyoloji.html">
     <link rel="stylesheet" href="styles.css?v=2.5">
-    <link rel="stylesheet" href="rehber.css?v=1.0">
+    <link rel="stylesheet" href="rehber.css?v=1.1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -40,6 +40,7 @@
                     <li><a href="#m8" data-mod="m8"><span class="rg-num">8</span>Akustik immitansmetri</a></li>
                     <li><a href="#m9" data-mod="m9"><span class="rg-num">9</span>Otoakustik emisyonlar</a></li>
                     <li><a href="#m10" data-mod="m10"><span class="rg-num">10</span>Hepsini birleştir: vakalar</a></li>
+                    <li><a href="#sinav" data-mod="sinav"><span class="rg-num rg-num--exam"><i class="fa-solid fa-graduation-cap"></i></span>Final sınavı</a></li>
                 </ol>
             </details>
         </aside>
@@ -52,7 +53,7 @@
                     <p class="rg-kicker">İMÜ Odyoloji · Temel Odyoloji dersi</p>
                     <h1>Temel Odyoloji İnteraktif Çalışma Rehberi</h1>
                     <p class="rg-lead">Ders sırasıyla ilerleyen 10 bölüm. Her bölümde kısa bir özet, deneyerek öğreneceğin
-                        etkileşimli araçlar, anında geri bildirim veren sorular ve hatırlama kartları var.</p>
+                        etkileşimli araçlar, anında geri bildirim veren sorular ve hatırlama kartları var. Hepsini tamamlayınca final sınavı açılır.</p>
                     <div class="rg-hero__actions">
                         <a class="rg-btn rg-btn--primary" href="#m1" data-continue><i class="fa-solid fa-play"></i> <span>Başla</span></a>
                         <a class="rg-btn" href="ders-temel-odyoloji.html"><i class="fa-solid fa-arrow-left"></i> Ders sayfası</a>
@@ -64,6 +65,7 @@
                     <div class="rg-step"><span>2</span><div><strong>Araçla dene</strong><p>Değerleri değiştir, sonucun nasıl değiştiğini gör. Kuralı ezberlemek yerine keşfet.</p></div></div>
                     <div class="rg-step"><span>3</span><div><strong>Kendini sına</strong><p>Sorulara cevap ver; doğru oranın %80'e ulaşınca bölüm tamamlanmış sayılır.</p></div></div>
                     <div class="rg-step"><span>4</span><div><strong>Aralıklı tekrar et</strong><p>Hatırlama kartlarını birkaç gün arayla yeniden çevir. Bilmediğin kart tekrar karşına çıkar.</p></div></div>
+                    <div class="rg-step"><span>5</span><div><strong>Final sınavı</strong><p>Tüm bölümleri tamamlayınca sınav açılır; sonucu PDF olarak indir.</p></div></div>
                 </div>
 
                 <h2 class="rg-h2">Bölümler</h2>
@@ -78,6 +80,7 @@
                     <a class="rg-modcard" href="#m8" data-progress-for="m8"><span class="rg-modcard__num">8</span><strong>Akustik immitansmetri</strong><p>Timpanometri, timpanogram tipleri, akustik refleks yolları ve patolojiye göre refleks desenleri.</p><span class="rg-badge" data-badge></span></a>
                     <a class="rg-modcard" href="#m9" data-progress-for="m9"><span class="rg-modcard__num">9</span><strong>Otoakustik emisyonlar</strong><p>SOAE, TEOAE, DPOAE, geçme ölçütleri ve klinik kullanım.</p><span class="rg-badge" data-badge></span></a>
                     <a class="rg-modcard" href="#m10" data-progress-for="m10"><span class="rg-modcard__num">10</span><strong>Hepsini birleştir: vakalar</strong><p>Test bataryası ve çapraz kontrol ile bulguları birlikte yorumla.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard rg-modcard--exam" href="#sinav"><span class="rg-modcard__num"><i class="fa-solid fa-graduation-cap"></i></span><strong>Final sınavı</strong><p>Tüm bölümleri tamamlayınca açılır. Sonucunu PDF belge olarak indirebilirsin.</p><span class="rg-badge" data-exam-badge>Kilitli</span></a>
                 </div>
 
                 <h2 class="rg-h2">Rehberdeki diğer uygulamalar</h2>
@@ -1164,14 +1167,27 @@
                 <div class="rg-flash" data-cards="m10"></div>
                 <div class="rg-pager"></div>
             </section>
+            <!-- ===================== FİNAL SINAVI ===================== -->
+            <section class="rg-module" id="sinav" data-title="Final sınavı" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <div>
+                        <h1>Final sınavı</h1>
+                        <p class="rg-lead">Tüm bölümleri tamamladıktan sonra açılır. 30 soru, 45 dakika. Sonucunu ve rehberdeki çalışma kaydını PDF belge olarak indirebilirsin.</p>
+                    </div>
+                </header>
+                <div id="rg-exam"></div>
+                <div class="rg-pager"></div>
+            </section>
         </main>
     </div>
 
     <script src="scripts.js"></script>
     <script src="rehber-sorular.js?v=1.0"></script>
-    <script src="rehber.js?v=1.0"></script>
+    <script src="rehber.js?v=1.1"></script>
     <script src="rehber-araclar.js?v=1.0"></script>
-    <script src="rehber-araclar-2.js?v=1.0"></script>
+    <script src="rehber-araclar-2.js?v=1.1"></script>
+    <script src="rehber-sinav.js?v=1.0"></script>
 </body>
 
 </html>
