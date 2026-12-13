@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temel Odyoloji İnteraktif Çalışma Rehberi - Atılım Atılgan</title>
+    <meta name="description" content="Temel Odyoloji dersi için interaktif çalışma rehberi: ses, işitme fizyolojisi, işitme kaybının derecesi ve tipi, saf ses ve konuşma odyometrisi, çocuklarda odyometri, maskeleme, akustik immitansmetri ve otoakustik emisyonlar.">
+    <link rel="canonical" href="https://atilimatilgan.github.io/rehber-temel-odyoloji.html">
+    <link rel="stylesheet" href="styles.css?v=2.5">
+    <link rel="stylesheet" href="rehber.css?v=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="rg-body">
+    <header class="header">
+        <nav class="nav">
+            <!-- Menü scripts.js ile yüklenir -->
+        </nav>
+    </header>
+
+    <div class="rg">
+        <aside class="rg-side" aria-label="Rehber bölümleri">
+            <details class="rg-side__box" open>
+                <summary class="rg-side__title">
+                    <span><i class="fa-solid fa-book-open"></i> Temel Odyoloji</span>
+                    <span class="rg-side__bar" aria-hidden="true"><span data-progress-bar></span></span>
+                </summary>
+                <p class="rg-side__progress"><span data-progress-text>0 / 10 bölüm tamamlandı</span></p>
+                <ol class="rg-nav">
+                    <li><a href="#giris" data-mod="giris"><span class="rg-num"><i class="fa-solid fa-house"></i></span>Başlangıç</a></li>
+                    <li><a href="#m1" data-mod="m1"><span class="rg-num">1</span>Sesin özellikleri</a></li>
+                    <li><a href="#m2" data-mod="m2"><span class="rg-num">2</span>İşitme fizyolojisi</a></li>
+                    <li><a href="#m3" data-mod="m3"><span class="rg-num">3</span>İşitme kaybının derecesi ve tipi</a></li>
+                    <li><a href="#m4" data-mod="m4"><span class="rg-num">4</span>Saf ses odyometrisi ve diyapazon</a></li>
+                    <li><a href="#m5" data-mod="m5"><span class="rg-num">5</span>Konuşma odyometrisi ve dinamik alan</a></li>
+                    <li><a href="#m6" data-mod="m6"><span class="rg-num">6</span>Çocuklarda odyometri</a></li>
+                    <li><a href="#m7" data-mod="m7"><span class="rg-num">7</span>Maskeleme</a></li>
+                    <li><a href="#m8" data-mod="m8"><span class="rg-num">8</span>Akustik immitansmetri</a></li>
+                    <li><a href="#m9" data-mod="m9"><span class="rg-num">9</span>Otoakustik emisyonlar</a></li>
+                    <li><a href="#m10" data-mod="m10"><span class="rg-num">10</span>Hepsini birleştir: vakalar</a></li>
+                </ol>
+            </details>
+        </aside>
+
+        <main class="rg-main" id="rg-main">
+
+            <!-- ===================== BAŞLANGIÇ ===================== -->
+            <section class="rg-module" id="giris" data-title="Başlangıç">
+                <header class="rg-hero">
+                    <p class="rg-kicker">İMÜ Odyoloji · Temel Odyoloji dersi</p>
+                    <h1>Temel Odyoloji İnteraktif Çalışma Rehberi</h1>
+                    <p class="rg-lead">Ders sırasıyla ilerleyen 10 bölüm. Her bölümde kısa bir özet, deneyerek öğreneceğin
+                        etkileşimli araçlar, anında geri bildirim veren sorular ve hatırlama kartları var.</p>
+                    <div class="rg-hero__actions">
+                        <a class="rg-btn rg-btn--primary" href="#m1" data-continue><i class="fa-solid fa-play"></i> <span>Başla</span></a>
+                        <a class="rg-btn" href="ders-temel-odyoloji.html"><i class="fa-solid fa-arrow-left"></i> Ders sayfası</a>
+                    </div>
+                </header>
+
+                <div class="rg-steps">
+                    <div class="rg-step"><span>1</span><div><strong>Özeti oku</strong><p>Her bölüm ders notlarının kısa ve sade bir özetiyle başlar.</p></div></div>
+                    <div class="rg-step"><span>2</span><div><strong>Araçla dene</strong><p>Değerleri değiştir, sonucun nasıl değiştiğini gör. Kuralı ezberlemek yerine keşfet.</p></div></div>
+                    <div class="rg-step"><span>3</span><div><strong>Kendini sına</strong><p>Sorulara cevap ver; doğru oranın %80'e ulaşınca bölüm tamamlanmış sayılır.</p></div></div>
+                    <div class="rg-step"><span>4</span><div><strong>Aralıklı tekrar et</strong><p>Hatırlama kartlarını birkaç gün arayla yeniden çevir. Bilmediğin kart tekrar karşına çıkar.</p></div></div>
+                </div>
+
+                <h2 class="rg-h2">Bölümler</h2>
+                <div class="rg-modgrid">
+                    <a class="rg-modcard" href="#m1" data-progress-for="m1"><span class="rg-modcard__num">1</span><strong>Sesin fiziksel ve psikoakustik özellikleri</strong><p>Ses nedir, oluşumu, yayılımı, ölçümü (dB SPL, HL, SL), lokalizasyon.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m2" data-progress-for="m2"><span class="rg-modcard__num">2</span><strong>İşitme anatomisi ve fizyolojisi</strong><p>Dış, orta ve iç kulağın fonksiyonları; santral ve efferent yollar.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m3" data-progress-for="m3"><span class="rg-modcard__num">3</span><strong>İşitme kaybının derecesi ve tipi</strong><p>Saf ses ortalaması, Goodman sınıflaması, iletim–sensörinöral–mikst, konfigürasyon.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m4" data-progress-for="m4"><span class="rg-modcard__num">4</span><strong>Saf ses odyometrisi ve diyapazon testleri</strong><p>Odyometre, transdüserler, Hughson-Westlake, Weber, Rinne, Schwabach.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m5" data-progress-for="m5"><span class="rg-modcard__num">5</span><strong>Konuşma odyometrisi ve dinamik alan</strong><p>KAE, KFE, KAS, PI-PB fonksiyonu, rollover, MCL, UCL, dinamik alan.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m6" data-progress-for="m6"><span class="rg-modcard__num">6</span><strong>Çocuklarda odyometri</strong><p>DGO, GPO, şartlı oyun odyometrisi, TROCA ve pediatrik konuşma testleri.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m7" data-progress-for="m7"><span class="rg-modcard__num">7</span><strong>Maskeleme</strong><p>IA, ne zaman maske, oklüzyon etkisi, plato yöntemi, maskeleme ikilemi.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m8" data-progress-for="m8"><span class="rg-modcard__num">8</span><strong>Akustik immitansmetri</strong><p>Timpanometri, timpanogram tipleri, akustik refleks yolları ve patolojiye göre refleks desenleri.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m9" data-progress-for="m9"><span class="rg-modcard__num">9</span><strong>Otoakustik emisyonlar</strong><p>SOAE, TEOAE, DPOAE, geçme ölçütleri ve klinik kullanım.</p><span class="rg-badge" data-badge></span></a>
+                    <a class="rg-modcard" href="#m10" data-progress-for="m10"><span class="rg-modcard__num">10</span><strong>Hepsini birleştir: vakalar</strong><p>Test bataryası ve çapraz kontrol ile bulguları birlikte yorumla.</p><span class="rg-badge" data-badge></span></a>
+                </div>
+
+                <h2 class="rg-h2">Rehberdeki diğer uygulamalar</h2>
+                <div class="rg-applinks">
+                    <a class="rg-applink" href="app-masking-tr.html"><i class="fa-solid fa-headphones"></i><span><strong>Maskeleme Karar Laboratuvarı</strong>Hava ve kemik yolunda maskeleme kararı alıştırması</span></a>
+                    <a class="rg-applink" href="app-plateau-tr.html"><i class="fa-solid fa-sliders"></i><span><strong>Maske Uygulaması</strong>Plato yöntemiyle maskeli eşiği bulma</span></a>
+                    <a class="rg-applink" href="app-ses-ozellikleri.html"><i class="fa-solid fa-wave-square"></i><span><strong>Sesin Temel Özellikleri</strong>Frekans, periyot, şiddet ve faz grafikleri</span></a>
+                </div>
+
+                <p class="rg-note"><i class="fa-solid fa-circle-info"></i> İlerlemen yalnızca bu tarayıcıda saklanır; hiçbir yere gönderilmez.
+                    <button type="button" class="rg-linkbtn" data-reset-progress>İlerlemeyi sıfırla</button></p>
+                <p class="rg-source">Kaynak: Temel Odyoloji ders notları ve sunumları (Atılım Atılgan).</p>
+            </section>
+
+            <!-- ===================== 1. SES ===================== -->
+            <section class="rg-module" id="m1" data-title="Sesin fiziksel ve psikoakustik özellikleri" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">1</span>
+                    <div>
+                        <h1>Sesin fiziksel ve psikoakustik özellikleri</h1>
+                        <p class="rg-lead">Odyoloji sesin ve işitme sisteminin bilimidir. Önce sesi hem fiziksel bir olay hem de algısal bir deneyim olarak tanıyalım.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m1-ozet">Özet</a><a href="#m1-araclar">Araçlar</a><a href="#m1-sina">Kendini sına</a><a href="#m1-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>Sesin oluşumunu (kütle, esneklik, titreşim) ve yayılımını (sıkışma, seyrekleşme) açıklayabilirsin.</li>
+                        <li>Frekans, periyot, genlik, faz ve dalga boyunu tanımlayıp aralarındaki ilişkiyi hesaplayabilirsin.</li>
+                        <li>dB SPL, dB HL ve dB SL ölçeklerini ayırt edip birbirine çevirebilirsin.</li>
+                        <li>Lokalizasyon ipuçlarını (ITD, ILD, pinna) ve hava–kemik yolu iletimini açıklayabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m1-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-circle-question"></i> Ses nedir?</h3>
+                        <p>Ses, bir kaynaktan çıkan titreşimlerin katı, sıvı ya da gaz gibi <strong>esnek bir ortamda</strong> yayılmasıyla oluşan <strong>mekanik bir dalga</strong> hareketidir.</p>
+                        <ul>
+                            <li><strong>Fiziksel akustik:</strong> sesin nesnel, ölçülebilir özellikleri (frekans, şiddet).</li>
+                            <li><strong>Psikoakustik:</strong> sesin nasıl algılandığı (perde, gürlük).</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-bell"></i> Oluşum ve yayılım</h3>
+                        <p>Titreşebilmek için cismin <strong>kütlesi</strong> ve <strong>esnekliği</strong> olmalıdır. Diyapazonun çatalları <em>basit harmonik hareket</em> yapar.</p>
+                        <ul>
+                            <li><strong>Sıkışma:</strong> moleküller yaklaşır, basınç artar.</li>
+                            <li><strong>Seyrekleşme:</strong> moleküller uzaklaşır, basınç düşer.</li>
+                        </ul>
+                        <p class="rg-key">Hava molekülleri kaynaktan kulağa gitmez; yerlerinde titreşip enerjiyi bir sonrakine aktarır.</p>
+                    </article>
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-wave-square"></i> Saf sesin beş özelliği</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Özellik</th><th>Tanım</th><th>Birim / ilişki</th><th>Algısal karşılığı</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Frekans</td><td>Bir saniyedeki sıkışma–seyrekleşme döngüsü sayısı</td><td>Hz; insan ~20–20.000 Hz, konuşma 250–8000 Hz</td><td>Perde (tizlik/peslik)</td></tr>
+                                    <tr><td>Periyot</td><td>Bir döngünün tamamlanma süresi</td><td>T = 1/f (1000 Hz → 1 ms)</td><td>–</td></tr>
+                                    <tr><td>Genlik</td><td>Dalganın en büyük yer değiştirmesi; basınç değişiminin büyüklüğü</td><td>Basınç (Pa) → dB</td><td>Gürlük</td></tr>
+                                    <tr><td>Faz</td><td>Dalganın başlangıç noktası</td><td>Derece (bir döngü 360°)</td><td>Lokalizasyonda rol oynar</td></tr>
+                                    <tr><td>Dalga boyu (λ)</td><td>Bir döngünün ortamda kat ettiği mesafe</td><td>λ = c / f</td><td>–</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>Aynı fazdaki dalgalar birbirini güçlendirir (yapıcı girişim), zıt fazdakiler sönümler (yıkıcı girişim). Düşük frekansların dalga boyu uzundur ve engellerin etrafından dolaşır; yüksek frekanslar engeller tarafından kolayca <em>gölgelenir</em>.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-ruler"></i> Desibel (dB)</h3>
+                        <p>Kulağın duyabildiği basınç aralığı çok geniş olduğu için <strong>logaritmik</strong> bir ölçek kullanılır. dB her zaman bir <strong>oran</strong>dır ve bir <strong>referans</strong> gerektirir.</p>
+                        <ul>
+                            <li><strong>dB SPL:</strong> referans 20 µPa. Kalibrasyon, ses düzeyi ölçümü, cihaz analizi.</li>
+                            <li><strong>dB HL:</strong> referans normal işiten genç yetişkinlerin ortalama eşiği; her frekansta 0 dB HL normal eşiktir. Odyogram bu ölçektedir.</li>
+                            <li><strong>dB SL:</strong> referans kişinin kendi eşiği. Eşik 30 dB HL ise 40 dB SL = 70 dB HL.</li>
+                        </ul>
+                        <p class="rg-key">0 dB HL sessizlik değildir; o frekanstaki normal işitme sınırıdır.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-music"></i> Kompleks sesler ve konuşma</h3>
+                        <ul>
+                            <li><strong>Periyodik:</strong> kendini tekrar eder, perdesi vardır (müzik notaları, ünlüler). En düşük bileşen <strong>F0</strong>, tam katları <strong>harmonikler</strong>.</li>
+                            <li><strong>Aperiyodik:</strong> rastgeledir, belirgin perdesi yoktur (gürültü, /s/, /ş/, /f/).</li>
+                        </ul>
+                        <p><strong>Kaynak–filtre teorisi:</strong> ses telleri kaynağı (F0 ve harmonikler) üretir; ses yolu filtre gibi davranır ve <strong>formant</strong>ları oluşturur. Ortalama F0: erkek ~120 Hz, kadın ~220 Hz, çocuk ~300 Hz. F1 dilin dikey konumu (ağız açıldıkça F1 artar), F2 yatay konumu (dil öne geldikçe F2 artar) ile ilişkilidir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-location-crosshairs"></i> Lokalizasyon</h3>
+                        <ul>
+                            <li><strong>ITD</strong> (kulaklar arası zaman farkı): düşük frekanslarda (&lt; 1500 Hz) birincil ipucu.</li>
+                            <li><strong>ILD</strong> (kulaklar arası şiddet farkı): başın ses gölgesi; yüksek frekanslarda (&gt; 1500 Hz) belirgin.</li>
+                            <li><strong>Pinna ipuçları (HRTF):</strong> dikey ve ön–arka ayrımı; tek kulaklı spektral ipuçları, büyük ölçüde &gt; 4000 Hz.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-bone"></i> Hava yolu ve kemik yolu</h3>
+                        <p><strong>Hava yolu (HY):</strong> dış, orta ve iç kulağın birlikte performansını gösterir. <strong>Kemik yolu (KY):</strong> titreşim kafatasına verilir, dış ve orta kulak büyük ölçüde atlanır; kokleanın (sensörinöral) duyarlılığını gösterir.</p>
+                        <ul>
+                            <li><strong>Sıkışma/bozulma bileşeni:</strong> yüksek frekanslarda baskın.</li>
+                            <li><strong>Atalet (kemikçik) bileşeni:</strong> alçak frekanslarda etkili.</li>
+                            <li><strong>Osseotimpanik bileşen:</strong> kulak yolu duvarı titreşir; kulak kapatılınca belirginleşir (oklüzyon etkisi).</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m1-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="dalga" id="m1-dalga">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-wave-square"></i> Dalga laboratuvarı</h3>
+                    <p class="rg-tool__desc">Frekansı, genliği ve fazı değiştir; periyot ve dalga boyunun nasıl değiştiğini izle. İkinci dalgayı ekleyip fazı 180°'ye getirince ne olduğunu dinle.</p>
+                </div>
+                <div class="rg-tool" data-tool="desibel" id="m1-desibel">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-ruler"></i> Desibel çevirici</h3>
+                    <p class="rg-tool__desc">dB SL ile dB HL arasında geçiş yap; basıncı dB SPL'ye çevir. Basıncı 2 ve 10 katına çıkarınca kaç dB eklendiğine dikkat et.</p>
+                </div>
+                <div class="rg-tool" data-tool="lokalizasyon" id="m1-lokalizasyon">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-location-crosshairs"></i> Lokalizasyon ipuçları</h3>
+                    <p class="rg-tool__desc">Ses kaynağını başın etrafında gezdir ve frekansı değiştir; hangi ipucunun baskın olduğunu gör.</p>
+                </div>
+                <a class="rg-applink rg-applink--inline" href="app-ses-ozellikleri.html"><i class="fa-solid fa-up-right-from-square"></i><span><strong>Sesin Temel Özellikleri uygulaması</strong>Frekans, periyot, şiddet ve faz için daha ayrıntılı grafikler</span></a>
+
+                <h2 class="rg-h2" id="m1-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m1"></div>
+                <h2 class="rg-h2" id="m1-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m1"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 2. FİZYOLOJİ ===================== -->
+            <section class="rg-module" id="m2" data-title="İşitme anatomisi ve fizyolojisi" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">2</span>
+                    <div>
+                        <h1>İşitme anatomisi ve fizyolojisi</h1>
+                        <p class="rg-lead">Akustik enerji dış kulakta toplanır, orta kulakta mekanik, iç kulakta hidromekanik ve sonunda elektrokimyasal enerjiye dönüşür; santral yollarla beyne ulaşır.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m2-ozet">Özet</a><a href="#m2-araclar">Araçlar</a><a href="#m2-sina">Kendini sına</a><a href="#m2-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>Dış kulağın toplama, lokalizasyon, rezonans ve koruma görevlerini açıklayabilirsin.</li>
+                        <li>Orta kulağın empedans uyumlamasını üç mekanizmasıyla ve dB kazançlarıyla anlatabilirsin.</li>
+                        <li>İlerleyen dalgayı, tonotopiyi ve tüy hücrelerinde transdüksiyonu sırasıyla anlatabilirsin.</li>
+                        <li>Santral işitsel yolu (C-SLIMA) ve efferent (MOC, LOC) sistemi açıklayabilirsin.</li>
+                    </ul>
+                </div>
+
+                <div class="rg-flow" aria-label="Enerji dönüşümü">
+                    <div><strong>Dış kulak</strong><span>akustik</span></div>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <div><strong>Orta kulak</strong><span>mekanik</span></div>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <div><strong>İç kulak</strong><span>hidromekanik → elektrokimyasal</span></div>
+                    <i class="fa-solid fa-chevron-right"></i>
+                    <div><strong>Santral yollar</strong><span>sinirsel kod</span></div>
+                </div>
+
+                <h2 class="rg-h2" id="m2-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-ear-listen"></i> Dış kulak</h3>
+                        <p><strong>Auricula (kulak kepçesi):</strong> sesi huni gibi toplar; heliks, antiheliks, tragus ve özellikle konka yüksek frekanslarda (&gt; 4000 Hz) spektral çentikler oluşturur → dikey ve ön–arka lokalizasyon (HRTF). Baş gölgesini destekleyerek ILD'ye katkı verir.</p>
+                        <p><strong>Dış kulak yolu (2,5–3 cm, S şeklinde):</strong> bir ucu kapalı tüp gibi <strong>çeyrek dalga rezonatörü</strong>dür. Rezonans ~2500–3000 Hz, kazanç ~10–15 dB. Konka rezonansıyla (~5000 Hz) birlikte 2000–7000 Hz'de önemli kazanç sağlar.</p>
+                        <p><strong>Koruma:</strong> S şekli zarı korur; serumen nemli tutar, su geçirmez, asidik pH ile antibakteriyel ve antifungaldir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-gears"></i> Orta kulak: empedans uyumlaması</h3>
+                        <p>Ses havadan sıvıya doğrudan geçseydi enerjinin ~%99,9'u yansır, yaklaşık <strong>30–35 dB</strong> kaybolurdu. Orta kulak bunu üç yolla telafi eder:</p>
+                        <ul>
+                            <li><strong>Alan oranı (hidrolik etki):</strong> zar ~55 mm² / stapes tabanı ~3,2 mm² ≈ 17:1 → <strong>~25 dB</strong>. En etkili mekanizma.</li>
+                            <li><strong>Kemikçik kaldıracı:</strong> malleus kolu incus kolundan ~1,3 kat uzun → <strong>~2 dB</strong>.</li>
+                            <li><strong>Zarın eğriliği (katenari):</strong> basıncı ~2 kat artırır.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-shield-halved"></i> Orta kulağın diğer görevleri</h3>
+                        <ul>
+                            <li><strong>Östaki borusu:</strong> normalde kapalı; yutkunma ve esnemede açılıp basıncı eşitler. Basınç farkı iletim tipi kayba yol açabilir.</li>
+                            <li><strong>Stapedial refleks:</strong> normal işitende 70–100 dB HL'de tetiklenir; stapesi geriye çekip zinciri sertleştirir, özellikle &lt; 2000 Hz'de enerjiyi azaltır. Efferenti <strong>VII. sinir</strong>.</li>
+                            <li><strong>Tensor timpani:</strong> malleusa yapışır, zarı gerer; daha çok irkilme ve dokunsal uyaranlarla tetiklenir. <strong>V. sinir</strong>.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-snowflake"></i> Koklea ve ilerleyen dalga</h3>
+                        <p>Üç kanal: <strong>skala vestibuli</strong> (perilenf, oval pencere), <strong>skala media</strong> (endolenf, Corti organı), <strong>skala timpani</strong> (perilenf, yuvarlak pencere). Vestibuli ve timpani apekste <strong>helikotrema</strong> ile birleşir.</p>
+                        <p>Stapesin piston hareketi baziler membranda tabandan tepeye ilerleyen bir dalga başlatır (Békésy).</p>
+                        <ul>
+                            <li><strong>Taban:</strong> dar, kalın, sert → yüksek frekans.</li>
+                            <li><strong>Apeks:</strong> geniş, ince, esnek → düşük frekans.</li>
+                        </ul>
+                        <p class="rg-key">Frekansın baziler membranda yere göre haritalanmasına <strong>tonotopi</strong> denir; tüm işitsel yol boyunca korunur.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-bolt"></i> Tüy hücreleri ve transdüksiyon</h3>
+                        <ul>
+                            <li><strong>İç tüy hücreleri:</strong> tek sıra, ~3500; asıl duyu alıcıları, işitsel bilginin ~%95'ini taşıyan afferentlerle bağlantılı.</li>
+                            <li><strong>Dış tüy hücreleri:</strong> 3–5 sıra, ~12.000; <strong>prestin</strong> sayesinde boy değiştirir (elektromotilite) → <strong>koklear amplifikatör</strong>: ~40–50 dB duyarlılık ve keskin frekans ayırt etme.</li>
+                        </ul>
+                        <ol class="rg-steps-list">
+                            <li>Baziler ve tektorial membran arasında makaslama → stereosilya eğilir.</li>
+                            <li>Tip linkler gerilir, mekanik kapılı kanallar açılır.</li>
+                            <li>Endolenften (+80 mV, yüksek K⁺) K⁺ girer → depolarizasyon.</li>
+                            <li>Ca²⁺ kanalları açılır → glutamat salınır → aksiyon potansiyeli.</li>
+                        </ol>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-diagram-project"></i> Santral işitsel yol (C-SLIMA)</h3>
+                        <ol class="rg-steps-list">
+                            <li><strong>C</strong>oklear nükleus: ilk sinaps, tonotopi korunur.</li>
+                            <li><strong>S</strong>üperior oliver kompleks: iki kulağın bilgisinin birleştiği ilk merkez; MSO → ITD, LSO → ILD.</li>
+                            <li><strong>L</strong>ateral lemniskus: geçiş yolu.</li>
+                            <li><strong>I</strong>nferior kollikulus: orta beyindeki en büyük merkez; lokalizasyon, örüntü, irkilme refleksi.</li>
+                            <li><strong>M</strong>edial genikulat cisim: talamik röle.</li>
+                            <li><strong>A</strong>uditory (işitsel) korteks: Heschl girusu; A1 (Brodmann 41, 42), Wernicke (22).</li>
+                        </ol>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-arrows-rotate"></i> Efferent sistem</h3>
+                        <ul>
+                            <li><strong>MOC:</strong> çoğunlukla çaprazlaşır, <strong>dış tüy hücrelerine</strong> sinaps yapar; asetilkolin ile amplifikatör kazancını düşürür → gürültüde sinyal algısı ve akustik travmadan koruma. Klinikte <strong>OAE supresyonu</strong> ile ölçülür.</li>
+                            <li><strong>LOC:</strong> çoğunlukla çaprazlaşmaz, iç tüy hücrelerinin altındaki <strong>afferent dendritlere</strong> sinaps yapar; ateşleme oranını ve dinamik aralığı ayarlar.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-code"></i> Frekans ve şiddetin kodlanması</h3>
+                        <p><strong>Frekans:</strong> yer (tonotopi) + zamanlama. Faz kilitlemesi düşük frekanslarda (&lt; 1000–1500 Hz); volley prensibi birden çok nöronla 4000–5000 Hz'e kadar zamanlama kodu sağlar.</p>
+                        <p><strong>Şiddet:</strong> ateşleme oranı (tek nöron 30–40 dB'de doyar), nöron sayısı (recruitment) ve farklı spontan aktiviteli lifler (yüksek SR: düşük eşik; düşük SR: yüksek eşik, geniş aralık).</p>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m2-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="dky" id="m2-dky">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-ruler-horizontal"></i> Dış kulak yolu rezonansı</h3>
+                    <p class="rg-tool__desc">Kulak yolunu bir ucu kapalı tüp gibi düşün: rezonans frekansı f = c / 4L. Uzunluğu değiştir.</p>
+                </div>
+                <div class="rg-tool" data-tool="ortakulak" id="m2-ortakulak">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-gears"></i> Orta kulak kazanç hesaplayıcı</h3>
+                    <p class="rg-tool__desc">Zar ve stapes tabanı alanlarını, kaldıraç oranını değiştir; her mekanizmanın dB katkısını gör. Kazanç = 20·log₁₀(oran).</p>
+                </div>
+                <div class="rg-tool" data-tool="tonotopi" id="m2-tonotopi">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-snowflake"></i> Baziler membran ve tonotopi</h3>
+                    <p class="rg-tool__desc">Frekansı değiştir; ilerleyen dalganın en büyük olduğu yer tabandan apekse kayar. Dış tüy hücresi hasarını açıp koklear amplifikatörün kaybını gör.</p>
+                </div>
+                <div class="rg-tool" data-tool="yolak" id="m2-yolak">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-diagram-project"></i> İşitsel yolu sırala</h3>
+                    <p class="rg-tool__desc">Kokleadan kortekse giden yolun duraklarını doğru sırayla seç.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m2-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m2"></div>
+                <h2 class="rg-h2" id="m2-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m2"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 3. DERECE VE TİP ===================== -->
+            <section class="rg-module" id="m3" data-title="İşitme kaybının derecesi ve tipi" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">3</span>
+                    <div>
+                        <h1>İşitme kaybının derecesi ve tipi</h1>
+                        <p class="rg-lead">Bir odyogramı üç soruyla okuruz: Ne kadar? (derece) Nerede? (tip) Hangi şekilde? (konfigürasyon)</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m3-ozet">Özet</a><a href="#m3-araclar">Araçlar</a><a href="#m3-sina">Kendini sına</a><a href="#m3-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>3 frekans, 4 frekans ve yüksek frekans ortalamasını hesaplayabilirsin.</li>
+                        <li>Goodman (1965) / ANSI 1989 sınıflamasıyla dereceyi belirleyebilirsin.</li>
+                        <li>Hava–kemik aralığına bakarak tipi (iletim, sensörinöral, mikst) belirleyebilirsin.</li>
+                        <li>Odyogram konfigürasyonlarını ve temel terimleri tanıyabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m3-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-calculator"></i> Saf ses ortalaması (SSO / PTA)</h3>
+                        <ul>
+                            <li><strong>3 frekans:</strong> (500 + 1000 + 2000) / 3 → en yaygın; derece buna göre.</li>
+                            <li><strong>4 frekans:</strong> (500 + 1000 + 2000 + 4000) / 4 → yüksek frekanslara doğru düşen kayıplarda; DSÖ bu ortalamayı tercih eder.</li>
+                            <li><strong>Yüksek frekans:</strong> (1000 + 2000 + 3000 + 4000) / 4.</li>
+                        </ul>
+                        <p class="rg-example">Örnek: 40, 45, 50 dB → SSO = 135 / 3 = <strong>45 dB HL</strong>.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-layer-group"></i> Derece: Goodman (1965) / ANSI 1989</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table rg-table--degree">
+                                <thead><tr><th>SSO (dB HL)</th><th>Derece</th></tr></thead>
+                                <tbody>
+                                    <tr><td>≤ 25</td><td>Normal</td></tr>
+                                    <tr><td>26–40</td><td>Çok hafif (mild)</td></tr>
+                                    <tr><td>41–55</td><td>Hafif (moderate)</td></tr>
+                                    <tr><td>56–70</td><td>Orta (moderately-severe)</td></tr>
+                                    <tr><td>71–90</td><td>İleri (severe)</td></tr>
+                                    <tr><td>&gt; 90</td><td>Çok ileri (profound)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="rg-key">Türkiye'de geçerli sınıflama budur: İngilizce "mild" karşılığı <strong>çok hafif</strong>, "moderate" karşılığı <strong>hafif</strong>tir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-code-compare"></i> Tip: hava–kemik aralığı (HKA)</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Tip</th><th>Hava yolu</th><th>Kemik yolu</th><th>HKA</th></tr></thead>
+                                <tbody>
+                                    <tr><td>İletim</td><td>Anormal</td><td>Normal</td><td>&gt; 10 dB</td></tr>
+                                    <tr><td>Sensörinöral</td><td>Anormal</td><td>Anormal</td><td>≤ 10 dB</td></tr>
+                                    <tr><td>Mikst</td><td>Anormal</td><td>Anormal</td><td>&gt; 10 dB</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>HKA = HY eşiği − KY eşiği. İletim kaybında sorun dış/orta kulakta, sensörinöralde iç kulak veya sinirde, mikstte her ikisindedir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-chart-line"></i> Konfigürasyon</h3>
+                        <ul>
+                            <li><strong>Düz (flat):</strong> eşikler 20 dB aralığında.</li>
+                            <li><strong>Eğimli (sloping):</strong> yüksek frekanslara doğru, her frekansta 20 dB'den az artış.</li>
+                            <li><strong>Dik düşüş (precipitous):</strong> yüksek frekanslarda ani ve büyük düşüş.</li>
+                            <li><strong>Yükselen (rising):</strong> alçak frekanslar daha kötü.</li>
+                            <li><strong>Çentik (notched):</strong> sınırlı bir bölgede kötüleşme.</li>
+                            <li><strong>Kurabiye ısırığı (cookie bite):</strong> orta frekanslar daha kötü.</li>
+                            <li><strong>Köşe (corner):</strong> yalnızca alçak frekanslarda kalıntı işitme.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-book"></i> Terimler</h3>
+                        <ul>
+                            <li><strong>Bilateral / unilateral:</strong> iki kulak / tek kulak.</li>
+                            <li><strong>Binaural / monaural:</strong> iki kulakla / tek kulakla işitme.</li>
+                            <li><strong>Simetrik / asimetrik:</strong> iki kulakta benzer / farklı derece.</li>
+                            <li><strong>Progresif:</strong> zamanla kötüleşen. <strong>Fluktuan:</strong> dalgalanan (ör. Meniere).</li>
+                            <li><strong>Ani işitme kaybı:</strong> genellikle 72 saat ya da daha kısa sürede gelişen sensörinöral kayıp.</li>
+                            <li><strong>Konjenital / akkiz:</strong> doğumda var / sonradan.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-pen"></i> Odyogram sembolleri</h3>
+                        <ul class="rg-symbols">
+                            <li><span class="rg-sym rg-sym--r">O</span> Sağ hava yolu (kırmızı)</li>
+                            <li><span class="rg-sym rg-sym--l">X</span> Sol hava yolu (mavi)</li>
+                            <li><span class="rg-sym rg-sym--r">&lt;</span> Sağ kemik yolu (maskesiz)</li>
+                            <li><span class="rg-sym rg-sym--l">&gt;</span> Sol kemik yolu (maskesiz)</li>
+                        </ul>
+                        <p>Kemik yolu maskesiz ölçüldüğünde hangi kokleaya ait olduğu bilinemez; ayrıntısı 7. bölümde.</p>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m3-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="odyogram" id="m3-odyogram">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-chart-line"></i> Odyogram okuma atölyesi</h3>
+                    <p class="rg-tool__desc"><strong>Kendin çiz</strong> modunda odyograma tıklayarak eşik koy; ortalama, derece ve tip anında hesaplanır. <strong>Vaka çöz</strong> modunda rastgele bir odyogramın derecesini, tipini ve konfigürasyonunu bul.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m3-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m3"></div>
+                <h2 class="rg-h2" id="m3-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m3"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 4. ODYOMETRİ ===================== -->
+            <section class="rg-module" id="m4" data-title="Saf ses odyometrisi ve diyapazon testleri" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">4</span>
+                    <div>
+                        <h1>Saf ses odyometrisi ve diyapazon testleri</h1>
+                        <p class="rg-lead">Odyolog hastaya şunları sorar: Neden geldi? Ne kadar duyuyor? Konuşmayı ne kadar anlıyor? Tıbbi yönlendirme gerekiyor mu? Rehabilitasyona aday mı?</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m4-ozet">Özet</a><a href="#m4-araclar">Araçlar</a><a href="#m4-sina">Kendini sına</a><a href="#m4-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>Davranışsal, elektroakustik ve elektrofizyolojik testleri ayırt edebilirsin.</li>
+                        <li>Odyometrenin bileşenlerini, kalibrasyonu ve transdüserleri açıklayabilirsin.</li>
+                        <li>Hughson-Westlake protokolüyle eşik bulabilirsin.</li>
+                        <li>Weber, Rinne ve Schwabach sonuçlarını kayıp tipine göre yorumlayabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m4-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-sitemap"></i> Test sınıfları</h3>
+                        <ul>
+                            <li><strong>Davranışsal:</strong> hastanın aktif katılımı gerekir (saf ses, konuşma odyometrisi). Tüm sistemin algısal bütünlüğünü yansıtır.</li>
+                            <li><strong>Elektroakustik (objektif):</strong> katılım gerekmez (timpanometri, akustik refleks, OAE).</li>
+                            <li><strong>Elektrofizyolojik (objektif):</strong> nöral aktiviteyi ölçer (EKochG, ABR, ASSR, orta latans, kortikal).</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Odyometre ve kalibrasyon</h3>
+                        <p>Osilatör (125–8000 Hz), zayıflatıcı (genellikle 5 dB adım), yönlendirici (sağ/sol, HY/KY/serbest saha), uyaran tipi, sunum butonu, maskeleme kontrolü.</p>
+                        <ul>
+                            <li><strong>Günlük (biyolojik) kontrol:</strong> odyolog, normal işiten bilinen bir kişide hızlı eşik taraması yapar; kablo, cızırtı, butonlar kontrol edilir.</li>
+                            <li><strong>Periyodik (elektroakustik) kalibrasyon:</strong> yılda bir ya da tamirden sonra; ses düzeyi ölçer, yapay kulak, yapay mastoid.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-signal"></i> Uyaran türleri</h3>
+                        <ul>
+                            <li><strong>Saf ses:</strong> frekansa özgü eşik.</li>
+                            <li><strong>Dalgalı ton (warble):</strong> serbest sahada duran dalgaları azaltır; VRA'da dikkat çeker.</li>
+                            <li><strong>Dar bant gürültü:</strong> saf seste maskeleme.</li>
+                            <li><strong>Konuşma gürültüsü:</strong> konuşma testlerinde maskeleme.</li>
+                            <li><strong>Konuşma:</strong> canlı ses (MLV; hızlı ama standart değil) ya da kayıtlı materyal (altın standart).</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-headphones"></i> Hazırlık ve transdüserler</h3>
+                        <p><strong>Otoskopi</strong> her transdüserden önce yapılır (KBB hekiminin muayene notu görülür). Yetişkinde pinna yukarı–geri, çocukta aşağı–geri çekilir.</p>
+                        <ul>
+                            <li><strong>Kulak üstü (TDH-39):</strong> yaygın; kulak kanalı çökmesine yol açabilir.</li>
+                            <li><strong>İnsert (ER-3A):</strong> iyi izolasyon, çökme riski yok, IA daha yüksek → daha az maske.</li>
+                            <li><strong>Kemik vibratörü (B-71):</strong> mastoid ya da alın.</li>
+                            <li><strong>Serbest saha:</strong> kulağa özgü bilgi vermez; daha iyi kulağı yansıtır.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-stairs"></i> Eşik bulma: Hughson-Westlake ("10 azalt, 5 arttır")</h3>
+                        <p><strong>Eşik:</strong> sunumların en az %50'sinde duyulan en düşük şiddet.</p>
+                        <ol class="rg-steps-list">
+                            <li><strong>Aşina etme:</strong> 1000 Hz, 30 dB HL. Duymazsa 50 dB HL, sonra 20 dB'lik adımlarla cevap alınana kadar artır.</li>
+                            <li><strong>Duydu → 10 dB azalt. Duymadı → 5 dB arttır.</strong></li>
+                            <li><strong>Eşik:</strong> artan (ascending) sunumların en az 3'te 2'sinde cevap verilen en düşük düzey.</li>
+                        </ol>
+                        <p><strong>Sıra:</strong> HY 1000 → 2000 → 4000 → 6000 → 8000 → 500 → 250 Hz; KY 1000 → 2000 → 4000 → 500 → 250 Hz. Sonra 1000 Hz yeniden ölçülür (±5 dB kabul). Komşu frekanslar arasında ≥ 20 dB fark varsa ara frekans (ör. 750 Hz) test edilir. Fark belirtilmemişse sağ kulaktan başlanır.</p>
+                    </article>
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-bell"></i> Diyapazon testleri</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Test</th><th>Nasıl?</th><th>Normal</th><th>İletim tipi</th><th>Sensörinöral</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Weber</td><td>Alın / başın orta hattı</td><td>Ortada</td><td>Kötü kulağa (HKA daha fazla olana)</td><td>İyi kulağa</td></tr>
+                                    <tr><td>Rinne</td><td>Önce mastoid (KY), duymayınca kulak yolunun ~1 cm önü (HY)</td><td>Pozitif (HY &gt; KY)</td><td>Negatif</td><td>Pozitif (süreler kısalır)</td></tr>
+                                    <tr><td>Schwabach</td><td>Hastanın KY süresi, normal işitenle karşılaştırılır</td><td>Normal</td><td>Kemik yolu korunur</td><td>Kısalmış</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p><strong>Yalancı Rinne negatif:</strong> tek taraflı çok ileri sensörinöral kayıpta kemik yoluyla verilen ses karşı kokleada duyulur; bu taraf negatif çıkar. <strong>Odyometrik Weber:</strong> vibratör alında, maskesiz KY eşiğinin üzerinde; 500–4000 Hz'de sorulur.</p>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m4-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="hughson" id="m4-hughson">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-stairs"></i> Eşik bulma simülatörü</h3>
+                    <p class="rg-tool__desc">Sanal hastanın eşiğini Hughson-Westlake protokolüyle bul. Her sunum kaydedilir; sonunda hem eşiği hem de protokole uyumunu değerlendiririz.</p>
+                </div>
+                <div class="rg-tool" data-tool="diyapazon" id="m4-diyapazon">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-bell"></i> Diyapazon simülatörü</h3>
+                    <p class="rg-tool__desc">Bir kayıp seç ve Weber, Rinne, Schwabach sonuçlarını gör; ya da sonuçlardan kaybı tahmin et.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m4-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m4"></div>
+                <h2 class="rg-h2" id="m4-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m4"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 5. KONUŞMA ===================== -->
+            <section class="rg-module" id="m5" data-title="Konuşma odyometrisi ve dinamik alan" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">5</span>
+                    <div>
+                        <h1>Konuşma odyometrisi ve dinamik alan</h1>
+                        <p class="rg-lead">Saf ses odyometrisi hastanın sesi duyup duymadığını, konuşma odyometrisi duyduğunu anlayıp anlamadığını ölçer.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m5-ozet">Özet</a><a href="#m5-araclar">Araçlar</a><a href="#m5-sina">Kendini sına</a><a href="#m5-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>KAE (SRT), KFE (SDT) ve KAS (WRS) testlerinin amacını, materyalini ve protokolünü açıklayabilirsin.</li>
+                        <li>SRT ile SSO'yu çapraz kontrol edebilirsin.</li>
+                        <li>PI-PB fonksiyonunu çizip rollover indeksini hesaplayabilir ve retrokoklear şüpheyi tanıyabilirsin.</li>
+                        <li>MCL, UCL ve dinamik alanı yorumlayabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m5-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-comment"></i> Konuşmayı alma eşiği (KAE / SRT)</h3>
+                        <p>Konuşmanın <strong>%50</strong> doğru tekrar edildiği en düşük düzey. Materyal: üç heceleri eşit vurgulu <strong>üç heceli kelimeler</strong> (mercimek, otobüs, arkadaş). Protokol saf sesteki gibi 10 azalt, 5 arttır.</p>
+                        <p class="rg-key">Çapraz kontrol: SRT ≈ SSO (±10 dB, ideal ±5 dB). SRT &lt; SSO → abartılı yanıt ya da test hatası. SRT &gt; SSO → santral işlemleme, dil sorunu ya da kelimeleri tanımama.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-ear-listen"></i> Konuşmayı fark etme eşiği (KFE / SDT)</h3>
+                        <p>Konuşmanın varlığının %50 fark edildiği en düşük düzey; anlamak ya da tekrar etmek gerekmez. Tekrar edemeyen hastalarda (küçük çocuk, çok ileri kayıp, dil bilmeyen) kullanılır.</p>
+                        <p>KFE her zaman SRT'den daha iyidir (daha düşük dB HL); genellikle odyogramdaki en iyi eşiklere yakındır.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-list-check"></i> Konuşmayı ayırt etme (KAS / WRS)</h3>
+                        <p>Eşik üstü, rahat bir düzeyde, <strong>fonetik dengeli tek heceli</strong> kelimelerle (bil, gel, saç…) doğru tekrar yüzdesi. Sunum: SRT + 30 ya da + 40 dB SL ya da MCL.</p>
+                        <p class="rg-example">25 kelimeden 20 doğru → %80.</p>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>KAS</th><th>Yorum</th><th>Olası durum</th></tr></thead>
+                                <tbody>
+                                    <tr><td>%90–100</td><td>Mükemmel</td><td>Normal ya da iletim tipi</td></tr>
+                                    <tr><td>%75–90</td><td>Çok iyi</td><td>Hafif–orta koklear kayıp</td></tr>
+                                    <tr><td>%60–75</td><td>İyi / orta</td><td>Orta koklear kayıp</td></tr>
+                                    <tr><td>%50–60</td><td>Zayıf</td><td>Orta–ileri koklear kayıp</td></tr>
+                                    <tr><td>&lt; %50</td><td>Çok zayıf</td><td>İleri–çok ileri koklear ya da retrokoklear</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>Retrokoklear patolojide KAS saf ses eşiklerinin beklettiğinden <strong>çok daha kötü</strong> olabilir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-chart-area"></i> PI-PB fonksiyonu ve rollover</h3>
+                        <p>KAS, SRT'ye yakın bir düzeyden UCL'ye kadar 10'ar dB artışlarla birkaç düzeyde ölçülür. En yüksek skor <strong>PB-max</strong>.</p>
+                        <p>Normalde ve iletim/koklear kayıpta skor artar ve platoya ulaşır. Retrokoklear patolojide PB-max'tan sonra şiddet arttıkça skor belirgin düşer: <strong>rollover</strong>.</p>
+                        <p class="rg-key">Rollover indeksi = (PB-max − PB-min) / PB-max. PB-min, PB-max'tan sonraki en düşük skordur. <strong>&gt; 0,40</strong> retrokoklear patoloji lehine.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-arrows-left-right"></i> Konfor düzeyleri ve dinamik alan</h3>
+                        <ul>
+                            <li><strong>MCL (ERDS):</strong> en rahat dinleme düzeyi; genellikle SRT'nin 40–50 dB üstü. İşitme cihazı ayarında kritik.</li>
+                            <li><strong>UCL (RES):</strong> rahatsız edici (ağrı vermeyen) düzey; cihazın maksimum çıkışı (MPO) için.</li>
+                            <li><strong>Dinamik alan = UCL − SRT.</strong></li>
+                        </ul>
+                        <p>Normalde geniştir (UCL 100, SRT 10 → 90 dB). Koklear kayıpta <strong>daralır</strong>: sesler zor duyulur ama biraz yükselince hemen rahatsız eder (<strong>recruitment</strong>), cihaz uygulaması zorlaşır.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-microphone"></i> Canlı ses mi, kayıt mı?</h3>
+                        <ul>
+                            <li><strong>MLV (canlı ses):</strong> hızlı ve esnek; ses tonu ve vurgu değişir, VU metrede 0 VU'yu tutmak zordur.</li>
+                            <li><strong>Kayıtlı materyal:</strong> güvenilir, standart, tekrarlanabilir; klinikler arası karşılaştırmada altın standart.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m5-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="pipb" id="m5-pipb">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-chart-area"></i> PI-PB fonksiyonu ve rollover indeksi</h3>
+                    <p class="rg-tool__desc">Bir hasta profili seç ya da skorları kendin gir. PB-max, PB-min ve rollover indeksi otomatik hesaplanır.</p>
+                </div>
+                <div class="rg-tool" data-tool="konusmapanel" id="m5-panel">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-arrows-left-right"></i> Çapraz kontrol ve dinamik alan paneli</h3>
+                    <p class="rg-tool__desc">Eşikleri, SRT ve UCL'yi gir; SSO–SRT uyumu, dinamik alan, MCL aralığı ve KAS sunum düzeyi hesaplanır.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m5-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m5"></div>
+                <h2 class="rg-h2" id="m5-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m5"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 6. ÇOCUK ===================== -->
+            <section class="rg-module" id="m6" data-title="Çocuklarda odyometri" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">6</span>
+                    <div>
+                        <h1>Çocuklarda odyometri</h1>
+                        <p class="rg-lead">Test yöntemi kronolojik yaşa göre değil, çocuğun <strong>gelişimsel</strong> yaşına, bilişsel durumuna ve kooperasyonuna göre seçilir.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m6-ozet">Özet</a><a href="#m6-araclar">Araçlar</a><a href="#m6-sina">Kendini sına</a><a href="#m6-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>Gelişimsel yaşa göre uygun davranışsal test yöntemini seçebilirsin.</li>
+                        <li>DGO, GPO ve şartlı oyun odyometrisinin ilkelerini ve sınırlılıklarını açıklayabilirsin.</li>
+                        <li>Koopere olmayan çocukta uygulanacak stratejileri sayabilirsin.</li>
+                        <li>Pediatrik konuşma testlerini (WIPI, NU-CHIPS, PBK-50) tanıyabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m6-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-child"></i> Gelişimsel yaşa göre yöntem</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Gelişimsel yaş</th><th>Yöntem</th><th>Temel ilke</th></tr></thead>
+                                <tbody>
+                                    <tr><td>0–6 ay</td><td>Davranışsal gözlem odyometrisi (DGO / BOA)</td><td>Refleksif cevap</td></tr>
+                                    <tr><td>6–30 ay</td><td>Görsel pekiştireçli odyometri (GPO / VRA)</td><td>Şartlandırma (görsel ödül)</td></tr>
+                                    <tr><td>30 ay – 6 yaş</td><td>Şartlı oyun odyometrisi (ŞOO / CPA)</td><td>Şartlandırma (oyun)</td></tr>
+                                    <tr><td>6 yaş ve üzeri</td><td>Geleneksel odyometri</td><td>Gönüllü cevap (buton)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-baby"></i> DGO / BOA (0–6 ay)</h3>
+                        <p>Serbest sahada refleksif ya da davranışsal cevaplar gözlenir: <strong>Moro refleksi</strong> (≥ 65 dB HL), göz kırpma (auropalpebral), emmenin durması/başlaması, ağlarken susma.</p>
+                        <p class="rg-key">Eşik testi değildir: bulunan düzey <strong>minimal cevap seviyesi (MRL)</strong>dir. Cevaplar hızla söner (habituasyon), uygulayıcıya bağlıdır ve kulağa özgü değildir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-lightbulb"></i> GPO / VRA (6–30 ay)</h3>
+                        <p>Kritik beceri: sese <strong>başını çevirebilmek</strong>. Klasik koşullanma: ses ve görsel pekiştireç önce birlikte verilir (şartlanma), sonra yalnızca ses verilir; doğru baş çevirme ödüllendirilir.</p>
+                        <ul>
+                            <li>İkinci test uygulayıcısı çocuğun dikkatini sessiz oyuncaklarla merkezde tutar.</li>
+                            <li>İlgi 15–20 dakikada kaybolabilir; önemli frekanslardan (500, 2000 Hz) başla.</li>
+                            <li>Kulağa özgü bilgi için insert kulaklık tercih edilir.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-cubes"></i> Şartlı oyun odyometrisi (30 ay – 5 yaş)</h3>
+                        <p><strong>Operant şartlandırma:</strong> ses "sinyal", oyun görevi (küpü kovaya atmak, halka geçirmek) "cevap"tır. Doğru cevaplar sosyal pekiştireçle ödüllendirilir; 10 azalt, 5 arttır uygulanır.</p>
+                        <p>GPO'dan daha uzun dikkat sağlar ve geleneksel odyometriye en yakın eşikleri verir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-candy-cane"></i> Özel teknikler</h3>
+                        <ul>
+                            <li><strong>TROCA:</strong> somut ödül (yiyecek ya da jeton); kooperasyonu çok zor, gelişimsel geriliği olan ya da sosyal pekiştirece yanıt vermeyen çocuklarda.</li>
+                            <li><strong>Bilgisayar destekli oyun odyometrisi:</strong> çocuk butona basar, ekranda animasyon oynar.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-face-frown"></i> Koopere olmayan çocuk</h3>
+                        <p class="rg-key">"Bu çocuk test edilemez" değil, "mevcut koşullarda çocuğu test edemedim" denir.</p>
+                        <ul>
+                            <li>Tempoyu ayarla, kısa aralar ver.</li>
+                            <li>Pekiştireci ya da oyuncağı değiştir.</li>
+                            <li>Saf ses yerine warble ton ya da dar bant gürültü kullan.</li>
+                            <li>Ortamı değiştir; ebeveynin kucağına oturt.</li>
+                            <li>CPA'ya koopere olmayan 3 yaşındakinde GPO'ya dön.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-images"></i> Pediatrik konuşma testleri</h3>
+                        <ul>
+                            <li><strong>SRT:</strong> vücut bölümleri ("burnunu göster") ya da 4–6 resim kartı.</li>
+                            <li><strong>WIPI:</strong> sayfada 6 resim (4 test kelimesi, 2 çeldirici).</li>
+                            <li><strong>NU-CHIPS:</strong> sayfada 4 resim, daha basit kelimeler.</li>
+                            <li><strong>PBK-50:</strong> kelime tekrarı yapabilen büyük çocuklar için açık set.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Pediatrik risk faktörleri</h3>
+                        <ul>
+                            <li>Yenidoğan yoğun bakım öyküsü.</li>
+                            <li>Düşük doğum ağırlığı (&lt; 1500 g).</li>
+                            <li>Kan değişimi gerektiren hiperbilirubinemi.</li>
+                            <li>Doğumda anoksi.</li>
+                            <li>Ailede çocukluk çağı işitme kaybı, kraniyofasiyal anomaliler, sendromlar (Down, Usher, Waardenburg).</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m6-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="pediatrik" id="m6-pediatrik">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-child"></i> Hangi yöntem?</h3>
+                    <p class="rg-tool__desc">Gelişimsel yaş çubuğunu kaydır; sonra kısa vakalarda doğru yöntemi seç.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m6-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m6"></div>
+                <h2 class="rg-h2" id="m6-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m6"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 7. MASKELEME ===================== -->
+            <section class="rg-module" id="m7" data-title="Maskeleme" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">7</span>
+                    <div>
+                        <h1>Saf ses ve konuşma odyometrisinde maskeleme</h1>
+                        <p class="rg-lead">Amaç: test edilmeyen kulağın (TEK) teste katılmasını engellemek ve test kulağının (TK) gerçek eşiğini bulmak.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m7-ozet">Özet</a><a href="#m7-araclar">Araçlar</a><a href="#m7-sina">Kendini sına</a><a href="#m7-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>IA, çapraz işitme, gölge eğrisi ve etkili maskeleme kavramlarını açıklayabilirsin.</li>
+                        <li>Hava ve kemik yolunda maskeleme gerekip gerekmediğine karar verebilirsin.</li>
+                        <li>Maske başlangıç seviyesini (oklüzyon etkisiyle) ve aşırı maske sınırını hesaplayabilirsin.</li>
+                        <li>Plato yöntemini uygulayıp maskeleme ikilemini tanıyabilirsin.</li>
+                    </ul>
+                </div>
+
+                <div class="rg-applinks rg-applinks--feature">
+                    <a class="rg-applink" href="app-masking-tr.html"><i class="fa-solid fa-headphones"></i><span><strong>Maskeleme Karar Laboratuvarı</strong>Odyogramlarda hangi eşiklerde maske gerektiğine karar ver; anında geri bildirim al.</span></a>
+                    <a class="rg-applink" href="app-plateau-tr.html"><i class="fa-solid fa-sliders"></i><span><strong>Maske Uygulaması</strong>Hava ve kemik yolu vakalarında plato yöntemiyle maskeli eşiği bul.</span></a>
+                </div>
+
+                <h2 class="rg-h2" id="m7-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-road-barrier"></i> Kulaklar arası azalma (IA)</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>İletici</th><th>IA</th><th>Çapraz işitme riski</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Kemik vibratörü</td><td>0 dB</td><td>Her zaman</td></tr>
+                                    <tr><td>Kulak üstü (TDH-39)</td><td>40 dB</td><td>Orta</td></tr>
+                                    <tr><td>İnsert</td><td>50–55 dB</td><td>Düşük (tercih edilen)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p><strong>Çapraz işitme:</strong> TK'ye verilen sinyalin TEK tarafından duyulması. <strong>Gölge eğrisi:</strong> maske yapılmazsa kötü kulağın HY eşikleri, iyi kulağın KY eşiklerini yaklaşık IA kadar yukarıdan taklit eder.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-scale-balanced"></i> Ne zaman maske?</h3>
+                        <p><strong>Hava yolu:</strong> TK HY − TEK KY ≥ IA (kulak üstü 40, insert 50 dB). KY henüz bilinmiyorsa TK HY − TEK HY ≥ 40 → şüphe; KY ölçülünce yeniden kontrol et.</p>
+                        <p><strong>Kemik yolu:</strong> TK'de hava–kemik aralığı &gt; 10 dB ise (TK HY − maskesiz KY &gt; 10).</p>
+                        <p><strong>Konuşma:</strong> sunum düzeyi − TEK en iyi KY ≥ 40 dB (insert 50). Maske = sunum − 20 (ya da 25) dB; plato kullanılmaz.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-plug-circle-xmark"></i> Oklüzyon etkisi (OE)</h3>
+                        <p>Kemik yolu maskesinde TEK'e kulaklık takılır; kulağın kapanması alçak frekanslarda KY sinyalini daha iyi duyurur. Bu yüzden KY maske başlangıcına OE <strong>eklenir</strong>.</p>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Frekans</th><th>250</th><th>500</th><th>1000</th><th>2000</th><th>4000</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Kulak üstü</td><td>15</td><td>15</td><td>10</td><td>0</td><td>0</td></tr>
+                                    <tr><td>İnsert</td><td>10</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>TEK'te iletim tipi kayıp varsa OE = 0 dB.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-chart-simple"></i> Plato yöntemi</h3>
+                        <p><strong>MBS (HY) = TEK HY + 10. MBS (KY) = TEK HY + 10 + OE.</strong></p>
+                        <ol class="rg-steps-list">
+                            <li>Gürültü MBS'de TEK'e sürekli verilir; ton TK'ye son eşikten verilir.</li>
+                            <li>Duyarsa gürültü +5 dB; duymazsa ton +5 dB (yeni eşik), sonra gürültü yeniden +5.</li>
+                            <li>Gürültü en az 3 adım (15–20 dB) arttığı halde eşik sabitse <strong>plato</strong>: maskeli eşik.</li>
+                        </ol>
+                        <p class="rg-key">Aşırı maske sınırı: Mmaks = TK KY + IA. Gürültü bunu aşmamalı.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-circle-exclamation"></i> Maskeleme ikilemi</h3>
+                        <p>İki kulakta da belirgin iletim tipi kayıp varsa MBS ≥ Mmaks olur: yetersiz kalmamak için gereken gürültü, karşı kokleaya geçecek kadar yüksektir.</p>
+                        <p class="rg-example">Sağ HY 50 / KY 15, sol HY 55 / KY 20; sağ test ediliyor, kulak üstü kulaklık: MBS = 55 + 10 = 65, Mmaks = 15 + 40 = 55 → MBS, Mmaks'ı aşıyor; güvenli aralık yok. İnsert kulaklıkta IA daha yüksek olduğu için Mmaks yükselir.</p>
+                        <p>Çözümler: insert kulaklık, düşük başlangıç ve küçük adımlar, <strong>SAL testi</strong> (alına sabit KY gürültüsü; SAL eşiği = a − (b − c)).</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-ghost"></i> Unutma</h3>
+                        <ul>
+                            <li>Etkili maskeleme (dB EM): eşiği birebir kaydıracak şekilde kalibre edilmiş gürültü.</li>
+                            <li>Santral maskeleme ~5 dB'dir; klinik olarak anlamlı sayılmaz.</li>
+                            <li>Maskeleme test kulağını daha duyarlı yapamaz: maskeli eşik maskesizle aynı ya da daha kötüdür.</li>
+                            <li>Saf ses odyometrisinden önce immitansmetriyi tamamla; OE ve ikilem riskini önceden gösterir.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m7-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="maskehesap" id="m7-hesap">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-calculator"></i> Maskeleme hesap kartı</h3>
+                    <p class="rg-tool__desc">Eşikleri gir; maske gerekip gerekmediği, MBS (OE dahil), aşırı maske sınırı ve ikilem riski adım adım hesaplanır. Ardından uygulamalarda plato yöntemini dene.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m7-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m7"></div>
+                <h2 class="rg-h2" id="m7-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m7"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 8. İMMİTANS ===================== -->
+            <section class="rg-module" id="m8" data-title="Akustik immitansmetri" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">8</span>
+                    <div>
+                        <h1>Akustik immitansmetri</h1>
+                        <p class="rg-lead">Timpanometri orta kulağın hareketliliğini, akustik refleks ise koklea, VIII. sinir, beyin sapı, VII. sinir ve orta kulaktan oluşan bir yolun bütünlüğünü gösterir.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m8-ozet">Özet</a><a href="#m8-araclar">Araçlar</a><a href="#m8-refleks">Refleks laboratuvarı</a><a href="#m8-sina">Kendini sına</a><a href="#m8-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>İmmitans, admitans, impedans, sertlik ve kütle kavramlarını açıklayabilirsin.</li>
+                        <li>Timpanogram parametrelerini (Ytm, Vec, TPP, TW) okuyup tipini (A, As, Ad, B, C) belirleyebilirsin.</li>
+                        <li>İpsilateral ve kontralateral refleks yollarını çizip patolojiye göre refleks desenini çıkarabilirsin.</li>
+                        <li>Refleks erimesini ve bebeklerde 1000 Hz prob tonunun gerekçesini açıklayabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m8-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-book"></i> Terimler</h3>
+                        <ul>
+                            <li><strong>İmmitans:</strong> admitans ve impedansın ortak adı.</li>
+                            <li><strong>Admitans:</strong> sistemin sesi iletme kolaylığı; impedansın tersi. Birimi mmho.</li>
+                            <li><strong>Sertlik (stiffness):</strong> özellikle alçak frekanslara direnç. Kompliyansla ters orantılı.</li>
+                            <li><strong>Kütle:</strong> yüksek frekanslara direnç. <strong>Sürtünme:</strong> enerji kaybı.</li>
+                        </ul>
+                        <p>Cihaz: 226 Hz (bebekte 1000 Hz) / 85 dB SPL prob tonu, +200 ile −400 daPa pompa, mikrofon.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-gauge"></i> Timpanometri nasıl çalışır?</h3>
+                        <ul>
+                            <li><strong>+200 daPa:</strong> zar içe gerilir, esneklik azalır.</li>
+                            <li><strong>Basınç eşitken:</strong> zar en esnek; enerji en verimli geçer → <strong>tepe</strong>.</li>
+                            <li><strong>−400 daPa:</strong> zar dışa gerilir, esneklik yine azalır.</li>
+                        </ul>
+                        <p>Tepe, orta kulak basıncının kulak yolu basıncına eşit olduğu noktadır (TPP).</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-table"></i> Parametreler (yetişkin normları)</h3>
+                        <ul>
+                            <li><strong>Ytm</strong> (statik admitans): 0,30–1,70 mmho.</li>
+                            <li><strong>Vec</strong> (dış kulak yolu hacmi): 0,6–2,0 ml.</li>
+                            <li><strong>TPP</strong> (tepe basıncı): −100 ile +50 daPa.</li>
+                            <li><strong>TW</strong> (timpanometrik genişlik): 51–114 daPa; geniş TW sıvıyı düşündürür.</li>
+                        </ul>
+                        <p>1 cc = 1 ml = 1 mmho. Telafi edilmiş timpanogramda Vec çıkarılır; edilmemişte Ytm = Peak Y − Vea.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-shapes"></i> Timpanogram tipleri</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Tip</th><th>Bulgu</th><th>Düşündüren</th></tr></thead>
+                                <tbody>
+                                    <tr><td>A</td><td>Hepsi normal</td><td>Normal orta kulak</td></tr>
+                                    <tr><td>As</td><td>Ytm düşük, TPP normal</td><td>Otoskleroz, zar kalınlaşması</td></tr>
+                                    <tr><td>Ad</td><td>Ytm yüksek, TPP normal</td><td>Kemikçik zincir kopukluğu, zar incelmesi</td></tr>
+                                    <tr><td>B</td><td>Tepe yok (düz)</td><td>Vec normal: sıvı · Vec yüksek: perforasyon/tüp · Vec düşük: tıkanıklık/prob</td></tr>
+                                    <tr><td>C</td><td>TPP &lt; −100 daPa</td><td>Östaki disfonksiyonu, negatif basınç</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-lungs"></i> Östaki fonksiyon testleri</h3>
+                        <ul>
+                            <li><strong>Toynbee</strong> (burun kapalı yutkunma): fonksiyonel tüpte TPP negatife kayar.</li>
+                            <li><strong>Valsalva</strong> (burun kapalı üfleme): TPP pozitife kayar.</li>
+                            <li>Manevra sonrası tepe yerinde kalıyorsa → disfonksiyon.</li>
+                            <li><strong>Patulous tüp:</strong> solunumla senkron, &gt; 0,07 ml admitans dalgalanması → pozitif.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-baby"></i> Bebeklerde prob tonu</h3>
+                        <p>6 aydan küçük bebeklerde <strong>226 Hz kullanılmaz</strong>: esnek dış kulak yolu, orta kulakta sıvı olsa bile "yalancı Tip A" oluşturabilir. <strong>1000 Hz</strong> prob tonu ya da geniş bant timpanometri kullanılır (JCIH).</p>
+                        <p><strong>Geniş bant timpanometri:</strong> 250–8000 Hz'de absorbans ve reflektans; sıvıda absorbans düşer.</p>
+                    </article>
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-route"></i> Akustik refleks</h3>
+                        <p>Yüksek şiddetli sese (normalde 70–100 dB HL) karşı <strong>stapedius kasının iki taraflı kasılması</strong>dır. Kasılma sertliği artırır, admitans düşer; eşik ölçütü genellikle 0,02 mmho'luk değişimdir.</p>
+                        <div class="rg-arc">
+                            <div><span>Afferent</span><strong>Orta kulak → Koklea → VIII. sinir → Ventral koklear nükleus</strong></div>
+                            <div><span>Merkez</span><strong>Süperior oliver kompleks (aynı ve karşı taraf)</strong></div>
+                            <div><span>Efferent</span><strong>VII. sinir motor nükleusu → VII. sinir → Stapedius</strong></div>
+                        </div>
+                        <ul>
+                            <li><strong>İpsilateral:</strong> uyaran ve kayıt aynı kulakta.</li>
+                            <li><strong>Kontralateral:</strong> uyaran bir kulakta, kayıt (prob) karşı kulakta; yol beyin sapında orta hattı çaprazlar.</li>
+                        </ul>
+                        <p class="rg-key"><strong>Adlandırma:</strong> derste refleks, <strong>uyaranın verildiği kulağa</strong> göre adlandırılır. "Sağ kontralateral" = uyaran sağ kulakta, kayıt sol kulakta. Bazı cihaz ve kaynaklar prob kulağına göre adlandırır; raporda hangi kuralın kullanıldığına bak.</p>
+                    </article>
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-key"></i> Desenleri çözmek için tek bir soru: arıza nerede?</h3>
+                        <div class="rg-rules">
+                            <div class="rg-rule"><strong>Uyaran tarafı (afferent)</strong><p>Koklea ya da VIII. sinir: o kulaktan <em>uyarılan</em> iki ölçüm (ipsi + kontra) etkilenir. Tabloda bir <em>satır</em>.</p></div>
+                            <div class="rg-rule"><strong>Kayıt tarafı (efferent)</strong><p>VII. sinir: o kulaktan <em>kaydedilen</em> iki ölçüm etkilenir: o kulağın ipsisi + karşı kulağın kontrası. Tabloda bir <em>çapraz</em>.</p></div>
+                            <div class="rg-rule"><strong>İkisi birden: orta kulak</strong><p>Hem uyaranı zayıflatır hem kaydı engeller: dört ölçümden üçü etkilenir.</p></div>
+                            <div class="rg-rule"><strong>Orta hat (beyin sapı)</strong><p>Çaprazlaşan lifler: iki kontralateral yok, iki ipsilateral var.</p></div>
+                        </div>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-hourglass-half"></i> Refleks erimesi (decay)</h3>
+                        <p>Refleks eşiğinin 10 dB üzerinde, 10 saniye; <strong>500 ve 1000 Hz</strong>'de. Uyaran 105 dB HL'yi geçmemeli.</p>
+                        <ul>
+                            <li><strong>Negatif:</strong> amplitüd 10 s boyunca %50'nin altına düşmez → normal ya da koklear.</li>
+                            <li><strong>Pozitif:</strong> amplitüd 5 s içinde %50'den fazla azalır → retrokoklear (ör. akustik nörinom).</li>
+                        </ul>
+                        <p>2000 ve 4000 Hz'de normal adaptasyon fazladır; erime patolojik anlam taşımaz.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-user-doctor"></i> Klinik notlar</h3>
+                        <ul>
+                            <li>Tip B timpanogramda refleks beklenmez.</li>
+                            <li>Koklear kayıpta refleks eşiği yükselebilir ya da refleks alınamaz; retrokoklear patolojide refleks genellikle alınamaz.</li>
+                            <li>Yüz felcinde refleks alınabiliyorsa VII. sinir stapedial dala kadar sağlamdır; alınamıyorsa lezyon daha proksimaldedir.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m8-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="timpanogram" id="m8-timpanogram">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-gauge"></i> Timpanogram atölyesi</h3>
+                    <p class="rg-tool__desc">Parametreleri değiştir ya da hazır bir vakayı seç; timpanogram tipi ve yorumu anında güncellenir. "Tipi bul" modunda kendini dene.</p>
+                </div>
+                <div class="rg-tool rg-tool--feature" data-tool="refleks" id="m8-refleks">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-route"></i> Akustik refleks yolu laboratuvarı</h3>
+                    <p class="rg-tool__desc">Bir lezyon seç (ya da şemada yapıya tıkla); dört ölçümden birini seçip uyaranın nereden verildiğini, nereden kaydedildiğini ve yolun nerede kesildiğini izle. "Deseni çöz" modunda tablodan lezyonu bul.</p>
+                </div>
+                <div class="rg-tool" data-tool="decay" id="m8-decay">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-hourglass-half"></i> Refleks erimesi</h3>
+                    <p class="rg-tool__desc">Durumu ve frekansı seç; 10 saniyelik refleks amplitüdünü izle ve testi yorumla.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m8-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m8"></div>
+                <h2 class="rg-h2" id="m8-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m8"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 9. OAE ===================== -->
+            <section class="rg-module" id="m9" data-title="Otoakustik emisyonlar" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">9</span>
+                    <div>
+                        <h1>Otoakustik emisyonlar</h1>
+                        <p class="rg-lead">OAE, dış tüy hücrelerinin ürettiği zayıf akustik "yankılar"dır; dış kulak yolunda bir prob mikrofonuyla ölçülür.</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m9-ozet">Özet</a><a href="#m9-araclar">Araçlar</a><a href="#m9-sina">Kendini sına</a><a href="#m9-kartlar">Kartlar</a>
+                </nav>
+                <div class="rg-goals">
+                    <h2>Bu bölümün sonunda</h2>
+                    <ul>
+                        <li>OAE'nin fizyolojik temelini (aktif koklea, elektromotilite, prestin) açıklayabilirsin.</li>
+                        <li>SOAE, TEOAE ve DPOAE'yi uyaran, mekanizma ve kullanım açısından karşılaştırabilirsin.</li>
+                        <li>TEOAE ve DPOAE geçme ölçütlerini uygulayabilirsin.</li>
+                        <li>OAE'yi çapraz kontrolde, koklear–retrokoklear ayrımında, ANSD'de ve fonksiyonel kayıpta yorumlayabilirsin.</li>
+                    </ul>
+                </div>
+
+                <h2 class="rg-h2" id="m9-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Temel ve tarihçe</h3>
+                        <ul>
+                            <li><strong>1948, Thomas Gold:</strong> koklea pasif bir rezonatör değil, aktif bir yapıdır.</li>
+                            <li><strong>1978, David Kemp:</strong> kokleadan dönen sesin kulak yolunda ölçülebildiğini gösterdi ("Kemp ekosu").</li>
+                        </ul>
+                        <p>Dış tüy hücreleri <strong>prestin</strong> sayesinde boy değiştirir (elektromotilite); bu enerjinin bir kısmı geri yansır.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-arrows-left-right"></i> İki yönlü yol</h3>
+                        <p><strong>İleri:</strong> prob hoparlörü → dış kulak → orta kulak → koklea. <strong>Geri:</strong> koklea → orta kulak → dış kulak → prob mikrofonu.</p>
+                        <p class="rg-key">Orta kulak iki yönde de açık olmalı. Tip B'de OAE genellikle alınamaz, Tip C'de amplitüd düşebilir, perforasyonda prob oturmaz.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-wave-square"></i> SOAE</h3>
+                        <p>Uyaran olmadan; 500–7000 Hz (en sık 1–2 kHz), 5–10 dB SPL, frekansı kararlı. Normal işitenlerin yalnızca %50–70'inde vardır; 30 dB'den fazla sensörinöral kayıpta gözlenmez.</p>
+                        <p class="rg-key">Varlığı sağlıklı kokleayı gösterir; yokluğu patoloji anlamına gelmez. Tarama ve tanıda kullanılmaz.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-bolt"></i> TEOAE</h3>
+                        <p>Klik (ya da tone-burst), ~80 dB peak SPL; <strong>yansıma</strong> kaynaklı, 1000–4000 Hz'de en verimli. Yüksek frekanslar (taban) erken, düşükler (apeks) geç gelir. FFT ile frekans düzlemine çevrilir.</p>
+                        <p><strong>Geçme:</strong> prob stabilitesi ≥ %90, tekrarlanabilirlik (A–B benzerliği) ≥ %70–75, en az 3 frekansta SNR ≥ 6 dB.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-code-merge"></i> DPOAE</h3>
+                        <p>Kokleanın doğrusal olmayan yapısı nedeniyle iki ton (f1 &lt; f2) üçüncü bir ton üretir: <strong>2f1 − f2</strong>.</p>
+                        <ul>
+                            <li>f2/f1 ≈ <strong>1,22</strong>; L1 = 65, L2 = 55 dB SPL (L1 − L2 = 10–15 dB).</li>
+                            <li>Örnek: f1 = 2000, f2 = 2400 → DP = 1600 Hz.</li>
+                            <li><strong>DP − gürültü tabanı ≥ 6 dB</strong> → emisyon var.</li>
+                            <li>DP-gram: x = f2 frekansı, y = yanıt (dB SPL).</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-code-compare"></i> TEOAE ve DPOAE</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th></th><th>TEOAE</th><th>DPOAE</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Uyaran</td><td>Klik (geniş bant)</td><td>İki saf ses (frekansa özgü)</td></tr>
+                                    <tr><td>Mekanizma</td><td>Yansıma</td><td>Distorsiyon</td></tr>
+                                    <tr><td>Hassasiyet</td><td>~30–35 dB'e kadar</td><td>~30–40 dB'e kadar</td></tr>
+                                    <tr><td>Kullanım</td><td>Tarama, çapraz doğrulama</td><td>+ izleme, yüksek frekans</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="rg-card rg-card--wide">
+                        <h3><i class="fa-solid fa-stethoscope"></i> Klinik kullanım</h3>
+                        <div class="rg-table-wrap">
+                            <table class="rg-table">
+                                <thead><tr><th>Durum</th><th>OAE</th><th>Diğer bulgular</th><th>Yorum</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Koklear kayıp</td><td>Yok / bozuk</td><td>Sensörinöral odyogram</td><td>Sorun dış tüy hücrelerinde</td></tr>
+                                    <tr><td>Retrokoklear</td><td>Var / normal</td><td>Sensörinöral odyogram</td><td>Sorun sinir ya da beyin sapında</td></tr>
+                                    <tr><td>ANSD</td><td>Var</td><td>ABR bozuk, koklear mikrofonik var; refleksler genellikle yok</td><td>Dış tüy hücreleri sağlam, sinirsel senkroni bozuk</td></tr>
+                                    <tr><td>Fonksiyonel kayıp</td><td>Var / normal</td><td>Odyogramda 60–70 dB</td><td>Organik değil: dış tüy hücreleri çalışıyorsa 30–40 dB'den kötü koklear kayıp olamaz</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p><strong>Kontralateral supresyon:</strong> bir kulakta OAE ölçülürken diğerine gürültü verilir; MOC sistemi çalışıyorsa amplitüd azalır. ANSD'de genellikle supresyon görülmez.</p>
+                        <p><strong>Etkileyen faktörler:</strong> prob kanalı kapatmalı ve duvara değmemeli, kanalda buşon olmamalı; oda ve hasta gürültüsü (OAE −10 ile +20 dB SPL arası çok zayıftır).</p>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m9-araclar">Etkileşimli araçlar</h2>
+                <div class="rg-tool" data-tool="dpoae" id="m9-dpoae">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-code-merge"></i> DPOAE frekans hesaplayıcı</h3>
+                    <p class="rg-tool__desc">f2'yi ve f2/f1 oranını seç; f1 ve 2f1 − f2 hesaplanır ve spektrumda gösterilir.</p>
+                </div>
+                <div class="rg-tool" data-tool="dpgram" id="m9-dpgram">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-chart-column"></i> DP-gram yorumlama</h3>
+                    <p class="rg-tool__desc">Bir klinik durum seç; DP-gramı gürültü tabanıyla karşılaştır (SNR ≥ 6 dB) ve diğer testlerle çapraz kontrol et.</p>
+                </div>
+                <div class="rg-tool" data-tool="teoae" id="m9-teoae">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-check-double"></i> TEOAE geçme ölçütü kontrolü</h3>
+                    <p class="rg-tool__desc">Kayıt değerlerini gir; sonuç "Geçti" mi "Kaldı" mı, nedeniyle birlikte gör.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m9-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m9"></div>
+                <h2 class="rg-h2" id="m9-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m9"></div>
+                <div class="rg-pager"></div>
+            </section>
+
+            <!-- ===================== 10. VAKALAR ===================== -->
+            <section class="rg-module" id="m10" data-title="Hepsini birleştir: vakalar" hidden>
+                <header class="rg-mhead">
+                    <span class="rg-mnum">10</span>
+                    <div>
+                        <h1>Hepsini birleştir: vaka çözümleme</h1>
+                        <p class="rg-lead">"Hiçbir odyolojik sonuca, başka bir test sonucu tarafından doğrulanmadıkça tek başına güvenilmemelidir." (Jerger, 1976)</p>
+                    </div>
+                </header>
+                <nav class="rg-jump" aria-label="Bölüm içi">
+                    <a href="#m10-ozet">Özet</a><a href="#m10-araclar">Vakalar</a><a href="#m10-sina">Kendini sına</a><a href="#m10-kartlar">Kartlar</a>
+                </nav>
+
+                <h2 class="rg-h2" id="m10-ozet">Özet notlar</h2>
+                <div class="rg-grid">
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-boxes-stacked"></i> Test bataryası</h3>
+                        <p>Tek bir test yeterli değildir. Şikâyete ve yaşa uygun davranışsal ve objektif testler birlikte uygulanır: kaybın varlığı, derecesi, tipi, konfigürasyonu, lezyonun yeri ve iletişimsel etkisi belirlenir.</p>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-check-double"></i> Çapraz kontrol örnekleri</h3>
+                        <ul>
+                            <li><strong>SSO ↔ SRT:</strong> ±10 dB uyum.</li>
+                            <li><strong>Odyogram ↔ timpanometri:</strong> HKA varsa timpanogram genellikle anormal (B, C); Tip A sensörinöral ya da normal bulguyu destekler.</li>
+                            <li><strong>Odyogram ↔ OAE:</strong> 40–50 dB'i aşan koklear kayıpta OAE "kaldı" beklenir.</li>
+                            <li><strong>VRA ↔ ABR:</strong> bebekte davranışsal MRL, tone-burst ABR eşiğiyle desteklenir.</li>
+                        </ul>
+                    </article>
+                    <article class="rg-card">
+                        <h3><i class="fa-solid fa-file-medical"></i> SOAP raporu</h3>
+                        <ul>
+                            <li><strong>S (subjektif):</strong> hastanın ifadeleri, şikâyet, anamnez.</li>
+                            <li><strong>O (objektif):</strong> ölçülen bulgular, yorumsuz.</li>
+                            <li><strong>A (değerlendirme):</strong> bulguların sentezi ve yorum.</li>
+                            <li><strong>P (plan):</strong> yönlendirme, kontrol, rehabilitasyon, danışmanlık.</li>
+                        </ul>
+                    </article>
+                </div>
+
+                <h2 class="rg-h2" id="m10-araclar">Vakalar</h2>
+                <div class="rg-tool rg-tool--feature" data-tool="vaka" id="m10-vaka">
+                    <h3 class="rg-tool__title"><i class="fa-solid fa-user-doctor"></i> Klinik dedektif</h3>
+                    <p class="rg-tool__desc">Her vakada odyogram, timpanogram, akustik refleks, OAE ve konuşma bulguları var. Bulguları birlikte oku ve en olası tanıyı seç.</p>
+                </div>
+
+                <h2 class="rg-h2" id="m10-sina">Kendini sına</h2>
+                <div class="rg-quiz" data-quiz="m10"></div>
+                <h2 class="rg-h2" id="m10-kartlar">Hatırlama kartları</h2>
+                <div class="rg-flash" data-cards="m10"></div>
+                <div class="rg-pager"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="scripts.js"></script>
+    <script src="rehber-sorular.js?v=1.0"></script>
+    <script src="rehber.js?v=1.0"></script>
+    <script src="rehber-araclar.js?v=1.0"></script>
+    <script src="rehber-araclar-2.js?v=1.0"></script>
+</body>
+
+</html>
