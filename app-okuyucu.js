@@ -170,10 +170,11 @@ function wrapWords(root) {
 async function openBook(id) {
   const b = await DB.get('books', id), f = await DB.get('files', id);
   if (!b || !f) return toast('Kitap bulunamadı.');
-  try { R.epub = await Epub.open(f.blob); } catch (e) { return toast(e.message); }
-  R.book = b; b.opened = Date.now(); R.from = null; $('returnBtn').hidden = true;
+  try { R.epub = await Epub.open(f.blob); } catch (e) { return problem([[b.title, why(e)]]); }
+  problem([]); R.book = b; b.opened = Date.now(); R.from = null; $('returnBtn').hidden = true;
   $('home').hidden = true; $('reader').hidden = false; document.title = b.title;
-  setMode('page'); await loadChapter(b.pos ? b.pos.c : 0, b.pos ? b.pos.i : 0);
+  setMode('page');
+  try { await loadChapter(b.pos ? b.pos.c : 0, b.pos ? b.pos.i : 0); } catch (e) { console.warn(e); await closeBook(); problem([[b.title, 'Kitabın bölümleri açılamadı. Dosya bozuk olabilir.']]); }
 }
 async function loadChapter(c, i = 0, anchor = '') {
   pause(); Pop.hide(); clearSel(); const g = ++R.gen; c = clamp(c, 0, R.epub.spine.length - 1);
@@ -425,14 +426,33 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 
 /* ---------- kitaplık ---------- */
 async function hash(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''); }
-async function addFiles(files) {
-  let last = null, n = 0;
-  for (const f of files) {
-    if (!/\.epub$/i.test(f.name)) { toast(`${f.name}: yalnızca EPUB açılıyor.`); continue; }
-    try { last = await addBook(await f.arrayBuffer()); n++; } catch (e) { toast(`${f.name}: ${e.message || 'açılamadı.'}`); }
-  }
-  if (n) { navigator.storage?.persist?.(); await drawBooks(); if (n === 1) openBook(last); }
+/* bırakılan klasördeki bütün dosyalar (Apple Kitaplar'ın .epub klasörü) */
+async function readDir(dir) {
+  const out = [], walk = async (d, path) => {
+    const r = d.createReader(); for (;;) {
+      const es = await new Promise((ok, no) => r.readEntries(ok, no)); if (!es.length) break;
+      for (const e of es) e.isDirectory ? await walk(e, path + e.name + '/') : out.push([path + e.name, new Uint8Array(await (await new Promise((ok, no) => e.file(ok, no))).arrayBuffer())]);
+    }
+  }; await walk(dir, ''); return out;
 }
+const why = e => e && /NotReadable|NotFound|Security/.test(e.name) ? 'Dosya okunamadı. iCloud’daysa önce Finder’da bilgisayara indirin, sonra yeniden deneyin.' : (e && e.message) || 'Dosya açılamadı.';
+function problem(items) {
+  $('problem')?.remove(); if (!items.length) return;
+  $('home').querySelector('.top').after(h('div', { id: 'problem', role: 'alert' }, h('div', {}, items.map(([n, m]) => h('p', {}, h('strong', {}, n), ' ' + m))), h('button', { onclick: () => $('problem').remove() }, 'Kapat')));
+}
+/* dosya ya da bırakılan klasör */
+async function addFiles(files) {
+  let last = null, n = 0; const bad = []; problem([]); if (files.length) busy('Kitap ekleniyor…');
+  for (const f of files) {
+    if (!f.isDirectory && /\.ibooks(\.zip)?$/i.test(f.name)) { bad.push([f.name, 'Apple’a özgü .ibooks biçimi açılamıyor, EPUB gerekir.']); continue; }
+    if (!f.isDirectory && !/\.(epub|zip)$/i.test(f.name)) { bad.push([f.name, 'Yalnızca EPUB açılıyor.']); continue; }
+    try { last = await addBook(f.isDirectory ? await Epub.pack(await readDir(f)) : await Epub.normalize(await f.arrayBuffer())); n++; } catch (e) { console.warn(e); bad.push([f.name, why(e)]); }
+  }
+  $('toast').hidden = true;
+  if (n) { navigator.storage?.persist?.(); await drawBooks(); }
+  if (bad.length) problem(bad); else if (n === 1) openBook(last);
+}
+function busy(m) { clearTimeout(toastT); $('toast').textContent = m; $('toast').hidden = false; }
 async function addBook(buf) {
   const id = await hash(buf); if (await DB.get('books', id)) return id;
   const e = await Epub.open(buf), sizes = await e.sizes();
@@ -461,7 +481,7 @@ async function sampleBook() {
 }
 $('addBtn').onclick = () => $('file').click(); $('file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
 addEventListener('dragover', e => { e.preventDefault(); if (e.dataTransfer.types.includes('Files')) $('drop').hidden = false; }); addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').hidden = true; });
-addEventListener('drop', async e => { e.preventDefault(); $('drop').hidden = true; const f = [...e.dataTransfer.files]; if (!f.length) return; if (R.book) await closeBook(); addFiles(f); });
+addEventListener('drop', async e => { e.preventDefault(); $('drop').hidden = true; const f = [...e.dataTransfer.items].filter(i => i.kind === 'file').map(i => { const en = i.webkitGetAsEntry?.(); return en && en.isDirectory ? en : i.getAsFile(); }).filter(Boolean); if (!f.length) return; if (R.book) await closeBook(); addFiles(f); });
 
 /* ---------- kelimeler ve çalışma ---------- */
 function tab(t) { Study.on = false; $('books').hidden = t !== 'books'; $('words').hidden = t !== 'words'; $('tabBooks').setAttribute('aria-selected', t === 'books'); $('tabWords').setAttribute('aria-selected', t === 'words'); badge(); t === 'books' ? drawBooks() : drawWords(); }

@@ -23,6 +23,24 @@ const Epub = (() => {
     return d;
   }
 
+  /* Apple Kitaplar EPUB'ı klasör olarak verir; Chrome bunu seçince kendisi zip'ler ve dosyalar bir üst klasörün altında kalır.
+     Hepsini tek biçime getirir. Aynı kitap hep aynı baytları versin diye sıra ve tarih sabittir (notlar kitabın özetine bağlı). */
+  const JUNK = /(^|\/)(\.DS_Store|__MACOSX\/.*|\._[^/]*|iTunes(Metadata|Artwork)[^/]*|com\.apple\.ibooks[^/]*)$/;
+  async function pack(files) { /* [[yol, baytlar]] */
+    const root = files.map(f => f[0]).filter(p => !JUNK.test(p) && /(^|\/)META-INF\/container\.xml$/i.test(p)).sort((a, b) => a.length - b.length)[0];
+    if (!root) throw new Error('Bu dosyanın içinde bir EPUB kitabı bulunamadı.');
+    const pre = root.slice(0, -'META-INF/container.xml'.length), z = new JSZip(), date = new Date(2026, 0, 1);
+    for (const [p, d] of files.filter(f => f[0].startsWith(pre) && !JUNK.test(f[0])).sort((a, b) => a[0] < b[0] ? -1 : 1)) z.file(p.slice(pre.length), d, { date, createFolders: false });
+    return z.generateAsync({ type: 'arraybuffer' });
+  }
+  async function normalize(buf) {
+    let zip; try { zip = await JSZip.loadAsync(buf); } catch { throw new Error('Bu dosya geçerli bir EPUB değil.'); }
+    if (zip.file(/^META-INF\/container\.xml$/i).length) return buf;
+    const inner = zip.file(/^(?!__MACOSX)[^/]*\.epub$/i); /* zip'in içinde duran tek .epub */
+    if (inner.length === 1) return normalize(await inner[0].async('arraybuffer'));
+    return pack(await Promise.all(Object.values(zip.files).filter(f => !f.dir).map(async f => [f.name, await f.async('uint8array')])));
+  }
+
   async function open(data) {
     let zip;
     try { zip = await JSZip.loadAsync(data); } catch { throw new Error('Bu dosya geçerli bir EPUB değil.'); }
@@ -32,6 +50,7 @@ const Epub = (() => {
 
     const con = await text('META-INF/container.xml');
     if (!con) throw new Error('Bu dosya geçerli bir EPUB değil.');
+    if (file('META-INF/sinf.xml')) throw new Error('Bu kitap Apple’dan alınmış ve kopya korumalı (DRM). Yalnızca Apple Kitaplar uygulamasında açılabilir.');
     const enc = await text('META-INF/encryption.xml');
     if (enc && all(xml(enc), 'CipherReference').some(r => /\.(x?html?|xml|opf|ncx)$/i.test(r.getAttribute('URI') || '')))
       throw new Error('Bu kitap kopya korumalı (DRM), açılamıyor.');
@@ -111,5 +130,5 @@ const Epub = (() => {
     return { title: meta('title') || 'Adsız kitap', author: meta('creator'), lang: meta('language'), spine, toc, cover, chapter, sizes,
       close() { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; } };
   }
-  return { open, resolve };
+  return { open, normalize, pack, resolve };
 })();
