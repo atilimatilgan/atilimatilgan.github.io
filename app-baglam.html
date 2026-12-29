@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bağlam</title>
-<meta name="claude:search" content="Bağlam, Türkçe arayüzlü bir İngilizce kelime çalışma uygulaması. Her gün aralıklı tekrar kartları, altı yeni kelime, bu kelimelerle yazılmış kısa bir okuma parçası ve kapanış testi sunar. Kullanıcı kendi listesini yükler ve hazır komutla yapay zekâdan içerik üretir. Sarı bant üzerinde işaretlenmiş kelimeler. Flashcard, Anki, vocabulary app.">
+<title>Bağlam - Atılım Atılgan</title>
+<meta name="claude:search" content="Bağlam, Türkçe arayüzlü bir İngilizce kelime çalışma uygulaması. Her gün aralıklı tekrar kartları, altı yeni kelime, bu kelimelerle yazılmış kısa bir okuma parçası ve kapanış testi sunar. Kullanıcı kendi listesini yükler ve hazır komutla yapay zekâdan içerik üretir. Sade görünüm; beyaz, krem ve siyah arka plan. Flashcard, Anki, vocabulary app.">
 <meta name="description" content="Bağlam: her gün aralıklı tekrar, altı yeni kelime, kısa bir okuma ve test. Kendi kelime listeni yükle; her şey tarayıcında çalışır.">
 <link rel="canonical" href="https://atilimatilgan.github.io/app-baglam.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffdf3d'/%3E%3Cpath d='M7 10h18M7 22h11' stroke='%2317181c' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M7 16h13' stroke='%232b3fe0' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap">
-<link rel="stylesheet" href="app-baglam.css?v=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324504d'/%3E%3Cpath d='M7 10h18M7 22h11' stroke='%23f3ead9' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M7 16h13' stroke='%23f4d58b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app-baglam.css?v=1.1">
 </head>
 <body>
 <div id="app">
   <header class="top">
-    <a class="home" href="apps.html" aria-label="Uygulamalar sayfasına dön">←</a>
+    <a class="home" href="apps.html" >← apps</a>
     <strong>Bağlam</strong>
     <nav id="tabs">
       <a href="#bugun">Bugün</a><a href="#okuma">Okuma</a><a href="#kelimeler">Kelimeler</a><a href="#yukle">Yükle</a>
     </nav>
+    <div id="bgs" class="bgs" role="group" aria-label="Arka plan"></div>
     <button id="setBtn" class="icon" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
   </header>
   <main id="main" tabindex="-1"></main>
@@ -28,8 +28,8 @@
 <div id="toast" role="status" hidden></div>
 <noscript>Bağlam çalışmak için JavaScript gerektirir.</noscript>
 <script src="app-baglam-fsrs.js?v=5.4.1"></script>
-<script src="app-baglam-core.js?v=1.0"></script>
+<script src="app-baglam-core.js?v=1.1"></script>
 <script src="app-baglam-data.js?v=1.0"></script>
-<script src="app-baglam.js?v=1.0"></script>
+<script src="app-baglam.js?v=1.1"></script>
 </body>
 </html>

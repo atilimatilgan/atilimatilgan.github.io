@@ -35,11 +35,11 @@ const Core = (() => {
       .map(l => l.trim().replace(/^(?:\d+\s*[.)\-]\s*|[-•*·]\s+)/, '').replace(/^"|"$/g, '').trim()).filter(l => l && !/^(#|\/\/)/.test(l));
     const noSep = lines.filter(l => !SEP.test(l)), counts = noSep.map(l => l.split(',').filter(x => x.trim()).length);
     if (comma === 'auto') { const two = counts.filter(c => c === 2).length, many = counts.filter(c => c > 2).length; comma = two > noSep.length / 2 && two >= many ? 'pair' : 'list'; }
-    const out = new Map();
+    const caps = lines.filter(l => /^[A-Z][a-z]/.test(l)).length > lines.length / 2, out = new Map(); // hepsi büyük harfle başlıyorsa küçült, April gibi adlara dokunma
     const add = (en, tr = '') => {
-      en = en.replace(/\s*[([](?:n|v|adj|adv|noun|verb|prep|conj|phr|phrasal verb|isim|fiil|sıfat|zarf)\.?[)\]]\s*/gi, ' ').replace(/[.,;:]+$/, '').replace(/\s+/g, ' ').trim();
+      en = en.replace(/\s*[([](?:n|v|adj|adv|noun|verb|prep|conj|phr|phrasal verb|isim|fiil|sıfat|zarf)\.?[)\]]\s*/gi, ' ').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*\d+$/, '').replace(/[\s.,;:]+$/, '').replace(/\s+/g, ' ').trim(); // "bank (river)", "close 1" gibi notları at
       const id = norm(en); if (!id || !/\p{L}/u.test(id) || id.length > 60) return;
-      const old = out.get(id); if (!old) out.set(id, { en: /^[A-Z][a-z']+$/.test(en) ? id : en, tr: tr.trim() }); else if (!old.tr) old.tr = tr.trim();
+      const old = out.get(id); if (!old) out.set(id, { en: caps && /^[A-Z][a-z']+$/.test(en) ? id : en, tr: tr.trim() }); else if (!old.tr) old.tr = tr.trim();
     };
     for (const l of lines) {
       const m = l.match(SEP);

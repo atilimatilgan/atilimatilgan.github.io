@@ -13,7 +13,7 @@ const num = n => n.toLocaleString('tr-TR');
 let tt; const toast = (m, ms = 3600) => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, ms); };
 
 /* ---------- veri ---------- */
-const DEF = { packs: 1, limit: 60, front: 'mix', auto: false, level: 'B1' };
+const DEF = { packs: 1, limit: 60, front: 'mix', auto: false, level: 'B1', bg: 'beyaz' };
 let W = new Map(), ST = [], LOG = {}, S = { ...DEF }, DAY = null, saveBad = false;
 const pool = () => { const a = [...W.values()].filter(w => w.tr); if (a.length < 12) for (const w of SAMPLE.words) if (!W.has(w.id)) a.push(w); return a; };
 const SAMPLE = Core.parsePack(ORNEK_PAKET);
@@ -167,24 +167,22 @@ function read(s) {
 /* ---------- sayfalar ---------- */
 const P = {};
 P.bugun = () => {
-  const st = steps(), nx = st.find(s => !s.done), n = streak(), s0 = dayStories().find(s => !s.read) || dayStories()[0], own = [...W.values()].some(w => !w.sample), more = nextStories().some(s => !DAY.stories.includes(s.id));
-  const ws = dayWords(), src = s0 ? Core.plain(s0.text) && s0.text.split(/(?<=[.!?]["”]?)\s+/).filter(x => Core.parts(x).some(p => p.id)).sort((a, b) => Math.abs(Core.plain(a).length - 95) - Math.abs(Core.plain(b).length - 95))[0] : ws.find(w => w.ex?.length)?.ex[0].en;
+  const st = steps(), nx = st.find(s => !s.done), n = streak(), own = [...W.values()].some(w => !w.sample), more = nextStories().some(s => !DAY.stories.includes(s.id));
   const wk = [...Array(7)].map((_, i) => { const t = Date.now() - (6 - i) * Core.DAY; return h('i' + (LOG[Core.dayKey(t)] ? '.on' : '') + (i === 6 ? '.now' : ''), new Date(t - 4 * 36e5).toLocaleDateString('tr-TR', { weekday: 'short' })); });
   const typ = new Set(Object.keys(Core.TYPES));
   const free = () => { const ws = [...W.values()].filter(w => w.tr && w.st === 'learn'); if (ws.length < 1) return toast('Önce birkaç yeni kelime öğren, sonra buradan test çözebilirsin.'); if (!typ.size) return toast('En az bir soru türü seç.'); runTest(Core.quiz(ws, pool(), 15, [...typ]), (ok, n, wrong) => finish('Test bitti', `${n} sorudan ${ok} doğru.`, wrongList(wrong))); };
   return [
-    h('section.band.hero', h('div.in', src ? h('p.quote', { lang: 'en' }, marked(src)) : h('p.quote', 'Kelimeler en iyi cümle içinde öğrenilir.'),
-      h('div', h('h1', nx ? 'Bugünün programı' : 'Bugünlük bu kadar'), h('p', nx ? `${st.filter(s => !s.done).length} adım kaldı.${n > 1 ? ` ${n} gündür aralıksız çalışıyorsun.` : ''}` : n > 1 ? `${n} gündür aralıksız çalışıyorsun.` : 'Kartlar yarın yeniden gelecek.'),
-        nx ? btn(LOG[DAY.k] ? `Devam et: ${nx.name}` : `Başla: ${nx.name}`, nx.go, '.dark') : more ? btn('Bir paket daha al', () => { DAY.stories.push(nextStories().find(s => !DAY.stories.includes(s.id)).id); delete DAY.done.test; save(); render(); }, '.dark') : h('a.btn.dark', { href: '#yukle' }, 'Yeni paket üret'),
-        h('div.week', { 'aria-label': 'Son yedi gün' }, wk)))),
-    h('section.band', h('div.in.two', h('ol.steps', st.map(s => h('li' + (s.done ? '.done' : s === nx ? '.next' : ''), h('span.dot', { 'aria-hidden': 'true' }, s.done ? '✓' : ''), h('div', h('h3', s.name), h('p.soft', s.info)), !s.done && s !== nx ? btn('Aç', s.go) : null))),
+    h('section.band', h('div.in', h('div.today',
+      h('div', h('h1', nx ? 'Bugünün programı' : 'Bugünlük bu kadar'), h('p', nx ? `${st.filter(s => !s.done).length} adım kaldı.${n > 1 ? ` ${n} gündür aralıksız çalışıyorsun.` : ''}` : n > 1 ? `${n} gündür aralıksız çalışıyorsun.` : 'Kartlar yarın yeniden gelecek.'), h('div.week', { 'aria-label': 'Son yedi gün' }, wk)),
+      nx ? btn(LOG[DAY.k] ? `Devam et: ${nx.name}` : `Başla: ${nx.name}`, nx.go, '.primary') : more ? btn('Bir paket daha al', () => { DAY.stories.push(nextStories().find(s => !DAY.stories.includes(s.id)).id); delete DAY.done.test; save(); render(); }, '.primary') : h('a.btn.primary', { href: '#yukle' }, 'Yeni paket üret')),
+    h('div.two', h('ol.steps', st.map(s => h('li' + (s.done ? '.done' : s === nx ? '.next' : ''), h('span.dot', { 'aria-hidden': 'true' }, s.done ? '✓' : ''), h('div', h('h3', s.name), h('p.soft', s.info)), !s.done && s !== nx ? btn('Aç', s.go) : null))),
       h('div.stackv', { style: 'align-content:start' }, h('h2', 'Serbest test'), h('p.soft', 'Öğrendiğin kelimelerden 15 soru. İstediğin türleri seç.'),
         h('div.chips', Object.entries(Core.TYPES).map(([k, v]) => btn(v, e => { typ.has(k) ? typ.delete(k) : typ.add(k); e.currentTarget.setAttribute('aria-pressed', typ.has(k)); }, '.chip', { 'aria-pressed': 'true' }))), h('div', btn('Testi başlat', free)),
-        !own && h('div.note', h('b', 'Şu an örnek kelimelerle açık.'), h('p.soft', { style: 'margin:4px 0 10px' }, 'Bildiğin ve öğrenmek istediğin kelimeleri txt dosyası olarak yükle, okuma parçaları onlara göre hazırlansın.'), h('a.btn', { href: '#yukle' }, 'Kendi listemi yükle')))))];
+        !own && h('div.note', h('b', 'Şu an örnek kelimelerle açık.'), h('p.soft', { style: 'margin:4px 0 10px' }, 'Bildiğin ve öğrenmek istediğin kelimeleri txt dosyası olarak yükle, okuma parçaları onlara göre hazırlansın.'), h('a.btn', { href: '#yukle' }, 'Kendi listemi yükle'))))))];
 };
 P.okuma = () => {
   const list = [...ST].sort((a, b) => !!a.read - !!b.read || (a.sample || 0) - (b.sample || 0));
-  return h('section.band', h('div.in.stackv', h('h1', { style: 'font-size:38px' }, 'Okuma parçaları'), h('p.soft', 'Her parça altı kadar hedef kelimeyi bildiğin kelimelerin arasına yerleştirir. Okuduklarını istediğin zaman yeniden açabilirsin.'),
+  return h('section.band', h('div.in.stackv', h('h1', 'Okuma parçaları'), h('p.soft', 'Her parça altı kadar hedef kelimeyi bildiğin kelimelerin arasına yerleştirir. Okuduklarını istediğin zaman yeniden açabilirsin.'),
     list.length ? h('ul.list', list.map(s => h('li', btn([h('b', { lang: 'en' }, s.title), h('span.soft', { lang: 'en' }, s.targets.join(', ')), h('em', s.read ? s.score ? `Okundu, ${s.score[0]}/${s.score[1]}` : 'Okundu' : s.sample ? 'Örnek' : 'Yeni')], () => read(s), '.story')))) : h('div.note', 'Henüz okuma parçası yok.'), h('div', h('a.btn', { href: '#yukle' }, 'Yeni parça üret'))));
 };
 let wf = 'all', wq = '', wn = 100;
@@ -193,7 +191,7 @@ P.kelimeler = () => {
   const draw = () => { const q = Core.norm(wq), l = all.filter(w => (wf === 'all' || w.st === wf) && (!q || w.id.includes(q) || Core.norm(w.tr).includes(q))).sort((a, b) => a.id.localeCompare(b.id, 'en'));
     box.replaceChildren(l.length ? h('ul.list', l.slice(0, wn).map(w => h('li', btn([h('b', { lang: 'en' }, w.en), h('span', w.tr || ''), h('span', w.st === 'learn' ? nextDue(w) : w.st === 'known' ? 'biliniyor' : w.tr ? 'sırada' : 'içerik bekliyor')], () => edit(w), '.word')))) : h('p.note', 'Bu süzgeçle eşleşen kelime yok.'), l.length > wn ? h('p', { style: 'padding-top:14px' }, btn(`Daha fazla göster (${num(l.length - wn)})`, () => { wn += 200; draw(); })) : ''); };
   const inp = h('input', { id: 'wq', type: 'search', placeholder: 'İngilizce ya da Türkçe ara', value: wq, 'aria-label': 'Kelime ara', oninput: e => { wq = e.target.value; wn = 100; draw(); } }); draw();
-  return h('section.band', h('div.in.stackv', h('h1', { style: 'font-size:38px' }, `${num(all.length)} kelime`),
+  return h('section.band', h('div.in.stackv', h('h1', `${num(all.length)} kelime`),
     h('div', h('div.split', { 'aria-hidden': 'true' }, ['known', 'learn', 'wait'].map((k, i) => c[k] ? h('i.k' + (i + 1), { style: `flex:${c[k]}` }) : null)), h('div.key', [['Biliniyor', c.known, 'var(--ink)'], ['Öğreniliyor', c.learn, 'var(--act)'], ['Bekliyor', c.wait, 'var(--mark)']].map(([a, b, k]) => h('span', { style: `--c:${k}` }, `${a}: ${num(b)}`)))),
     h('div.row', h('div', { style: 'flex:1 1 220px' }, inp), btn('Kelime ekle', () => edit(null))), h('div.chips', Object.entries(NAME).map(([k, v]) => btn(v, () => { wf = k; wn = 100; render(); }, '.chip', { 'aria-pressed': String(wf === k) }))), box));
 };
@@ -245,7 +243,7 @@ P.yukle = () => {
   const res = h('textarea', { id: 'res', placeholder: '{ "kelimeler": [ … ], "okumalar": [ … ] }', 'aria-label': 'Yapay zekânın yanıtı', spellcheck: false }), msg = h('div');
   const take = t => { try { takeJson(t); } catch (e) { msg.replaceChildren(h('p.note.warn', { role: 'alert' }, e.message)); } }, f2 = fromFile('f2', take);
   const samples = ST.some(s => s.sample) || [...W.values()].some(w => w.sample);
-  return [h('section.band', h('div.in.two', h('div.stackv', { style: 'align-content:start' }, h('h1', { style: 'font-size:38px' }, 'Kelimelerini yükle'), h('p.soft', 'Her satıra bir kelime yeter. Türkçesini de yazdıysan tire, iki nokta, eşittir, sekme ya da virgülle ayrılmış hâlini tanır.'), h('p.soft', 'Listelerin yalnızca bu tarayıcıda durur, hiçbir yere gönderilmez.'),
+  return [h('section.band', h('div.in.two', h('div.stackv', { style: 'align-content:start' }, h('h1', 'Kelimelerini yükle'), h('p.soft', 'Her satıra bir kelime yeter. Türkçesini de yazdıysan tire, iki nokta, eşittir, sekme ya da virgülle ayrılmış hâlini tanır.'), h('p.soft', 'Listelerin yalnızca bu tarayıcıda durur, hiçbir yere gönderilmez.'),
       samples && h('div', btn('Örnek kelimeleri ve parçaları kaldır', () => { for (const w of [...W.values()]) if (w.sample) W.delete(w.id); ST = ST.filter(s => !s.sample); DAY = null; save(); render(); toast('Örnekler kaldırıldı.'); }, '.link'))),
     dropTo(h('div.drop', h('div.seg', [['wait', 'Öğreneceğim kelimeler'], ['known', 'Bildiğim kelimeler']].map(([k, v]) => btn(v, e => { kind = k; e.currentTarget.parentNode.childNodes.forEach(b => b.setAttribute('aria-pressed', b === e.currentTarget)); look(); }, '.chip', { 'aria-pressed': String(kind === k) }))), ta, h('div.row', btn('Txt dosyası seç', () => f1.click()), f1, h('span.soft', 'ya da buraya sürükle')), out), gotList))),
   h('section.band.alt', h('div.in.stackv', h('h2', 'Yapay zekâ ile okuma parçası üret'), h('p.soft', { style: 'max-width:68ch' }, 'Komutu kopyala, kullandığın yapay zekâ uygulamasına (Claude, ChatGPT, Gemini) yapıştır, gelen yanıtı aşağıya geri yapıştır. Komut altışar kelimelik paketler ister: her paket bir günlük çalışma olur.'),
@@ -274,11 +272,16 @@ function settings() {
     h('div.row', btn('Kapat', shut, '.primary'), btn('Her şeyi sil', () => ask('Her şey silinsin mi?', 'Bütün kelimelerin, parçaların ve ilerlemen bu tarayıcıdan silinir, örnek kelimeler geri gelir. Geri alınamaz.', 'Hepsini sil', () => { restore({}); addPack(SAMPLE, true); save(); render(); }), '.link')));
 }
 $('setBtn').onclick = settings;
+const BGS = { beyaz: ['Beyaz', '#fff'], krem: ['Krem', '#f5eee1'], siyah: ['Siyah', '#171a1b'] };
+function paintBg() {
+  if (!BGS[S.bg]) S.bg = DEF.bg; document.documentElement.dataset.bg = S.bg;
+  $('bgs').replaceChildren(...Object.entries(BGS).map(([k, [t, c]]) => btn(h('i', { style: `background:${c}` }), () => { S.bg = k; save(); paintBg(); }, '', { title: t, 'aria-label': `${t} arka plan`, 'aria-pressed': String(k === S.bg) })));
+}
 
 /* ---------- yönlendirme ---------- */
 let was = '';
 function render() {
-  if (inFocus) return; const k = P[location.hash.slice(1)] ? location.hash.slice(1) : 'bugun'; $('main').replaceChildren(...[P[k]()].flat().filter(Boolean));
+  paintBg(); if (inFocus) return; const k = P[location.hash.slice(1)] ? location.hash.slice(1) : 'bugun'; $('main').replaceChildren(...[P[k]()].flat().filter(Boolean));
   document.querySelectorAll('#tabs a').forEach(a => a.hash === '#' + k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (was && was !== k) scrollTo(0, 0); was = k;
 }
 addEventListener('hashchange', () => { if (inFocus) leave(); else render(); });
