@@ -19,4 +19,4 @@ class Tap extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('sap-tap', Tap);
+registerProcessor('tuse-tap', Tap);

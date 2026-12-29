@@ -1,4 +1,4 @@
-// Sap Haritası - çekirdek: gamlar, sap bölgeleri, akor okuma, ton bulma, örnek cümle, alıştırma.
+// Tuşe - çekirdek: gamlar, klavye bölgeleri, akor okuma, ton bulma, örnek cümle, alıştırma.
 // Tarayıcıya bağlı değildir; tests/core.test.mjs bu dosyayı doğrudan sınar.
 // Teller tab'daki gibi numaralı: 1 = ince e, 6 = kalın E.
 

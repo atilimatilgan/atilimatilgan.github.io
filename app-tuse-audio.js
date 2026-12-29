@@ -1,4 +1,4 @@
-// Sap Haritası - ses: naylon tel sesi, zamanlayıcı (altyapı ve örnekler) ve mikrofondan nota tanıma.
+// Tuşe - ses: naylon tel sesi, zamanlayıcı (altyapı ve örnekler) ve mikrofondan nota tanıma.
 
 const midiToFreq = (m) => 440 * 2 ** ((m - 69) / 12);
 const freqToMidi = (f) => 69 + 12 * Math.log2(f / 440);
@@ -267,7 +267,7 @@ export class Sound {
     const run = { bpm, loop, getRound, onEvent, onBeat, onEnd, anchorTime: this.ctx.currentTime + 0.12, anchorBeat: -countIn, round: 0, roundStart: 0, queue: [], marks: [], beat: -countIn, countIn };
     const load = () => {
       const r = getRound(run.round);
-      run.length = r.length;
+      run.length = Math.max(1, r.length || 0);
       run.events = [...r.events].sort((a, b) => a.t - b.t);
       run.i = 0;
     };
@@ -278,7 +278,7 @@ export class Sound {
       if (this.run !== run) return;
       const now = this.ctx.currentTime;
       const ahead = now + (document.hidden ? 1.6 : 0.18);
-      for (;;) {
+      for (let guard = 0; guard < 500; guard++) {
         const e = run.events[run.i];
         const nextNote = e ? run.roundStart + e.t : Infinity;
         const end = run.roundStart + run.length;
@@ -315,7 +315,11 @@ export class Sound {
     const paint = () => {
       if (this.run !== run) return;
       const heard = this.ctx.currentTime - (this.ctx.outputLatency || 0);
-      while (run.marks.length && run.marks[0].time <= heard) onBeat?.(run.marks.shift());
+      // shift ayrı satırda: onBeat?.(kuyruk.shift()) yazılırsa ve onBeat yoksa kuyruk hiç boşalmaz, sayfa donar
+      while (run.marks.length && run.marks[0].time <= heard) {
+        const mark = run.marks.shift();
+        onBeat?.(mark);
+      }
       while (run.queue.length && run.queue[0].time <= heard) {
         const q = run.queue.shift();
         onEvent?.(q.e, q.round);
@@ -370,7 +374,7 @@ export class Sound {
     try {
       await this.ready();
       if (!this.tapReady) {
-        await this.ctx.audioWorklet.addModule('app-sap-tap.js?v=1.0');
+        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.1');
         this.tapReady = true;
       }
       this.listen(this.ctx.createMediaStreamSource(this.stream));
@@ -383,7 +387,7 @@ export class Sound {
   // Kaynağı dinlemeye bağlar (mikrofon; sınamada herhangi bir ses düğümü).
   listen(source) {
     this.source = source;
-    this.tap = new AudioWorkletNode(this.ctx, 'sap-tap', { channelCount: 1, channelCountMode: 'explicit', numberOfOutputs: 1 });
+    this.tap = new AudioWorkletNode(this.ctx, 'tuse-tap', { channelCount: 1, channelCountMode: 'explicit', numberOfOutputs: 1 });
     const zero = this.ctx.createGain();
     zero.gain.value = 0;
     source.connect(this.tap).connect(zero).connect(this.ctx.destination);

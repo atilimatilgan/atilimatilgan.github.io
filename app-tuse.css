@@ -54,7 +54,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 26px 24px 60px; }
 label.check { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; cursor: pointer; }
 label.check input { width: 18px; height: 18px; accent-color: var(--blue); }
 
-/* sap */
+/* klavye */
 .boardwrap { margin: 18px 0; overflow-x: auto; scrollbar-width: thin; }
 .board { display: block; width: 100%; min-width: 880px; height: auto; user-select: none; touch-action: manipulation; }
 .board text { font-family: inherit; text-anchor: middle; }

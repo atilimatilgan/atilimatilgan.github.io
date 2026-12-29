@@ -1,6 +1,6 @@
-// Sap Haritası - arayüz. Ortada hep aynı sap; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
-import * as C from './app-sap-core.js?v=1.0';
-import { Sound } from './app-sap-audio.js?v=1.0';
+// Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
+import * as C from './app-tuse-core.js?v=1.1';
+import { Sound } from './app-tuse-audio.js?v=1.1';
 
 const $ = (s) => document.querySelector(s);
 const sound = new Sound();
@@ -8,13 +8,17 @@ const sound = new Sound();
 // ---------------------------------------------------------------------------
 // Kayıtlı durum (yalnızca bu tarayıcıda)
 // ---------------------------------------------------------------------------
-const KEY = 'sap-haritasi';
+const KEY = 'tuse';
 const st = {
   root: 4, scale: 'minpent', region: 0, line: 0, label: 'name', pattern: 'line', bpm: 70,
   step: 's6', ask: 'name', acc: false, stats: {},
   song: 'Em C G D', soloScale: null, soloRegion: 0, soloBpm: 76, beats: 4, demo: 'on', density: 'few', seed: 1,
 };
 try {
+  // ilk günkü adla kaydedilmiş ilerleme varsa taşı
+  const old = localStorage.getItem('sap-haritasi');
+  if (old && !localStorage.getItem(KEY)) localStorage.setItem(KEY, old);
+  localStorage.removeItem('sap-haritasi');
   Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {});
 } catch {
   /* kayıt yok ya da okunamıyor */
@@ -70,7 +74,7 @@ const message = (text) => {
 const joinTr = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ve ${a.at(-1)}`);
 
 // ---------------------------------------------------------------------------
-// Sap
+// Klavye
 // ---------------------------------------------------------------------------
 const NS = 'http://www.w3.org/2000/svg';
 const s = (tag, attrs, parent, text) => {
@@ -90,7 +94,7 @@ const board = (() => {
   const X = (f) => NUT + ((W - 8 - NUT) * (1 - 2 ** (-f / K))) / (1 - 2 ** (-C.FRETS / K));
   const cx = (f) => (f === 0 ? NUT - 24 : (X(f - 1) + X(f)) / 2);
   const cy = (n) => TOP + (n - 1) * GAP;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'board', role: 'img', 'aria-label': 'Gitar sapı, boş telden 15. perdeye' });
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'board', role: 'img', 'aria-label': 'Gitar klavyesi, boş telden 15. perdeye' });
   s('rect', { x: NUT, y: TOP - 14, width: W - 8 - NUT, height: GAP * 5 + 28, class: 'wood' }, svg);
   const band = s('rect', { y: TOP - 18, height: GAP * 5 + 36, rx: 8, class: 'band' }, svg);
   for (const f of [3, 5, 7, 9, 15]) s('circle', { cx: cx(f), cy: cy(3.5), r: 6, class: 'inlay' }, svg);
@@ -218,8 +222,8 @@ const gam = {
           h('span', { class: 'notes', style: 'margin-left:auto' }, scale.notes.map((n) => n.name).join(' '))),
         h('p', { class: 'soft lead' }, scale.note)),
       h('div', { class: 'row' },
-        h('div', { class: 'chips', role: 'group', 'aria-label': 'Sap bölgesi' },
-          chip('r-1', !region, 'Tüm sap', () => this.change({ region: -1 })),
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'Klavye bölgesi' },
+          chip('r-1', !region, 'Tüm klavye', () => this.change({ region: -1 })),
           regions.map((r) => chip(`r${r.index}`, region?.index === r.index, `${r.label}. perde`, () => this.change({ region: r.index })))),
         h('div', { class: 'push' }, seg('Etiket', st.label, [['name', 'Nota'], ['degree', 'Derece'], ['none', 'Etiketsiz']], (v) => {
           set({ label: v });
@@ -278,9 +282,9 @@ const gam = {
       tabView(toBars(events, 4)),
       h('div', { class: 'row' }, this.legend(), h('p', { class: 'soft small push' }, `Kökler (${scale.root}): ${roots.join(', ')}.`)),
       h('details', {}, h('summary', {}, 'Nasıl çalışayım?'), h('ol', {},
-        h('li', {}, 'Bölgeyi tab\'dan çal; çalarken tab\'a değil sapa bak. Çalan nota sapta turuncu halkayla yanar.'),
-        h('li', {}, 'Koyu mavi kökleri ezberle. Kökü bilince gerisi hep aynı şekil: kökü değiştirdiğinde şekil sapta kayar.'),
-        h('li', {}, '"Gizle ve bul" ile notaları kapat ve bölgeyi boş saptan çıkar.'),
+        h('li', {}, 'Bölgeyi tab\'dan çal; çalarken tab\'a değil klavyeye bak. Çalan nota klavyede turuncu halkayla yanar.'),
+        h('li', {}, 'Koyu mavi kökleri ezberle. Kökü bilince gerisi hep aynı şekil: kökü değiştirdiğinde şekil klavyede kayar.'),
+        h('li', {}, '"Gizle ve bul" ile notaları kapat ve bölgeyi boş klavyeden çıkar.'),
         h('li', {}, 'İki komşu bölge rahatlayınca aralarında geçiş yap: ortak perdeler köprüdür.')))));
   },
   legend() {
@@ -399,7 +403,7 @@ const quiz = {
     if (this.q) this.answers();
     else {
       mount($('#foot'), h('div', { class: 'stack' },
-        h('div', { class: 'row' }, btn('start', 'Başla', () => this.start(), 'main'), h('p', {}, known ? `${cells.length} notanın ${known} tanesini saymadan biliyorsun.` : 'Önce sapa bak, sonra başla. Saymak serbest ama hedef iki saniyenin altı.')),
+        h('div', { class: 'row' }, btn('start', 'Başla', () => this.start(), 'main'), h('p', {}, known ? `${cells.length} notanın ${known} tanesini saymadan biliyorsun.` : 'Önce klavyeye bak, sonra başla. Saymak serbest ama hedef iki saniyenin altı.')),
         legend([['background:#fff;border-color:#aeb9be', 'henüz sorulmadı'], ['background:#f3c3b4', 'karıştırıyorsun'], ['background:#f7e3a3', 'doğru ama yavaş'], ['background:#b5dfc3', 'biliyorsun']]),
         h('details', {}, h('summary', {}, 'Saymadan bulmanın kısa yolu'), h('ol', {},
           h('li', {}, 'Boş, 5., 7. ve 12. perdeler işaret noktası. Aradaki notayı eşikten değil, en yakın işaretten bul.'),
@@ -568,7 +572,7 @@ const solo = {
       h('div', { class: 'row' }, h('strong', {}, `${d.scale.root} ${d.key.mode === 'major' ? 'majör' : 'minör'}${d.key.blues ? ' (blues)' : ''} tonu.`), h('span', {}, 'Üzerine çal:'),
         h('div', { class: 'chips', role: 'group', 'aria-label': 'Gam' }, d.options.map((o) => chip(`g${o.id}`, o.id === d.scale.id, [`${d.scale.root} ${C.scaleById(o.id).name} `, h('small', {}, o.why)], () => this.change({ soloScale: o.id }))))),
       h('div', { class: 'row' },
-        h('div', { class: 'chips', role: 'group', 'aria-label': 'Sap bölgesi' }, d.regions.map((r) => chip(`r${r.index}`, r.index === d.region.index, `${r.label}. perde`, () => {
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'Klavye bölgesi' }, d.regions.map((r) => chip(`r${r.index}`, r.index === d.region.index, `${r.label}. perde`, () => {
           this.change({ soloRegion: r.index });
           board.reveal(this.d.region.lo, this.d.region.hi);
         }))),
@@ -589,7 +593,7 @@ const solo = {
     mount($('#foot'), h('div', { class: 'stack' }, this.targets, this.controls, this.tabBox, this.options,
       h('details', {}, h('summary', {}, 'Küçük bir solo nasıl kurulur?'), h('ol', {},
         h('li', {}, 'Örneği dinle: her ölçünün ilk notası o akorun bir sesi. Tab\'da altı çizili sayılar bunlar.'),
-        h('li', {}, 'Önce yalnızca hedefleri çal: akor değişince sapta koyu mavi olan bir noktaya bas ve bırak çınlasın.'),
+        h('li', {}, 'Önce yalnızca hedefleri çal: akor değişince klavyede koyu mavi olan bir noktaya bas ve bırak çınlasın.'),
         h('li', {}, 'Sonra araya iki üç nota koy: bir sonraki hedefe komşu notalardan yürü.'),
         h('li', {}, '"Sırayla" seçeneğinde bir turu uygulama çalar, bir tur altyapı boş kalır; o tur senin.'),
         h('li', {}, 'Az nota iyi durur. Şarkıyı söylerken yalnızca boşlukları doldur.')))));
@@ -637,7 +641,7 @@ const solo = {
     ], [region.lo, region.hi]);
     const names = [...new Set(c.tones.filter((t) => scale.byPc.has(t.pc)).map((t) => t.name))];
     const out = [...new Set(outside.map((n) => n.name))];
-    this.targets.replaceChildren(h('strong', {}, c.name), ` çalarken hedefin ${joinTr(names)}: sapta koyu mavi.`, out.length ? ` ${joinTr(out)} akorda var, gamda yok (kesik çizgili); kısa basarsan güzel bir gerilim verir.` : '');
+    this.targets.replaceChildren(h('strong', {}, c.name), ` çalarken hedefin ${joinTr(names)}: klavyede koyu mavi.`, out.length ? ` ${joinTr(out)} akorda var, gamda yok (kesik çizgili); kısa basarsan güzel bir gerilim verir.` : '');
   },
   async toggle() {
     if (sound.playing) {
@@ -735,5 +739,5 @@ document.addEventListener('keydown', (e) => {
   if (current.key(e)) e.preventDefault();
 });
 window.addEventListener('hashchange', route);
-window.sapHaritasi = { sound, st, C, views };
+window.tuse = { sound, st, C, views };
 route();
