@@ -10,9 +10,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- depo: her şey bu tarayıcıda kalır ---------- */
 const DB = (() => {
-  let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('okuyucu', 1);
-    r.onupgradeneeded = () => { for (const s of ['books', 'files', 'words']) r.result.createObjectStore(s, { keyPath: 'id' }); };
-    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  let p; const open = () => p ||= new Promise((ok, no) => { const r = indexedDB.open('okuyucu', 2);
+    r.onupgradeneeded = () => { for (const s of ['books', 'files', 'words', 'notes']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
+    r.onblocked = () => toast('Güncelleme için Okuyucu açık olan diğer sekmeleri kapatın.');
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); p = null; }; ok(r.result); }; r.onerror = () => no(r.error); });
   const run = async (s, mode, f) => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction(s, mode), r = f(t.objectStore(s)); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error); }); };
   return { get: (s, k) => run(s, 'readonly', o => o.get(k)), all: s => run(s, 'readonly', o => o.getAll()), put: (s, v) => run(s, 'readwrite', o => o.put(v)), del: (s, k) => run(s, 'readwrite', o => o.delete(k)) };
 })();
@@ -62,6 +63,77 @@ function markSaved() {
   const phrases = [...WORDS.keys()].filter(k => k.includes(' ')).map(k => k.split(' '));
   if (on && phrases.length) R.words.forEach((w, i) => { for (const p of phrases) if (p[0] === w.n && p.every((x, j) => R.words[i + j] && R.words[i + j].n === x)) for (let j = 0; j < p.length; j++) els(i + j).forEach(e => e.classList.add('saved')); });
 }
+
+/* ---------- yer imleri, vurgular, notlar ---------- */
+let NOTES = new Map();
+const bookNotes = (id = R.book && R.book.id) => [...NOTES.values()].filter(n => n.book === id);
+function labelAt(c, a) {
+  const e = c === R.c && els(a)[0]; let l = '';
+  for (const t of R.book.toc) { if (t.c > c) continue; if (t.c === c && t.id && e) { const x = content.querySelector('[id="user-content-' + CSS.escape(t.id) + '"]'); if (x && !x.contains(e) && !(x.compareDocumentPosition(e) & 4)) continue; } l = t.label; }
+  return l;
+}
+const noteErr = () => toast('Kaydedilemedi. Tarayıcının depolama alanı dolmuş olabilir.');
+async function putNote(n) { NOTES.set(n.id, n); paintNotes(); await DB.put('notes', n).catch(noteErr); }
+async function delNote(n) { NOTES.delete(n.id); paintNotes(); await DB.del('notes', n.id).catch(noteErr); }
+const newNote = (type, a, b, text, note = '') => ({ id: crypto.randomUUID(), book: R.book.id, title: R.book.title, author: R.book.author || '', type, c: R.c, a, b, text, note, chapter: labelAt(R.c, a), added: Date.now() });
+const rangeText = (a, b) => R.words.slice(a, b + 1).map(w => w.t).join(' ');
+/* bu bölümdeki kayıtların kelime aralıkları */
+let SPOTS = [];
+function paintNotes() {
+  if (!R.book) return; SPOTS = [];
+  document.querySelectorAll('.w.hl').forEach(e => e.classList.remove('hl', 'noted'));
+  for (const n of bookNotes()) {
+    if (n.c !== R.c) continue; const a = Core.anchor(R.words, n.a, n.text); if (a < 0) continue; const b = a + n.text.split(' ').length - 1; SPOTS.push({ n, a, b });
+    if (n.type === 'hl') for (const box of [content, $('context')]) nodesFor(box, a, b).forEach(e => { e.classList.add('hl'); if (n.note) e.classList.add('noted'); });
+  }
+  $('noteCount').textContent = bookNotes().length || ''; markUi(); if (!$('notePanel').hidden) drawNotes();
+}
+const spotAt = i => SPOTS.filter(s => s.n.type === 'hl' && s.a <= i && i <= s.b).sort((x, y) => (x.b - x.a) - (y.b - y.a))[0];
+function marksHere() {
+  if (!R.words.length) return []; const m = SPOTS.filter(s => s.n.type === 'mark'); if (!m.length) return m;
+  if (R.mode !== 'rsvp') return m.filter(s => pageOf(s.a) === R.page);
+  const [a, b] = Core.sentenceRange(R.words, R.i); return m.filter(s => s.a >= a && s.a <= b);
+}
+function markUi() { const on = R.words.length > 0 && marksHere().length > 0; $('markBtn').setAttribute('aria-pressed', on); $('markBtn').title = on ? 'Yer imini kaldır (B)' : 'Yer imi (B)'; }
+async function toggleMark() {
+  if (!R.words.length) return toast('Bu sayfada metin yok.');
+  const here = marksHere(); if (here.length) { for (const s of here) await delNote(s.n); return toast('Yer imi kaldırıldı.'); }
+  let a = R.i; if (R.mode === 'rsvp' || R.playing) a = Core.sentenceStart(R.words, a);
+  if (R.mode !== 'rsvp' && pageOf(a) !== R.page) a = R.i;
+  let z = a; while (z < a + 11 && z < R.words.length - 1 && !R.words[z].end) z++;
+  await putNote(newNote('mark', a, a, rangeText(a, z))); toast('Yer imi eklendi.');
+}
+let noteFilter = 'all';
+const FILTERS = { all: ['Hepsi', () => true], note: ['Notlar', n => !!n.note], hl: ['Vurgular', n => n.type === 'hl'], mark: ['Yer imleri', n => n.type === 'mark'] };
+const shown = () => bookNotes().filter(FILTERS[noteFilter][1]);
+async function copyNotes(text, html) {
+  try { if (html && window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]); else await navigator.clipboard.writeText(text); return true; }
+  catch { toast('Tarayıcı kopyalamaya izin vermedi. Dosya olarak indirebilirsiniz.'); return false; }
+}
+function saveFile(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })); h('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+function drawNotes() {
+  const p = $('notePanel'), all = bookNotes(), list = shown(), top = p.scrollTop, B = { title: R.book.title, author: R.book.author };
+  if (!all.length) return p.replaceChildren(h('h2', {}, 'Notlar'), h('p', { className: 'hint' }, 'Bu kitapta henüz not yok. Metni sürükleyerek seçin, sonra “Vurgula” ya da “Not ekle”ye basın. Yer imi için B tuşunu kullanın.'));
+  const item = n => {
+    const box = h('div', { className: 'note' + (n.type === 'mark' ? ' mark' : '') });
+    const view = () => box.replaceChildren(h('button', { className: 'go', title: 'Kitapta göster', onclick: () => goNote(n) }, h('span', {}, n.type === 'mark' ? n.text + '…' : n.text)), n.note ? h('div', { className: 'txt' }, n.note) : '',
+      h('div', { className: 'row' }, h('button', { className: 'link', onclick: edit }, n.note ? 'Notu düzenle' : 'Not ekle'), h('button', { className: 'link', onclick: async () => { if (await copyNotes(Core.noteText(n))) toast('Kopyalandı.'); } }, 'Kopyala'), confirmBtn('Sil', 'Emin misiniz?', '', () => delNote(n))));
+    const edit = () => { const t = h('textarea', { value: n.note, 'aria-label': 'Not' }); box.lastChild.replaceWith(t, h('div', { className: 'row' }, h('button', { className: 'primary', onclick: () => putNote({ ...n, note: t.value.trim() }) }, 'Kaydet'), h('button', { onclick: view }, 'Vazgeç'))); box.querySelector('.txt')?.remove(); t.focus(); };
+    view(); return box;
+  };
+  p.replaceChildren(h('h2', {}, 'Notlar'), h('div', { className: 'row' },
+    h('select', { 'aria-label': 'Gösterilen', onchange: e => { noteFilter = Object.keys(FILTERS)[e.target.selectedIndex]; drawNotes(); } }, Object.entries(FILTERS).map(([k, [l, f]]) => h('option', { selected: k === noteFilter }, `${l} (${all.filter(f).length})`))),
+    h('button', { className: 'primary', disabled: !list.length, onclick: async () => { if (await copyNotes(Core.notesText(B, list), Core.notesHtml(B, list))) toast(`${list.length} kayıt kopyalandı.`); } }, 'Tümünü kopyala'),
+    h('button', { disabled: !list.length, onclick: () => saveFile(`${R.book.title.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) || 'kitap'} - notlar.md`, Core.notesText(B, list), 'text/markdown') }, 'İndir')),
+    ...(list.length ? Core.noteGroups(list).flatMap(g => [h('h3', {}, g.label), ...g.items.map(item)]) : [h('p', { className: 'hint' }, 'Bu türde kayıt yok.')])); p.scrollTop = top;
+}
+async function goNote(n) {
+  closePanels(); const from = { c: R.c, i: R.i }; if (n.c !== R.c) await loadChapter(n.c, n.a); else pause();
+  const s = SPOTS.find(s => s.n.id === n.id); if (!s) return toast('Bu kaydın yeri kitapta bulunamadı.');
+  R.i = s.a; R.resume = false; if (R.mode === 'rsvp') renderRsvp(); else { show(pageOf(R.i), false); if (R.mode === 'guide') paintGuide(); } save(); status();
+  R.from = from; $('returnBtn').hidden = false;
+}
+function toggleNotes() { const p = $('notePanel'), was = p.hidden; closePanels(); if (was) { pause(); Pop.hide(); p.hidden = false; drawNotes(); } }
 
 /* ---------- okuyucu ---------- */
 const R = { book: null, epub: null, c: 0, i: 0, words: [], lang: 'en', page: 0, pages: 1, mode: 'page', playing: false, timer: 0, ramp: 0, from: null, gen: 0 };
@@ -114,7 +186,7 @@ async function loadChapter(c, i = 0, anchor = '') {
   const a = anchor && content.querySelector('[id="user-content-' + CSS.escape(anchor) + '"]');
   if (a) { const w = R.words.findIndex(w => a.contains(w.els[0]) || a.compareDocumentPosition(w.els[0]) & 4); if (w >= 0) i = w; }
   R.i = clamp(i, 0, Math.max(0, R.words.length - 1));
-  markSaved(); layout(); if (R.mode === 'rsvp') renderRsvp(); if (R.mode === 'guide') paintGuide();
+  markSaved(); layout(); paintNotes(); if (R.mode === 'rsvp') renderRsvp(); if (R.mode === 'guide') paintGuide();
   if (R.lang === 'en') Tr.ready(true);
   save();
 }
@@ -138,7 +210,7 @@ function progress() {
   return last ? 1 : (done + z[R.c] * (R.words.length ? R.i / R.words.length : 0)) / tot;
 }
 function status() {
-  if (!R.book) return; const left = Math.max(1, Math.round((R.words.length - R.i) / S.wpm));
+  if (!R.book) return; markUi(); const left = Math.max(1, Math.round((R.words.length - R.i) / S.wpm));
   const t = R.book.toc.filter(t => t.c <= R.c).pop(); $('tocBtn').textContent = '☰  ' + (t ? t.label : R.book.title);
   $('status').textContent = (R.mode === 'page' ? `Sayfa ${R.page + 1}/${R.pages} · ` : '') + `bölümde ~${left} dk kaldı · kitapta %${Math.round(progress() * 100)}`;
 }
@@ -203,7 +275,7 @@ function drawWord(t, multi) {
 function renderRsvp() {
   if (!R.words.length) { drawWord(''); $('context').textContent = 'Bu bölümde metin yok.'; return; }
   const [a, b] = chunk(R.i); drawWord(R.words.slice(a, b + 1).map(w => w.t).join(' '), a !== b); if (R.playing) return;
-  const [p, q] = Core.paragraphRange(R.words, R.i), f = []; for (let k = p; k <= q; k++) f.push(h('span', { className: 'w' + (k >= a && k <= b ? ' now' : '') + (els(k)[0].classList.contains('saved') ? ' saved' : ''), 'data-i': k }, R.words[k].t), ' ');
+  const [p, q] = Core.paragraphRange(R.words, R.i), f = []; for (let k = p; k <= q; k++) f.push(h('span', { className: 'w' + (k >= a && k <= b ? ' now' : '') + ['saved', 'hl', 'noted'].map(c => els(k)[0].classList.contains(c) ? ' ' + c : '').join(''), 'data-i': k }, R.words[k].t), ' ');
   $('context').replaceChildren(...f); $('context').querySelector('.now')?.scrollIntoView({ block: 'center' });
 }
 function moveTo(i) { const was = R.playing; clearTimeout(R.timer); R.playing = false; R.i = clamp(i, 0, R.words.length - 1); R.resume = false; if (was) { play(); } else if (R.mode === 'rsvp') renderRsvp(); else if (R.mode === 'guide') paintGuide(); save(); status(); }
@@ -220,25 +292,45 @@ const Pop = (() => {
     const r = rects[0], w = pop.offsetWidth, hh = pop.offsetHeight, bot = rects[rects.length - 1].bottom; let y = r.top - hh - 8; if (y < 6) y = Math.min(bot + 8, innerHeight - hh - 6);
     pop.style.left = clamp(r.left + r.width / 2 - w / 2, 12, innerWidth - w - 12) + 'px'; pop.style.top = y + 'px';
   }
-  async function open(a, b, nodes, sticky) {
+  async function open(a, b, nodes, sticky, rec) {
+    commit();
     const text = R.words.slice(a, b + 1).map(w => w.t).join(' '), show = Core.strip(text); if (!show) return;
     clearTimeout(hideT); const me = ++n, [s] = Core.sentenceRange(R.words, a), e = Core.sentenceRange(R.words, b)[1];
-    cur = { a, b, show, nodes, sticky, tr: null, sentence: R.words.slice(s, e + 1).map(w => w.t).join(' ') };
+    cur = { a, b, show, nodes, sticky, rec, c: R.c, text: rangeText(a, b), tr: null, sentence: R.words.slice(s, e + 1).map(w => w.t).join(' ') };
+    if (rec || R.lang !== 'en') return draw('');
     const saved = WORDS.get(wkey(show)); draw(saved && saved.tr ? saved.tr : '…');
     const key = a === b && !/^(I|[A-Z]{2,})$/.test(show) && R.words[a].s === a ? show[0].toLowerCase() + show.slice(1) : show;
-    const t = await Tr.tr(key); if (me !== n || !cur) return; cur.tr = t || (saved && saved.tr); draw(cur.tr);
+    const t = await Tr.tr(key); if (me !== n || !cur) return; cur.tr = t || (saved && saved.tr); if (!cur.edit) draw(cur.tr);
+  }
+  /* yazılmakta olan not, baloncuk başka bir yere tıklanarak kapanırsa da saklanır */
+  function commit() {
+    const c = cur; if (!c || !c.edit) return; const v = c.edit.value.trim(); c.edit = null;
+    if (c.rec) { if (v !== c.rec.note) putNote({ ...c.rec, note: v }); } else if (v) putNote({ ...newNote('hl', c.a, c.b, c.text, v), c: c.c });
+  }
+  function edit() {
+    const t = h('textarea', { value: cur.rec ? cur.rec.note : '', placeholder: 'Notunuz', 'aria-label': 'Not', onkeydown: e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); hide(); clearSel(); } } }); cur.edit = t; cur.sticky = true;
+    pop.className = 'wide'; pop.replaceChildren(h('div', { className: 'o' }, short()), t, h('div', { className: 'acts' }, h('button', { onclick: () => { hide(); clearSel(); } }, 'Kaydet'), h('button', { onclick: () => { hide(true); clearSel(); } }, 'Vazgeç')));
+    place(cur.nodes.flatMap(x => [...x.getClientRects()])); t.focus();
+  }
+  const short = () => cur.show.length > 90 ? cur.show.slice(0, 90) + '…' : cur.show;
+  function noteActs() {
+    const c = cur, done = () => { hide(true); clearSel(); };
+    return h('div', { className: 'acts' }, c.rec ? null : h('button', { onclick: async () => { const n = newNote('hl', c.a, c.b, c.text); done(); await putNote(n); } }, 'Vurgula'), h('button', { onclick: edit }, c.rec && c.rec.note ? 'Notu düzenle' : 'Not ekle'),
+      h('button', { onclick: async () => { const ok = await copyNotes(c.rec ? Core.noteText(c.rec) : c.text); if (ok) { done(); toast('Kopyalandı.'); } } }, 'Kopyala'), c.rec ? h('button', { onclick: async () => { done(); await delNote(c.rec); } }, 'Vurguyu kaldır') : null);
   }
   function draw(msg) {
+    pop.className = '';
+    if (cur.rec || R.lang !== 'en') { pop.className = 'wide'; pop.replaceChildren(h('div', { className: 'o' }, short()), cur.rec && cur.rec.note ? h('div', { className: 'm', style: 'white-space:pre-wrap' }, cur.rec.note) : '', noteActs()); pop.hidden = false; return place(cur.nodes.flatMap(x => [...x.getClientRects()])); }
     const st = Tr.state, kids = []; let body = msg;
     if (msg == null) body = st === 'none' ? 'Bu tarayıcıda çeviri yok. Bilgisayarda Chrome ile açın.' : st === 'unavailable' ? 'Chrome bu cihazda İngilizce-Türkçe çeviriyi sunmuyor.' : st === 'loading' ? 'Çeviri paketi indiriliyor…' : st === 'need' ? 'Çeviri paketi bir kez indirilecek.' : 'Çevrilemedi.';
-    kids.push(h('div', {}, h('div', { className: 'o' }, cur.show.length > 90 ? cur.show.slice(0, 90) + '…' : cur.show), h('div', { className: 'm', lang: 'tr' }, body)));
+    kids.push(h('div', {}, h('div', { className: 'o' }, short()), h('div', { className: 'm', lang: 'tr' }, body), cur.sticky ? noteActs() : null));
     if (msg == null && st === 'need') kids.push(h('button', { onclick: async () => { const c = cur; const p = Tr.ready(true); draw(null); await p; if (cur === c) open(c.a, c.b, c.nodes, true); } }, 'İndir'));
     if ('speechSynthesis' in self) kids.push(h('button', { 'aria-label': 'Seslendir', title: 'Seslendir', onclick: () => speak(cur.show) }, '▸))'));
     const on = WORDS.has(wkey(cur.show)); if (cur.b - cur.a < 12) kids.push(h('button', { className: 'star' + (on ? ' on' : ''), 'aria-pressed': on, 'aria-label': on ? 'Defterden çıkar' : 'Deftere kaydet', title: on ? 'Defterden çıkar' : 'Deftere kaydet', onclick: star }, on ? '★' : '☆'));
     pop.replaceChildren(...kids); pop.hidden = false; place(cur.nodes.flatMap(x => [...x.getClientRects()]));
   }
   async function star() { const c = cur; await toggleWord(c.show, c.tr, c.sentence); if (cur === c) draw(c.tr); }
-  const hide = () => { clearTimeout(hideT); n++; cur = null; pop.hidden = true; };
+  const hide = drop => { if (drop !== true) commit(); clearTimeout(hideT); n++; cur = null; pop.hidden = true; };
   const later = () => { clearTimeout(hideT); if (cur && !cur.sticky) hideT = setTimeout(() => { hide(); unmark(); }, 260); };
   pop.addEventListener('mouseenter', () => clearTimeout(hideT)); pop.addEventListener('mouseleave', later);
   return { open, hide, later, keep: () => clearTimeout(hideT), get cur() { return cur; }, progress() { if (!cur) return; const m = pop.querySelector('.m'); if (Tr.state === 'loading' && cur.tr == null && m) m.textContent = `Çeviri paketi indiriliyor… %${Tr.pct}`; } };
@@ -269,19 +361,20 @@ for (const box of [content, $('context')]) {
 }
 addEventListener('mouseup', () => {
   if (!drag) return; const d = drag; drag = null; const a = Math.min(d.a, d.b), b = Math.max(d.a, d.b);
-  if (d.moved) { if (R.lang === 'en') Pop.open(a, b, nodesFor(d.box, a, b), true); if (a === b) nodesFor(d.box, a, b).forEach(x => x.classList.add('sel')); return; }
-  if (touch && R.lang === 'en') { nodesFor(d.box, a, a).forEach(x => x.classList.add('sel')); Pop.open(a, a, nodesFor(d.box, a, a), true); }
-  if (R.mode === 'rsvp' && touch) return;
+  if (d.moved) { Pop.open(a, b, nodesFor(d.box, a, b), true); if (a === b) nodesFor(d.box, a, b).forEach(x => x.classList.add('sel')); return; }
+  const sp = spotAt(a); if (sp) Pop.open(sp.a, sp.b, nodesFor(d.box, sp.a, sp.b), true, sp.n); else if (touch && R.lang === 'en') { nodesFor(d.box, a, a).forEach(x => x.classList.add('sel')); Pop.open(a, a, nodesFor(d.box, a, a), true); }
+  if (R.mode === 'rsvp' && (touch || sp)) return;
   if (R.mode !== 'page') moveTo(a); else { R.i = a; save(); status(); }
 });
-addEventListener('mousedown', e => { if (!e.target.closest('#pop,#content .w,#context .w')) { Pop.hide(); clearSel(); } if (!e.target.closest('.panel,#tocBtn,#setBtn')) closePanels(); });
+addEventListener('mousedown', e => { if (!e.target.closest('#pop,#content .w,#context .w')) { Pop.hide(); clearSel(); } if (!e.target.closest('.panel,#tocBtn,#setBtn,#noteBtn')) closePanels(); });
 document.addEventListener('copy', e => { const s = [...document.querySelectorAll('.w.sel')]; if (!s.length) return; const ids = [...new Set(s.map(x => +x.dataset.i))]; e.clipboardData.setData('text/plain', ids.map(i => R.words[i].t).join(' ')); e.preventDefault(); });
 /* kitap içi bağlantılar */
 content.addEventListener('click', async e => { const a = e.target.closest('a[data-c]'); if (!a) { if (e.target.closest('a[href="#"]')) e.preventDefault(); return; } e.preventDefault(); const from = { c: R.c, i: R.i }; await loadChapter(+a.dataset.c, 0, a.dataset.id); R.from = from; $('returnBtn').hidden = false; });
 $('returnBtn').onclick = async () => { const f = R.from; R.from = null; $('returnBtn').hidden = true; if (f) await loadChapter(f.c, f.i); };
 
 /* ---------- paneller ---------- */
-function closePanels() { $('tocPanel').hidden = $('setPanel').hidden = true; }
+function closePanels() { document.querySelectorAll('.panel').forEach(p => p.hidden = true); }
+$('markBtn').onclick = () => { toggleMark(); $('markBtn').blur(); }; $('noteBtn').onclick = toggleNotes;
 $('tocBtn').onclick = () => {
   const p = $('tocPanel'), was = p.hidden; closePanels(); if (!was) return; const cur = R.book.toc.filter(t => t.c <= R.c).pop();
   p.replaceChildren(...R.book.toc.map(t => h('button', { style: `padding-left:${12 + t.depth * 16}px`, 'aria-current': t === cur ? 'true' : null, onclick: () => { closePanels(); loadChapter(t.c, 0, t.id); } }, t.label))); p.hidden = false; p.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
@@ -299,7 +392,7 @@ function drawSettings() {
     h('h2', {}, 'Rehberli okuma'), sel('Vurgulanan', 'unit', [['group', 'Kelime grubu'], ['line', 'Satır']]), sel('Gruptaki kelime', 'group', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']]), check('Kalan metni soluklaştır', 'dim'),
     h('h2', {}, 'RSVP'), sel('Bir seferde', 'chunk', [[1, '1 kelime'], [2, '2 kelime'], [3, '3 kelime']]), sel('Kırmızı harf', 'shift', [[-1, 'Bir harf solda'], [0, 'Standart'], [1, 'Bir harf sağda']]), check('Uzun Türkçe kelimeleri böl', 'split'), check('Noktalamada duraksa', 'smart'),
     h('h2', {}, 'Çeviri'), check('Üzerinde bekleyince çevir', 'hover'),
-    h('h2', {}, 'Tuşlar'), h('dl', { className: 'keys' }, [['R / G', 'RSVP / rehberli okuma aç, kapa'], ['Space', 'Durdur, başlat (sayfada: ilerle)'], ['← →', 'Sayfa çevir; akışta cümle başı, sonraki cümle'], ['↑ ↓', 'Hızlandır, yavaşlat'], ['F', 'Tam ekran aç, kapa'], ['Esc', 'Tam ekrandan çık; sayfa görünümüne dön']].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])));
+    h('h2', {}, 'Tuşlar'), h('dl', { className: 'keys' }, [['R / G', 'RSVP / rehberli okuma aç, kapa'], ['Space', 'Durdur, başlat (sayfada: ilerle)'], ['← →', 'Sayfa çevir; akışta cümle başı, sonraki cümle'], ['↑ ↓', 'Hızlandır, yavaşlat'], ['B / N', 'Yer imi koy, kaldır / notları aç'], ['F', 'Tam ekran aç, kapa'], ['Esc', 'Tam ekrandan çık; sayfa görünümüne dön']].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])));
 }
 $('backBtn').onclick = closeBook; $('prev').onclick = () => turn(-1); $('next').onclick = () => turn(1); $('playBtn').onclick = toggle; $('sentBtn').onclick = () => sentence(-1); $('slower').onclick = () => speed(-10); $('faster').onclick = () => speed(10);
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); b.blur(); });
@@ -307,7 +400,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setMod
 /* ---------- tam ekran ---------- */
 const root = document.documentElement; let barT;
 const isFull = () => root.classList.contains('full');
-function bars() { if (!isFull()) return; root.classList.add('bars'); clearTimeout(barT); barT = setTimeout(() => { if (!$('setPanel').hidden || !$('tocPanel').hidden || Pop.cur || document.querySelector('.rtop:hover,footer:hover')) return bars(); root.classList.remove('bars'); }, 1800); }
+function bars() { if (!isFull()) return; root.classList.add('bars'); clearTimeout(barT); barT = setTimeout(() => { if (document.querySelector('.panel:not([hidden])') || Pop.cur || document.querySelector('.rtop:hover,footer:hover')) return bars(); root.classList.remove('bars'); }, 1800); }
 async function full() { try { if (document.fullscreenElement) await document.exitFullscreen(); else await root.requestFullscreen({ navigationUI: 'hide' }); } catch { toast('Tarayıcı tam ekrana izin vermedi.'); } }
 document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; root.classList.toggle('full', on); $('fullBtn').setAttribute('aria-pressed', on); $('fullBtn').title = on ? 'Tam ekrandan çık (F veya Esc)' : 'Tam ekran (F)'; $('fullBtn').querySelector('.lbl').textContent = on ? ' Küçült' : ' Tam ekran'; document.activeElement?.blur?.(); Pop.hide(); on ? bars() : root.classList.remove('bars'); });
 $('fullBtn').hidden = !document.fullscreenEnabled; $('fullBtn').onclick = full;
@@ -318,11 +411,11 @@ let rsT; new ResizeObserver(() => { clearTimeout(rsT); rsT = setTimeout(() => { 
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const tag = e.target.tagName; const field = /^(INPUT|SELECT|TEXTAREA)$/.test(tag);
   if (!R.book) { if (Study.on) Study.key(e, field); return; }
-  if (e.key === 'Escape') { if (!$('setPanel').hidden || !$('tocPanel').hidden) return closePanels(); if (Pop.cur) { Pop.hide(); return clearSel(); } if (R.mode !== 'page') setMode('page'); return; }
+  if (e.key === 'Escape') { if (document.querySelector('.panel:not([hidden])')) return closePanels(); if (Pop.cur) { Pop.hide(true); return clearSel(); } if (R.mode !== 'page') setMode('page'); return; }
   if (field || (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'))) return;
   const k = e.key.toLowerCase(), flow = R.mode !== 'page'; let hit = true;
   if (k === 'r') setMode(R.mode === 'rsvp' ? 'page' : 'rsvp'); else if (k === 'g') setMode(R.mode === 'guide' ? 'page' : 'guide');
-  else if (k === 'f') { if (!e.repeat) full(); } else if (k === ' ') flow ? toggle() : turn(e.shiftKey ? -1 : 1);
+  else if (k === 'b') { if (!e.repeat) toggleMark(); } else if (k === 'n') toggleNotes(); else if (k === 'f') { if (!e.repeat) full(); } else if (k === ' ') flow ? toggle() : turn(e.shiftKey ? -1 : 1);
   else if (k === 'arrowleft') flow ? sentence(-1) : turn(-1); else if (k === 'arrowright') flow ? sentence(1) : turn(1);
   else if (k === 'pageup') turn(-1); else if (k === 'pagedown') turn(1);
   else if (k === 'arrowup' && flow) speed(10); else if (k === 'arrowdown' && flow) speed(-10); else hit = false;
@@ -352,12 +445,13 @@ async function drawBooks() {
   $('books').replaceChildren(h('div', { className: 'grid' }, bs.map(b => {
     let c = b.title; if (b.cover) { const u = URL.createObjectURL(b.cover); covers.push(u); c = h('img', { src: u, alt: '' }); }
     return h('div', { className: 'book' }, h('button', { className: 'open', onclick: () => openBook(b.id) }, h('div', { className: 'cover' }, c), h('div', { className: 'bt' }, b.title), h('div', { className: 'ba' }, b.author || '\u00a0'), h('div', { className: 'bar', title: '%' + Math.round((b.progress || 0) * 100) }, h('i', { style: `width:${(b.progress || 0) * 100}%` }))),
+      bookNotes(b.id).length ? h('button', { className: 'link del', style: 'margin-right:8px', onclick: async () => { await openBook(b.id); if (R.book) toggleNotes(); } }, `Notlar (${bookNotes(b.id).length})`) : null,
       confirmBtn('Kaldır', 'Kaldırmak için yeniden tıklayın', 'del', async () => { await DB.del('files', b.id); await DB.del('books', b.id); drawBooks(); }));
   })));
 }
 function confirmBtn(l, l2, cls, f) { let t = 0; const b = h('button', { className: 'link ' + cls, onclick: () => { if (t) { clearTimeout(t); return f(); } b.textContent = l2; b.classList.add('bad'); t = setTimeout(() => { t = 0; b.textContent = l; b.classList.remove('bad'); }, 3500); } }, l); return b; }
 async function sampleBook() {
-  const z = new JSZip(), X = (t, l, b) => `<html xmlns="http://www.w3.org/1999/xhtml" lang="${l}"><head><title>${t}</title></head><body><h1>${t}</h1>${b.map(p => `<p>${p}</p>`).join('')}</body></html>`;
+  JSZip.defaults.date = new Date(2026, 0, 1); /* aynı içerik, aynı kimlik */ const z = new JSZip(), X = (t, l, b) => `<html xmlns="http://www.w3.org/1999/xhtml" lang="${l}"><head><title>${t}</title></head><body><h1>${t}</h1>${b.map(p => `<p>${p}</p>`).join('')}</body></html>`;
   z.file('mimetype', 'application/epub+zip'); z.file('META-INF/container.xml', '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="b.opf"/></rootfiles></container>');
   z.file('b.opf', '<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Örnek metin</dc:title><dc:creator>Okuyucu</dc:creator><dc:language>en</dc:language></metadata><manifest><item id="n" href="n.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/><item id="b" href="b.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>');
   z.file('n.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><nav><ol><li><a href="a.xhtml">The Listening Room</a></li><li><a href="b.xhtml">Dinleme Odası</a></li></ol></nav></body></html>');
@@ -378,14 +472,14 @@ const marked = w => { const c = Core.cloze(w.sentence, w.text); return c ? [c[0]
 const whenTxt = w => { const d = Math.ceil(((w.due || 0) - Date.now()) / Core.DAY); return !w.seen ? 'yeni' : d <= 0 ? 'bugün' : d === 1 ? 'yarın' : `${d} gün sonra`; };
 function drawWords(q = '') {
   const all = [...WORDS.values()].sort((a, b) => b.added - a.added), n = due().length;
-  if (!all.length) return $('words').replaceChildren(h('div', { className: 'empty' }, h('h1', {}, 'Defteriniz boş'), h('p', {}, 'İngilizce okurken bir kelimenin üzerinde bekleyin ya da öbeği sürükleyerek seçin, sonra baloncuktaki yıldıza basın. Kelime, geçtiği cümleyle buraya gelir.'), h('button', { onclick: restore }, 'Yedekten geri yükle')));
+  if (!all.length) return $('words').replaceChildren(h('div', { className: 'empty' }, h('h1', {}, 'Defteriniz boş'), h('p', {}, 'İngilizce okurken bir kelimenin üzerinde bekleyin ya da öbeği sürükleyerek seçin, sonra baloncuktaki yıldıza basın. Kelime, geçtiği cümleyle buraya gelir.'), h('div', { className: 'row', style: 'justify-content:center' }, NOTES.size ? h('button', { onclick: backup }, 'Notları yedekle') : null, h('button', { onclick: restore }, 'Yedekten geri yükle'))));
   const list = h('div'); const fill = s => { s = s.toLocaleLowerCase('tr'); list.replaceChildren(...all.filter(w => !s || (w.text + ' ' + w.tr).toLocaleLowerCase('tr').includes(s)).map(w => h('div', { className: 'item' }, h('span', { className: 'en', lang: 'en' }, w.text),
     h('input', { type: 'text', value: w.tr, placeholder: 'Anlamını yazın', 'aria-label': w.text + ' anlamı', onchange: e => { w.tr = e.target.value.trim(); DB.put('words', w); } }), h('span', { className: 'when' }, whenTxt(w)), confirmBtn('Sil', 'Emin misiniz?', '', async () => { WORDS.delete(w.id); await DB.del('words', w.id); badge(); drawWords(); }), h('div', { className: 'sent', lang: 'en' }, marked(w))))); };
   $('words').replaceChildren(h('section', { className: 'study' }, h('div', {}, h('h2', {}, n ? `Bugün ${n} kelime var` : 'Bugünlük bitti'), h('p', {}, n ? 'Bildikleriniz seyrekleşir, bilemedikleriniz geri gelir.' : 'İsterseniz ek çalışma yapın; tekrar tarihleri değişmez.')), h('div', { className: 'row' }, h('button', { className: 'primary', onclick: () => Study.start('card') }, 'Kartlarla çalış'), h('button', { onclick: () => Study.start('cloze') }, 'Boşluk doldur'))),
-    h('div', { className: 'row tools' }, h('input', { type: 'search', placeholder: `${all.length} kelimede ara`, 'aria-label': 'Kelimelerde ara', oninput: e => fill(e.target.value) }), h('button', { onclick: backup }, 'Yedekle'), h('button', { onclick: restore }, 'Geri yükle')), list); fill(q);
+    h('div', { className: 'row tools' }, h('input', { type: 'search', placeholder: `${all.length} kelimede ara`, 'aria-label': 'Kelimelerde ara', oninput: e => fill(e.target.value) }), h('button', { onclick: backup, title: 'Kelimeler, notlar ve yer imleri' }, 'Yedekle'), h('button', { onclick: restore }, 'Geri yükle')), list); fill(q);
 }
-function backup() { const u = URL.createObjectURL(new Blob([JSON.stringify({ okuyucu: 1, words: [...WORDS.values()] }, null, 1)], { type: 'application/json' })); h('a', { href: u, download: `okuyucu-kelimeler-${new Date().toLocaleDateString('sv')}.json` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
-function restore() { const i = h('input', { type: 'file', accept: '.json', onchange: async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d.okuyucu || !Array.isArray(d.words)) throw 0; let n = 0; for (const x of d.words) { const id = typeof x.text === 'string' && wkey(x.text); if (!id || WORDS.has(id)) continue; const str = v => typeof v === 'string' ? v : '', num = v => Number.isFinite(v) ? v : 0; const w = { id, text: x.text, tr: str(x.tr), sentence: str(x.sentence), sentenceTr: str(x.sentenceTr), book: str(x.book), added: num(x.added), box: num(x.box), due: num(x.due), seen: num(x.seen), miss: num(x.miss), last: num(x.last) }; await DB.put('words', w); WORDS.set(id, w); n++; } toast(`${n} kelime eklendi.`); badge(); drawWords(); } catch { toast('Bu dosya bir Okuyucu yedeği değil.'); } } }); i.click(); }
+function backup() { saveFile(`okuyucu-yedek-${new Date().toLocaleDateString('sv')}.json`, JSON.stringify({ okuyucu: 1, words: [...WORDS.values()], notes: [...NOTES.values()] }, null, 1), 'application/json'); }
+function restore() { const i = h('input', { type: 'file', accept: '.json', onchange: async () => { try { const d = JSON.parse(await i.files[0].text()); if (!d.okuyucu || !Array.isArray(d.words)) throw 0; const str = v => typeof v === 'string' ? v : '', num = v => Number.isFinite(v) ? v : 0; let n = 0, m = 0; for (const x of d.words) { const id = typeof x.text === 'string' && wkey(x.text); if (!id || WORDS.has(id)) continue; const w = { id, text: x.text, tr: str(x.tr), sentence: str(x.sentence), sentenceTr: str(x.sentenceTr), book: str(x.book), added: num(x.added), box: num(x.box), due: num(x.due), seen: num(x.seen), miss: num(x.miss), last: num(x.last) }; await DB.put('words', w); WORDS.set(id, w); n++; } for (const x of Array.isArray(d.notes) ? d.notes : []) { if (!str(x.id) || !str(x.book) || !str(x.text) || NOTES.has(x.id)) continue; const r = { id: x.id, book: x.book, title: str(x.title), author: str(x.author), type: x.type === 'mark' ? 'mark' : 'hl', c: num(x.c), a: num(x.a), b: num(x.b), text: x.text, note: str(x.note), chapter: str(x.chapter), added: num(x.added) }; await DB.put('notes', r); NOTES.set(r.id, r); m++; } toast(`${n} kelime, ${m} not ve yer imi eklendi.`); badge(); drawWords(); } catch { toast('Bu dosya bir Okuyucu yedeği değil.'); } } }); i.click(); }
 
 const Study = {
   on: false, q: [], kind: 'card', open: false, extra: false, total: 0, ok: 0,
@@ -416,4 +510,4 @@ const Study = {
   }
 };
 applyS();
-(async () => { try { WORDS = new Map((await DB.all('words')).map(w => [w.id, w])); tab('books'); } catch { $('books').replaceChildren(h('div', { className: 'empty' }, h('h1', {}, 'Depolama açılamadı'), h('p', {}, 'Tarayıcı bu sayfanın veri saklamasına izin vermiyor. Gizli pencerede olabilirsiniz.'))); } })();
+(async () => { try { WORDS = new Map((await DB.all('words')).map(w => [w.id, w])); NOTES = new Map((await DB.all('notes')).map(n => [n.id, n])); tab('books'); } catch { $('books').replaceChildren(h('div', { className: 'empty' }, h('h1', {}, 'Depolama açılamadı'), h('p', {}, 'Tarayıcı bu sayfanın veri saklamasına izin vermiyor. Gizli pencerede olabilirsiniz.'))); } })();

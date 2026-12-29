@@ -9,7 +9,7 @@
 <meta name="description" content="EPUB okuyucu: sayfa görünümü, rehberli okuma ve RSVP; İngilizce kitaplarda kelime ve öbek çevirisi, kelime defteri ve tekrar kartları. Her şey tarayıcınızda çalışır.">
 <link rel="canonical" href="https://atilimatilgan.github.io/app-okuyucu.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23243b3a'/%3E%3Cpath d='M7 12h18M7 20h11' stroke='%23f3ead9' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='12' r='3.4' fill='%23e0573f'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="app-okuyucu.css?v=1.0">
+<link rel="stylesheet" href="app-okuyucu.css?v=1.2">
 </head>
 <body>
 <div id="home" class="screen">
@@ -34,6 +34,8 @@
     <div class="modes" role="group" aria-label="Okuma modu">
       <button data-mode="page">Sayfa</button><button data-mode="guide" title="G">Rehberli</button><button data-mode="rsvp" title="R">RSVP</button>
     </div>
+    <button id="markBtn" aria-pressed="false" title="Yer imi (B)"><svg viewBox="0 0 12 16" width="11" height="15" aria-hidden="true"><path d="M1.5 1.5h9v12.6L6 10.8l-4.5 3.3z"/></svg><span class="lbl"> Yer imi</span></button>
+    <button id="noteBtn" aria-haspopup="true" title="Notlar (N)">Notlar <span id="noteCount"></span></button>
     <button id="setBtn" aria-haspopup="true" aria-label="Ayarlar">Aa</button>
     <button id="fullBtn" aria-pressed="false" title="Tam ekran (F)">⛶<span class="lbl"> Tam ekran</span></button>
   </header>
@@ -59,13 +61,14 @@
 
 <div id="tocPanel" class="panel" hidden></div>
 <div id="setPanel" class="panel" hidden></div>
+<div id="notePanel" class="panel" hidden></div>
 <div id="pop" role="status" hidden></div>
 <div id="toast" role="alert" hidden></div>
 <div id="drop" hidden>EPUB dosyasını bırakın</div>
 <script src="app-okuyucu-jszip.min.js"></script>
 <script src="app-okuyucu-purify.min.js"></script>
-<script src="app-okuyucu-core.js?v=1.0"></script>
+<script src="app-okuyucu-core.js?v=1.2"></script>
 <script src="app-okuyucu-epub.js?v=1.0"></script>
-<script src="app-okuyucu.js?v=1.1"></script>
+<script src="app-okuyucu.js?v=1.2"></script>
 </body>
 </html>

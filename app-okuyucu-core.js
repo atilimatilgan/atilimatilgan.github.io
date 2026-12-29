@@ -128,6 +128,22 @@ const Core = (() => {
     const m = new RegExp('(?<![\\p{L}\\p{N}])' + esc + '(?![\\p{L}\\p{N}])', 'iu').exec(sentence || '');
     return m ? [sentence.slice(0, m.index), m[0], sentence.slice(m.index + m[0].length)] : null;
   }
-  return { LET, detectLang, strip, norm, endKind, annotate, rawWeight, duration, orp, syllables, splitLong, sentenceStart, sentenceRange, paragraphRange, grade, isDue, cloze, DAY };
+  /* Kayıtlı aralığın yerini doğrular; kelime sırası değiştiyse metni en yakın yerde arar */
+  function anchor(words, a, text) {
+    const t = text.split(' '), at = i => i >= 0 && i + t.length <= words.length && t.every((x, j) => words[i + j].t === x);
+    if (at(a)) return a;
+    for (let d = 1; d < words.length; d++) { if (at(a - d)) return a - d; if (at(a + d)) return a + d; }
+    return -1;
+  }
+  const sortNotes = l => [...l].sort((x, y) => x.c - y.c || x.a - y.a || x.added - y.added);
+  function noteGroups(list) {
+    const g = []; for (const n of sortNotes(list)) { const l = n.chapter || 'Başlangıç'; if (!g.length || g[g.length - 1].label !== l) g.push({ label: l, items: [] }); g[g.length - 1].items.push(n); } return g;
+  }
+  const quote = n => n.type === 'mark' ? n.text + '…' : '“' + n.text.replace(/^[“"]|[”"]$/g, '') + '”';
+  const noteText = n => (n.type === 'mark' ? 'Yer imi: ' : '') + quote(n) + (n.note ? '\nNot: ' + n.note : '');
+  const notesText = (book, list) => [book.title + (book.author ? ' / ' + book.author : ''), ...noteGroups(list).flatMap(g => ['## ' + g.label, ...g.items.map(noteText)])].join('\n\n') + '\n';
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/\n/g, '<br>');
+  const notesHtml = (book, list) => `<h1>${esc(book.title)}</h1>` + (book.author ? `<p>${esc(book.author)}</p>` : '') + noteGroups(list).map(g => `<h2>${esc(g.label)}</h2>` + g.items.map(n => n.type === 'mark' ? `<p>Yer imi: ${esc(quote(n))}</p>` : `<blockquote>${esc(quote(n))}</blockquote>` + (n.note ? `<p><b>Not:</b> ${esc(n.note)}</p>` : '')).join('')).join('');
+  return { anchor, noteGroups, noteText, notesText, notesHtml, LET, detectLang, strip, norm, endKind, annotate, rawWeight, duration, orp, syllables, splitLong, sentenceStart, sentenceRange, paragraphRange, grade, isDue, cloze, DAY };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
