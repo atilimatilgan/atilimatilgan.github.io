@@ -239,14 +239,15 @@ const Pop = (() => {
   }
   async function star() { const c = cur; await toggleWord(c.show, c.tr, c.sentence); if (cur === c) draw(c.tr); }
   const hide = () => { clearTimeout(hideT); n++; cur = null; pop.hidden = true; };
-  const later = () => { clearTimeout(hideT); if (cur && !cur.sticky) hideT = setTimeout(() => { hide(); clearHov(); }, 260); };
+  const later = () => { clearTimeout(hideT); if (cur && !cur.sticky) hideT = setTimeout(() => { hide(); unmark(); }, 260); };
   pop.addEventListener('mouseenter', () => clearTimeout(hideT)); pop.addEventListener('mouseleave', later);
   return { open, hide, later, keep: () => clearTimeout(hideT), get cur() { return cur; }, progress() { if (!cur) return; const m = pop.querySelector('.m'); if (Tr.state === 'loading' && cur.tr == null && m) m.textContent = `Çeviri paketi indiriliyor… %${Tr.pct}`; } };
 })();
 function speak(t) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = .9; speechSynthesis.speak(u); }
 
 let hovT, hovI = -1, drag = null, touch = false; addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true);
-const clearHov = () => { hovI = -1; document.querySelectorAll('.w.hov').forEach(e => e.classList.remove('hov')); };
+const unmark = () => document.querySelectorAll('.w.hov').forEach(e => e.classList.remove('hov'));
+const clearHov = () => { hovI = -1; unmark(); };
 const clearSel = () => { document.querySelectorAll('.w.sel').forEach(e => e.classList.remove('sel')); };
 const wordAt = e => { const t = e.target.closest?.('.w'); return t ? +t.dataset.i : -1; };
 const nodesFor = (box, a, b) => { const o = []; if (box === content) for (let k = a; k <= b; k++) o.push(...els(k)); else o.push(...[...box.querySelectorAll('.w')].filter(e => +e.dataset.i >= a && +e.dataset.i <= b)); return o; };
