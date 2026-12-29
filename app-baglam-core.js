@@ -103,8 +103,8 @@ const Core = (() => {
   }
   const BASIC = new Set('a an the i you he she it we they me him her us them my your his its our their mine yours this that these those be have do go will would can could shall should may might must not no yes and or but so if when while because as than then of in on at to from by for with about into out up down over under after before between through during off again here there where why how what who which all any both each few more most other some such only own same too very just also ever never always one two three first last now still even back away around every another much many s t'.split(' '));
   function coverage(text, known, targets = []) {
-    const tg = new Set(targets), ws = (plain(text).match(/[A-Za-z][A-Za-z'’]*/g) || []); if (!ws.length) return 0;
-    let ok = 0, n = 0; for (const w of ws) { const f = forms(norm(w)); if (f.some(x => tg.has(x))) continue; n++; if (/^[A-Z]/.test(w) && !f.some(x => known.has(x)) || f.some(x => BASIC.has(x) || known.has(x))) ok++; }
+    const tg = new Set(targets), ws = (plain(text).match(/\p{L}[\p{L}'’]*/gu) || []); if (!ws.length) return 0;
+    let ok = 0, n = 0; for (const w of ws) { const f = forms(norm(w)); if (f.some(x => tg.has(x))) continue; n++; if (/^\p{Lu}/u.test(w) && !f.some(x => known.has(x)) || f.some(x => BASIC.has(x) || known.has(x))) ok++; }
     return n ? ok / n : 1;
   }
 

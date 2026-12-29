@@ -31,7 +31,7 @@ const log = (k, n = 1) => { const d = LOG[Core.dayKey()] ||= {}; d[k] = (d[k] ||
 
 /* ---------- günün planı ---------- */
 /* Sıra: kullanıcının parçaları, sonra Türkçesi yazılı kendi kelimeleri, en son örnekler. */
-const looseWords = () => [...W.values()].filter(w => w.st === 'wait' && w.tr && !w.sample && !ST.some(s => s.targets.includes(w.id)));
+const looseWords = () => [...W.values()].filter(w => w.st === 'wait' && w.tr && !w.sample && !ST.some(s => !s.sample && s.targets.includes(w.id)));
 const nextStories = () => { const l = ST.filter(s => !s.read), own = l.filter(s => !s.sample); return own.length ? own : looseWords().length ? [] : l; };
 function plan() {
   const k = Core.dayKey(); if (DAY && DAY.k === k && DAY.stories.every(id => ST.some(s => s.id === id))) return DAY;
@@ -149,7 +149,7 @@ function read(s) {
   if (!s) return leave(); keys = e => { if (e.key === 'Escape') closeGloss(); };
   const known = new Set([...W.values()].filter(w => w.st !== 'wait').map(w => w.id)), kn = [...W.values()].filter(w => w.st === 'known').length;
   const tap = (el, raw, id) => { el.tabIndex = id ? 0 : -1; if (id) el.setAttribute('role', 'button'); el.onclick = () => gloss(raw, id); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gloss(raw, id); } }; return el; };
-  const paras = s.text.split(/\n+/).filter(p => p.trim()).map(p => h('p', Core.parts(p).map(x => x.id ? tap(h('mark', x.t), x.t, x.id) : x.t.split(/([A-Za-z][A-Za-z'’-]*)/).map((t, i) => i % 2 ? tap(h('span.t', t), t) : t))));
+  const paras = s.text.split(/\n+/).filter(p => p.trim()).map(p => h('p', Core.parts(p).map(x => x.id ? tap(h('mark', x.t), x.t, x.id) : x.t.split(/(\p{L}[\p{L}'’-]*)/u).map((t, i) => i % 2 ? tap(h('span.t', t), t) : t))));
   let left = s.qs.length, ok = 0; const wrong = [], end = h('div.acts');
   const close = () => { const first = !s.read; s.read = Date.now(); if (s.qs.length) s.score = [ok, s.qs.length]; for (const id of s.targets) { const w = W.get(id); if (w?.tr && w.st === 'wait') learn(w); } if (first) log('read'); save(); finish('Okuma bitti', s.qs.length ? `${s.qs.length} sorudan ${ok} doğru.` : 'Parçayı okudun.', wrongList(wrong)); };
   const ready = () => end.replaceChildren(btn('Okumayı tamamla', close, '.primary', { disabled: left > 0 }));
@@ -233,7 +233,7 @@ P.yukle = () => {
   const gotList = t => { if (/^\s*\{/.test(t)) return takeJson(t); ta.value = t; comma = 'auto'; look(); };
   ta.oninput = look; const f1 = fromFile('f1', gotList);
   /* 2: komut */
-  const need = [...W.values()].filter(w => w.st === 'wait' && !w.sample && !ST.some(s => s.targets.includes(w.id))), weak = [...W.values()].filter(w => w.st === 'learn' && !w.sample && w.miss).slice(0, 6);
+  const need = [...W.values()].filter(w => w.st === 'wait' && !w.sample && !ST.some(s => !s.sample && s.targets.includes(w.id))), weak = [...W.values()].filter(w => w.st === 'learn' && !w.sample && w.miss).slice(0, 6);
   const demo = !need.length, src = demo ? weak.length >= 4 ? weak : [] : need, knownAll = [...W.values()].filter(w => w.st === 'known').map(w => w.en), pr = h('pre', { tabIndex: 0, 'aria-label': 'Komut metni' });
   const bk = Core.shuffle(knownAll).slice(0, 250).sort(); let prompt = '';
   const mk = () => { const g = []; for (let i = 0; i < np; i++) { const x = src.slice(i * 6, i * 6 + 6); if (x.length) g.push(x); } prompt = g.length ? Core.buildPrompt({ groups: g, known: bk, level: S.level, topic }) : ''; pr.textContent = prompt; }; mk();
