@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Okuyucu - Atılım Atılgan</title>
+<meta name="description" content="EPUB okuyucu: sayfa görünümü, rehberli okuma ve RSVP; İngilizce kitaplarda kelime ve öbek çevirisi, kelime defteri ve tekrar kartları. Her şey tarayıcınızda çalışır.">
+<link rel="canonical" href="https://atilimatilgan.github.io/app-okuyucu.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23243b3a'/%3E%3Cpath d='M7 12h18M7 20h11' stroke='%23f3ead9' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='12' r='3.4' fill='%23e0573f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app-okuyucu.css?v=1.0">
+</head>
+<body>
+<div id="home" class="screen">
+  <header class="top">
+    <a class="home" href="apps.html">← apps</a>
+    <strong class="brand">Okuyucu</strong>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tabBooks">Kitaplar</button>
+      <button role="tab" id="tabWords">Kelimeler <span id="dueBadge" class="badge" hidden></span></button>
+    </nav>
+    <button id="addBtn" class="primary">EPUB ekle</button>
+    <input id="file" type="file" accept=".epub,application/epub+zip" multiple hidden>
+  </header>
+  <main id="books"></main>
+  <main id="words" hidden></main>
+</div>
+
+<div id="reader" class="screen" hidden>
+  <header class="top rtop">
+    <button id="backBtn" aria-label="Kitaplara dön">←<span class="lbl"> Kitaplar</span></button>
+    <button id="tocBtn" class="ttl" aria-haspopup="true"></button>
+    <div class="modes" role="group" aria-label="Okuma modu">
+      <button data-mode="page">Sayfa</button><button data-mode="guide" title="G">Rehberli</button><button data-mode="rsvp" title="R">RSVP</button>
+    </div>
+    <button id="setBtn" aria-haspopup="true" aria-label="Ayarlar">Aa</button>
+    <button id="fullBtn" aria-pressed="false" title="Tam ekran (F)">⛶<span class="lbl"> Tam ekran</span></button>
+  </header>
+  <div id="stage">
+    <button id="prev" class="turn" aria-label="Önceki sayfa">‹</button>
+    <div id="view"><div id="content"></div></div>
+    <button id="next" class="turn" aria-label="Sonraki sayfa">›</button>
+    <div id="rsvp" hidden>
+      <div id="focus"><i class="tick t"></i><div id="word"></div><i class="tick b"></i></div>
+      <div id="context"></div>
+    </div>
+  </div>
+  <footer>
+    <button id="returnBtn" hidden>↩ Geldiğim yere dön</button>
+    <div id="playbar" hidden>
+      <button id="sentBtn" title="←">⟲ Cümle başı</button>
+      <button id="playBtn" class="primary"></button>
+      <button id="slower" aria-label="Yavaşlat" title="↓">−</button><output id="wpm"></output><button id="faster" aria-label="Hızlandır" title="↑">+</button>
+    </div>
+    <span id="status"></span>
+  </footer>
+</div>
+
+<div id="tocPanel" class="panel" hidden></div>
+<div id="setPanel" class="panel" hidden></div>
+<div id="pop" role="status" hidden></div>
+<div id="toast" role="alert" hidden></div>
+<div id="drop" hidden>EPUB dosyasını bırakın</div>
+<script src="app-okuyucu-jszip.min.js"></script>
+<script src="app-okuyucu-purify.min.js"></script>
+<script src="app-okuyucu-core.js?v=1.0"></script>
+<script src="app-okuyucu-epub.js?v=1.0"></script>
+<script src="app-okuyucu.js?v=1.0"></script>
+</body>
+</html>
