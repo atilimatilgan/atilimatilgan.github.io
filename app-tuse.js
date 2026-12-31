@@ -1,7 +1,7 @@
 // Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
-import * as C from './app-tuse-core.js?v=1.3';
-import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.3';
-import { Sound } from './app-tuse-audio.js?v=1.3';
+import * as C from './app-tuse-core.js?v=1.4';
+import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.4';
+import { Sound } from './app-tuse-audio.js?v=1.4';
 
 const $ = (s) => document.querySelector(s);
 const sound = new Sound();

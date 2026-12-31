@@ -58,16 +58,36 @@ export function createPitchDetector({
       tau = best;
     }
 
-    // Parabolik ara değerleme ile perde altı (sub-sample) hassasiyet
-    let refined = tau;
-    if (tau > 1 && tau < tauMax) {
-      const s0 = yin[tau - 1];
-      const s1 = yin[tau];
-      const s2 = yin[tau + 1];
-      const denom = s0 + s2 - 2 * s1;
-      if (denom !== 0) refined = tau + (s0 - s2) / (2 * denom);
+    // Pes telde ilk çukur 2. ya da 3. doğuşkana ait olabilir (vuruşun ilk anında temel ses zayıftır).
+    // Periyodun iki ya da üç katı belirgin biçimde daha iyi oturuyorsa asıl nota odur; üstteki ses ayrıca bildirilir.
+    // Tizde periyot iki örnek arasına düşebilir; o yüzden çukurların ara değerle bulunan gerçek dipleri karşılaştırılır.
+    const depth = (t) => {
+      if (t <= 1 || t >= tauMax) return yin[t];
+      const denom = yin[t - 1] + yin[t + 1] - 2 * yin[t];
+      return denom > 0 ? Math.max(0, yin[t] - (yin[t - 1] - yin[t + 1]) ** 2 / (8 * denom)) : yin[t];
+    };
+    let upper = null;
+    for (let again = 0; again < 2; again++) {
+      const here = depth(tau);
+      if (here < 0.005) break;
+      let low = -1;
+      for (const k of [2, 3]) {
+        const hi = Math.ceil(tau * k * 1.02);
+        if (hi > tauMax) continue;
+        for (let t = Math.floor(tau * k * 0.98); t <= hi; t++) if (yin[t] < 0.5 * here && (low === -1 || yin[t] < yin[low])) low = t;
+      }
+      if (low === -1) break;
+      upper = upper ?? tau;
+      tau = low;
     }
-    return { freq: sampleRate / refined, clarity: 1 - yin[tau], rms };
+
+    // Parabolik ara değerleme ile perde altı (sub-sample) hassasiyet
+    const refine = (t) => {
+      if (t <= 1 || t >= tauMax) return t;
+      const denom = yin[t - 1] + yin[t + 1] - 2 * yin[t];
+      return denom === 0 ? t : t + (yin[t - 1] - yin[t + 1]) / (2 * denom);
+    };
+    return { freq: sampleRate / refine(tau), clarity: 1 - yin[tau], rms, upper: upper && { freq: sampleRate / refine(upper), clarity: 1 - yin[upper], tau: upper } };
   };
 }
 
@@ -159,6 +179,84 @@ export function pluckSamples(midi, sampleRate, seconds = 2.8) {
 // ---------------------------------------------------------------------------
 const MIN_CLARITY = 0.82;
 const GATE = 10 ** (-50 / 20);
+
+// Verilen periyotla tekrar etmeyen kısmın büyüklüğü: üstteki sesin açıklayamadığı pes tel sesi.
+function residue(buf, tau) {
+  let d = 0;
+  for (let j = tau; j < buf.length; j++) d += (buf[j] - buf[j - tau]) ** 2;
+  return Math.sqrt(d / (buf.length - tau));
+}
+const STEADY = 3; // karar için art arda aynı çıkması gereken bakış (her biri ~21 ms)
+const STEADY_HIGH = 5;
+const STEADY_DOUBT = 10;
+
+// Ses parçalarından nota kararı. push(parça, şimdi, sessiz) → { pitch, note } ya da null.
+export function createListener({ sampleRate }) {
+  const detect = createGuitarDetector({ sampleRate, minClarity: MIN_CLARITY });
+  const win = new Float32Array(LONG_WINDOW);
+  const s = { chunks: 0, recent: [], doubt: false, past: [], before: null, rising: false, lowHit: false, avg: 0, armed: true, last: null, lastAt: 0, heardAt: 0 };
+  return function push(data, now, muted = false) {
+    win.copyWithin(0, data.length);
+    win.set(data, win.length - data.length);
+    if (++s.chunks % 2) return null;
+    const r = detect(win);
+    const rising = r.rms > GATE && r.rms > s.avg * 1.8 + 0.002;
+    if (rising && !s.rising) {
+      s.before = s.past[0]; // vuruştan hemen önceki ses
+      s.lowHit = false;
+    }
+    s.rising = rising;
+    s.past = [...s.past.slice(-3), win.slice(-SHORT_WINDOW)];
+    if (rising && now - s.lastAt > 180) {
+      s.armed = true;
+      s.recent = [];
+    }
+    s.avg = s.avg * 0.85 + r.rms * 0.15;
+    if (muted) {
+      s.armed = false;
+      s.recent = [];
+      s.last = null;
+      return null;
+    }
+    // Pes ses vuruştan önce de aynı güçte tınlıyorduysa yeni çalınan nota üsttekidir (E tınlarken oktavını çalmak gibi).
+    const { upper } = r;
+    if (upper && s.before && !s.lowHit) {
+      const was = residue(s.before, upper.tau);
+      const wasLow = residue(s.before, Math.round(sampleRate / r.freq)) < 0.5 * was; // önceki ses bu pes nota mıydı?
+      if (!wasLow || residue(win.subarray(-SHORT_WINDOW), upper.tau) > 1.4 * was) s.lowHit = true; // pes tele bu vuruşta basılmış
+    }
+    const doubt = !!(upper && upper.clarity > MIN_CLARITY && s.before && !s.lowHit);
+    const { freq, clarity } = doubt ? upper : r;
+    const m = freq && r.rms > GATE && clarity > MIN_CLARITY ? freqToMidi(freq) : null;
+    if (m === null || m < 38 || m > 82) {
+      s.recent = [];
+      if (s.last !== null && now - s.heardAt > 350) {
+        s.last = null;
+        return { pitch: null };
+      }
+      return null;
+    }
+    s.heardAt = now;
+    const midi = Math.round(m);
+    s.recent = [...s.recent.slice(1 - STEADY_DOUBT), midi];
+    // Tiz bir ses, henüz oturmamış pes telin doğuşkanı olabilir; vuruştan sonra ona biraz daha süre ver.
+    s.doubt = doubt || (s.doubt && s.recent.length > 1 && s.recent.at(-2) === midi);
+    const need = s.doubt ? STEADY_DOUBT : s.armed && midi >= 52 ? STEADY_HIGH : STEADY;
+    if (s.recent.length < need || s.recent.slice(-need).some((x) => x !== midi)) return null;
+    const out = { pitch: { midi, cents: (m - midi) * 100 }, note: null };
+    // uygulamanın kendi sesinin kuyruğu nota sayılmasın: ilk nota mutlaka bir vuruşla başlar
+    // vuruş yokken bir oktav (ya da oktav + beşli) yukarı atlama yeni nota değil, sönen telin doğuşkanıdır
+    const overtone = !s.armed && s.last !== null && [12, 19, 24].includes(midi - s.last);
+    if (overtone) return null;
+    if (s.armed || (s.last !== null && s.last !== midi)) {
+      s.armed = false;
+      s.last = midi;
+      s.lastAt = now;
+      out.note = midi;
+    }
+    return out;
+  };
+}
 
 export class Sound {
   constructor() {
@@ -374,7 +472,7 @@ export class Sound {
     try {
       await this.ready();
       if (!this.tapReady) {
-        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.3');
+        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.4');
         this.tapReady = true;
       }
       this.listen(this.ctx.createMediaStreamSource(this.stream));
@@ -391,47 +489,13 @@ export class Sound {
     const zero = this.ctx.createGain();
     zero.gain.value = 0;
     source.connect(this.tap).connect(zero).connect(this.ctx.destination);
-    const detect = createGuitarDetector({ sampleRate: this.ctx.sampleRate, minClarity: MIN_CLARITY });
-    const win = new Float32Array(LONG_WINDOW);
-    const s = { chunks: 0, recent: [], avg: 0, armed: true, last: null, lastAt: 0, heardAt: 0 };
+    const push = createListener({ sampleRate: this.ctx.sampleRate });
     this.tap.port.onmessage = ({ data }) => {
-      win.copyWithin(0, data.length);
-      win.set(data, win.length - data.length);
-      if (++s.chunks % 2) return;
       const now = performance.now();
-      const r = detect(win);
-      if (r.rms > GATE && r.rms > s.avg * 1.8 + 0.002 && now - s.lastAt > 180) {
-        s.armed = true;
-        s.recent = [];
-      }
-      s.avg = s.avg * 0.85 + r.rms * 0.15;
-      if (now < this.mutedUntil || (this.playing && !this.listenWhilePlaying)) {
-        s.armed = false;
-        s.recent = [];
-        s.last = null;
-        return;
-      }
-      const m = r.freq && r.rms > GATE && r.clarity > MIN_CLARITY ? freqToMidi(r.freq) : null;
-      if (m === null || m < 38 || m > 82) {
-        s.recent = [];
-        if (s.last !== null && now - s.heardAt > 350) {
-          s.last = null;
-          this.onPitch?.(null);
-        }
-        return;
-      }
-      s.heardAt = now;
-      const midi = Math.round(m);
-      s.recent = [...s.recent.slice(-2), midi];
-      if (s.recent.length < 3 || s.recent.some((x) => x !== midi)) return;
-      this.onPitch?.({ midi, cents: (m - midi) * 100 });
-      // uygulamanın kendi sesinin kuyruğu nota sayılmasın: ilk nota mutlaka bir vuruşla başlar
-      if (s.armed || (s.last !== null && s.last !== midi)) {
-        s.armed = false;
-        s.last = midi;
-        s.lastAt = now;
-        this.onNote?.(midi);
-      }
+      const r = push(data, now, now < this.mutedUntil || (this.playing && !this.listenWhilePlaying));
+      if (!r) return;
+      if (r.pitch !== undefined) this.onPitch?.(r.pitch);
+      if (r.note != null) this.onNote?.(r.note);
     };
   }
 
