@@ -1,6 +1,7 @@
 // Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
-import * as C from './app-tuse-core.js?v=1.1';
-import { Sound } from './app-tuse-audio.js?v=1.1';
+import * as C from './app-tuse-core.js?v=1.2';
+import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.2';
+import { Sound } from './app-tuse-audio.js?v=1.2';
 
 const $ = (s) => document.querySelector(s);
 const sound = new Sound();
@@ -13,6 +14,7 @@ const st = {
   root: 4, scale: 'minpent', region: 0, line: 0, label: 'name', pattern: 'line', bpm: 70,
   step: 's6', ask: 'name', acc: false, stats: {},
   song: 'Em C G D', soloScale: null, soloRegion: 0, soloBpm: 76, beats: 4, demo: 'on', density: 'few', seed: 1,
+  lessons: {}, lessonStep: {}, cleared: {},
 };
 try {
   // ilk günkü adla kaydedilmiş ilerleme varsa taşı
@@ -106,6 +108,7 @@ const board = (() => {
     s('text', { x: 11, y: cy(n) + 5, class: 'sname' }, svg, C.STRING_NAMES[n - 1]);
   }
   for (let f = 0; f <= C.FRETS; f++) s('text', { x: cx(f), y: H - 6, class: `num${[3, 5, 7, 9, 12, 15].includes(f) ? ' mark' : ''}` }, svg, f === 0 ? 'boş' : f);
+  const lines = s('g', { class: 'links' }, svg);
   const layer = s('g', {}, svg);
   const now = s('circle', { r: 17, class: 'now' }, svg);
   const hits = s('g', {}, svg);
@@ -119,8 +122,10 @@ const board = (() => {
   let timer;
   return {
     set onCell(fn) { onCell = fn; },
-    draw(notes, range = null) {
+    draw(notes, range = null, links = []) {
       layer.replaceChildren();
+      lines.replaceChildren();
+      for (const [a, b] of links) s('line', { x1: cx(a[1]), y1: cy(a[0]), x2: cx(b[1]), y2: cy(b[0]) }, lines);
       for (const n of notes) {
         const g = s('g', { class: `n ${n.cls}`, transform: `translate(${cx(n.fret)} ${cy(n.string)})` }, layer);
         s('circle', { r: n.cls.includes('faint') ? 5.5 : 14 }, g);
@@ -257,7 +262,7 @@ const gam = {
     if (this.found) {
       const done = this.found.size === notes.length;
       mount($('#foot'), h('div', { class: 'stack' },
-        h('p', { class: `question${done ? '' : ''}`, role: 'status' }, done ? `Tamam: ${notes.length} notanın hepsi. ${this.misses ? `${this.misses} yanlış basış.` : 'Hiç yanlış basmadın.'}` : `${notes.length} notadan ${this.found.size} tanesi bulundu`),
+        h('p', { class: `question${done ? '' : ''}`, role: 'status' }, done ? `Tamam: ${notes.length} notanın hepsi. ${this.misses ? `${this.misses} yanlış basış.` : 'Hiç yanlış basmadın.'}${region ? (this.misses <= 2 ? ' Bu bölge artık sende.' : ' En çok iki yanlışla bitirirsen bölge tamam sayılır.') : ''}` : `${notes.length} notadan ${this.found.size} tanesi bulundu`),
         !done && h('p', { class: 'soft' }, `Notalar gizli. ${region ? 'Mavi bölgede' : `${st.line}. telde`} ${scale.root} ${scale.name} notalarını ${sound.micOn ? 'gitarında çal ya da perdelere dokun' : 'perdelere dokunarak bul; gitarınla çalmak istersen Mikrofon düğmesini aç'}.`),
         h('div', { class: 'row' }, btn('again', done ? 'Bir daha' : 'Baştan', () => this.hide(), done ? 'main' : ''), btn('show', 'Notaları göster', () => {
           this.found = null;
@@ -319,8 +324,10 @@ const gam = {
     const n = notes.find((x) => x.string === string && x.fret === fret);
     clearTimeout(this.missTimer);
     this.miss = null;
-    if (n) this.found.add(`${string}:${fret}`);
-    else {
+    if (n) {
+      this.found.add(`${string}:${fret}`);
+      if (this.found.size === notes.length && this.d.region && this.misses <= 2) set({ cleared: { ...st.cleared, [`${st.root}:${st.scale}:${this.d.region.index}`]: 1 } });
+    } else {
       this.misses++;
       this.miss = { string, fret };
       this.missTimer = setTimeout(() => {
@@ -695,12 +702,223 @@ const solo = {
 };
 
 // ---------------------------------------------------------------------------
+// Ders: hoca anlatır, klavyede gösterir, çalar, sonra sana yaptırır
+// ---------------------------------------------------------------------------
+const rich = (text) => text.split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x));
+const ders = {
+  render() {
+    const id = location.hash.split('/')[1];
+    this.lesson = LESSONS.find((l) => l.id === id) || null;
+    if (!this.lesson) this.home();
+    else this.step(Math.min(st.lessonStep[id] || 0, this.lesson.steps.length - 1));
+  },
+
+  home() {
+    $('#boardwrap').hidden = true;
+    const plan = todayPlan(st);
+    const go = (hash, patch = {}) => () => {
+      set(patch);
+      location.hash = hash;
+    };
+    const scaleName = (p) => `${C.ROOT_LABELS[p.root]} ${C.scaleById(p.id).name}`;
+    const region = C.buildRegions(C.buildScale(plan.scale.root, plan.scale.id))[plan.scale.region];
+    const work = [
+      plan.lesson && ['Ders', plan.lesson.title, plan.lesson.sub, 'Derse gir', go(`#ders/${plan.lesson.id}`)],
+      ['Notalar', plan.step.name, 'Adını söyle, sonra yerini bul. Üç dakika dolunca bırak.', 'Çalış', go('#notalar', { step: plan.step.id })],
+      ['Gam', `${scaleName(plan.scale)}, ${region.label}. perde`, 'Tab\'dan çal, sonra "Gizle ve bul" ile kendini dene.', 'Çalış', go('#gam', { root: plan.scale.root, scale: plan.scale.id, region: plan.scale.region, line: 0 })],
+      !plan.lesson && ['Solo', 'Kendi şarkın', 'Akorlarını yaz, "Sırayla" seç, bir tur sen çal.', 'Çal', go('#solo', { demo: 'turns' })],
+    ].filter(Boolean);
+    const done = LESSONS.filter((l) => st.lessons[l.id]).length;
+    mount($('#head'), h('div', { class: 'stack plan' },
+      h('h1', {}, 'Bugün on beş dakika'),
+      h('p', { class: 'soft lead' }, 'Üç kısa iş, her birine beş dakika. Her gün az çalışmak, hafta sonu iki saat çalışmaktan iyidir. Liste ilerlemene göre kendini yeniler.'),
+      h('ol', { class: 'today' }, work.map(([kind, title, text, label, fn], i) => h('li', {}, h('span', { class: 'kind' }, kind), h('div', {}, h('strong', {}, title), h('p', { class: 'soft small' }, text)), btn(`t${i}`, label, fn, i ? '' : 'main')))),
+      h('h2', {}, 'Dersler'),
+      h('p', { class: 'soft lead' }, done ? `${LESSONS.length} dersin ${done} tanesini bitirdin. Sıra önemli: her ders bir öncekinin üstüne kurulur.` : 'Sıra önemli: her ders bir öncekinin üstüne kurulur. Bir ders beş dakika sürer; gitarın kucağında olsun.'),
+      h('ol', { class: 'lessons' }, LESSONS.map((l, i) => h('li', {}, h('a', { href: `#ders/${l.id}`, class: st.lessons[l.id] ? 'done' : l === plan.lesson ? 'next' : '' },
+        h('span', { class: 'no' }, st.lessons[l.id] ? '✓' : String(i + 1)), h('span', {}, h('strong', {}, l.title), h('span', { class: 'soft small' }, l.sub)), st.lessons[l.id] && h('span', { class: 'vh' }, 'bitti'))))),
+      h('h2', {}, 'Gamların sırası'),
+      h('p', { class: 'soft lead' }, 'Bir bölgeyi Gam ekranında "Gizle ve bul" ile en çok iki yanlışla bitirince noktası dolar.'),
+      h('ol', { class: 'path' }, SCALE_PATH.map((p) => {
+        const got = [0, 1, 2, 3, 4].map((r) => !!st.cleared[`${p.root}:${p.id}:${r}`]);
+        return h('li', {}, h('a', { href: '#gam', onclick: () => set({ root: p.root, scale: p.id, region: Math.max(0, got.indexOf(false)), line: 0 }) },
+          h('span', {}, h('strong', {}, scaleName(p)), h('span', { class: 'soft small' }, p.why)),
+          h('span', { class: 'dots', role: 'img', 'aria-label': `5 bölgenin ${got.filter(Boolean).length} tanesi tamam` }, got.map((x) => h('i', { class: x ? 'on' : '' })))));
+      }))));
+    mount($('#foot'));
+  },
+
+  step(i) {
+    stopAll();
+    this.i = i;
+    this.s = this.lesson.steps[i];
+    this.found = new Set();
+    this.missed = null;
+    this.note = '';
+    this.scene = 0;
+    this.answer = null;
+    set({ lessonStep: { ...st.lessonStep, [this.lesson.id]: i } });
+    const n = this.lesson.steps.length;
+    const no = LESSONS.indexOf(this.lesson) + 1;
+    mount($('#head'), h('div', { class: 'stack' },
+      h('div', { class: 'row' }, h('a', { class: 'back', href: '#ders' }, '← Dersler'), h('span', { class: 'soft' }, `Ders ${no}`),
+        h('div', { class: 'pips push', role: 'img', 'aria-label': `Adım ${i + 1}, toplam ${n}` }, Array.from({ length: n }, (_, k) => h('i', { class: k < i ? 'was' : k === i ? 'on' : '' })))),
+      h('h1', {}, this.lesson.title),
+      h('div', { class: 'say' }, this.s.say.map((p) => h('p', {}, rich(p))))));
+    this.draw();
+    this.foot();
+    window.scrollTo({ top: 0 });
+    const marks = this.s.play?.scenes?.[0].marks || this.s.marks;
+    const fs = [...marks, ...(this.s.task?.cells || [])].map((m) => m.fret);
+    if (this.s.play?.scenes || this.s.marks.length) board.reveal(Math.min(...fs), Math.max(...fs));
+  },
+
+  draw() {
+    const scene = this.s.play?.scenes?.[Math.min(this.scene, (this.s.play.scenes.length || 1) - 1)];
+    const k = (m) => `${m.string}:${m.fret}`;
+    const name = (m) => this.s.marks?.find((x) => k(x) === k(m) && x.text)?.text || C.SHARPS[C.mod(C.midiAt(m.string, m.fret))];
+    const marks = (scene ? scene.marks : this.s.marks).filter((m) => !this.found.has(k(m)));
+    for (const x of this.found) {
+      const [string, fret] = x.split(':').map(Number);
+      marks.push({ string, fret, cls: 'good', text: name({ string, fret }) });
+    }
+    if (this.missed) marks.push({ ...this.missed, cls: 'wrong', text: name(this.missed) });
+    board.draw(marks, (scene || this.s).band || null, this.s.links);
+  },
+
+  foot() {
+    const { play, task, quiz: ask, go } = this.s;
+    const last = this.i === this.lesson.steps.length - 1;
+    const need = task ? (task.any ? 1 : task.cells.length) : 0;
+    const finished = task && this.found.size >= need;
+    this.ready = (!task || finished) && (!ask || this.answer === ask.right);
+    const nextLesson = LESSONS[LESSONS.indexOf(this.lesson) + 1];
+    const scenes = play?.scenes;
+    const tab = play?.tab && play.events.filter((e) => e.string);
+    mount($('#foot'), h('div', { class: 'stack' },
+      scenes && scenes.length > 1 && h('div', { class: 'chips', role: 'group', 'aria-label': 'Akorlar' }, scenes.map((x, k) => chip(`s${k}`, k === this.scene, x.name, () => {
+        stopAll();
+        this.scene = k;
+        this.draw();
+        this.foot();
+      }))),
+      task && h('p', { class: `feed ${finished ? 'good' : this.note ? 'wrong' : ''}`, role: 'status' }, finished ? task.done : this.note || `${need > 1 ? `${need} notadan ${this.found.size} tanesi bulundu. ` : ''}${sound.micOn ? 'Klavyeye dokun ya da gitarında çal.' : 'Klavyeye dokun; Mikrofon açıksa gitarında da çalabilirsin.'}`),
+      ask && h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask.ask),
+        h('div', { class: 'chips' }, ask.options.map((o, k) => h('button', { type: 'button', 'data-k': `q${k}`, class: `chip${this.answer === null ? '' : k === ask.right && this.answer === ask.right ? ' yes' : k === this.answer ? ' no' : ''}`, onclick: () => {
+          this.answer = k;
+          this.foot();
+        } }, o))),
+        h('p', { class: `feed ${this.answer === ask.right ? 'good' : 'wrong'}`, role: 'status' }, this.answer === null ? '' : this.answer === ask.right ? ask.why : 'Bir daha düşün; yukarıdaki anlatımda ipucu var.')),
+      tab && tabView(toBars(tab.map((e, k) => ({ ...e, i: k, name: C.SHARPS[C.mod(e.midi)] })), 4).map((b, k) => ({ ...b, head: scenes?.[k] && h('span', { class: 'cname' }, scenes[k].name) })), { chords: !!scenes }),
+      h('div', { class: 'row' },
+        play && btn('play', sound.playing ? 'Durdur' : 'Dinle', () => this.toggle(), this.ready ? '' : 'main'),
+        go && btn('go', go.label, () => {
+          this.finish(last);
+          set(go.set);
+          location.hash = go.hash;
+        }),
+        h('div', { class: 'row push' },
+          this.i > 0 && btn('prev', 'Geri', () => this.step(this.i - 1)),
+          !last ? btn('next', this.ready ? 'Devam' : 'Atla', () => this.step(this.i + 1), this.ready ? 'main' : '')
+            : btn('next', nextLesson ? `Sonraki ders: ${nextLesson.title}` : 'Dersleri bitir', () => {
+              this.finish(true);
+              location.hash = nextLesson ? `#ders/${nextLesson.id}` : '#ders';
+            }, 'main')))));
+  },
+
+  finish(done) {
+    if (done) set({ lessons: { ...st.lessons, [this.lesson.id]: 1 }, lessonStep: { ...st.lessonStep, [this.lesson.id]: 0 } });
+  },
+
+  async toggle() {
+    if (sound.playing) {
+      stopAll();
+      this.foot();
+      return;
+    }
+    const { play } = this.s;
+    let i = 0;
+    const events = play.events.map((e) => ({ ...e, i: e.string ? i++ : null }));
+    const end = Math.max(...events.map((e) => e.t + (e.dur || 1)));
+    const length = play.scenes ? play.scenes.length * 4 : Math.ceil(end) + 1;
+    this.scene = 0;
+    await sound.start({
+      bpm: play.bpm, loop: false,
+      getRound: () => ({ events, length }),
+      onBeat: ({ inRound }) => {
+        if (!play.scenes || inRound % 4) return;
+        this.scene = Math.floor(inRound / 4);
+        this.draw();
+        $('#foot').querySelectorAll('[data-k^=s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === `s${this.scene}`)));
+      },
+      onEvent: (e) => {
+        if (e.i == null || e.quiet) return;
+        board.flash(e.string, e.fret, Math.min(1400, (e.dur * 60000) / play.bpm + 80));
+        lightTab(e.i);
+      },
+      onEnd: () => {
+        lightTab(-1);
+        if (current !== this || !this.lesson) return;
+        this.scene = 0;
+        this.draw();
+        this.foot();
+      },
+    });
+    this.foot();
+  },
+
+  check(string, fret) {
+    const { task } = this.s;
+    if (!task || this.found.size >= (task.any ? 1 : task.cells.length)) return;
+    clearTimeout(this.timer);
+    this.missed = null;
+    if (task.cells.some((c) => c.string === string && c.fret === fret)) {
+      this.found.add(`${string}:${fret}`);
+      this.note = '';
+    } else {
+      this.missed = { string, fret };
+      this.note = task.miss;
+      this.timer = setTimeout(() => {
+        this.missed = null;
+        if (current === this && this.lesson) this.draw();
+      }, 1000);
+    }
+    this.draw();
+    this.foot();
+  },
+  cell(string, fret) {
+    board.flash(string, fret);
+    sound.pluck(C.midiAt(string, fret));
+    this.check(string, fret);
+  },
+  heard(midi) {
+    if (!this.lesson) return;
+    // Ses hangi telde çalındığını söylemez: aranan yerlerden aynı sesi veren ilk boş yere say.
+    const hit = this.s.task?.cells.find((c) => C.midiAt(c.string, c.fret) === midi && !this.found.has(`${c.string}:${c.fret}`));
+    const p = hit || C.placeMidi(midi);
+    if (!p) return;
+    board.flash(p.string, p.fret);
+    if (hit || !this.found.size || !this.s.task.cells.some((c) => C.midiAt(c.string, c.fret) === midi)) this.check(p.string, p.fret);
+  },
+  key(e) {
+    if (!this.lesson) return false;
+    if (e.key === 'ArrowRight' && this.i < this.lesson.steps.length - 1) this.step(this.i + 1);
+    else if (e.key === 'ArrowLeft' && this.i > 0) this.step(this.i - 1);
+    else if (e.key === ' ' && this.s.play) this.toggle();
+    else return false;
+    return true;
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Ekranlar, mikrofon, klavye
 // ---------------------------------------------------------------------------
-const views = { gam, notalar: quiz, solo };
+const views = { ders, gam, notalar: quiz, solo };
 let current = null;
 function route() {
-  const id = views[location.hash.slice(1)] ? location.hash.slice(1) : 'gam';
+  const name = location.hash.slice(1).split('/')[0];
+  const id = views[name] ? name : LESSONS.every((l) => st.lessons[l.id]) ? 'gam' : 'ders';
+  $('#boardwrap').hidden = false;
   stopAll();
   quiz.stop();
   gam.found = null;
@@ -726,6 +944,7 @@ $('#mic').addEventListener('click', async () => {
   $('#mic').setAttribute('aria-pressed', String(sound.micOn));
   if (current === solo && solo.controls) solo.drawControls();
   else if (current === gam) gam.foot();
+  else if (current === ders && ders.lesson) ders.foot();
   else if (current === quiz && quiz.q) quiz.answers();
 });
 sound.onNote = (midi) => current.heard(midi);
