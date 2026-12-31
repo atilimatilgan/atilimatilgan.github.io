@@ -90,6 +90,8 @@ Dört sayfa da aynı bileşeni kullanır; yeni öğe eklerken var olan bir öğe
 - Uygulama anonimdir: sayfa başlığında, metinlerde ve kodda site sahibinin adı geçmez; kullanıcıdan kişisel bilgi istenmez.
 - İçerik: `app-rok-acilis-1.js` / `-2.js` (açılışlar), `app-rok-strateji.js`, `app-rok-oyunsonu.js`. Biçim dosya başındaki yorumda.
   Kart anahtarları hat, tuzak ve soru adından üretilir; adı değiştirmek kullanıcının o karttaki ilerlemesini düşürür.
+- Sık görülen tuzaklar ve ana yoldan sapmalar `app-rok-tuzak.js` içindedir (`?` hata, `~` sapma). `app-rok-tuzak-veri.js` (blitz sıklıkları,
+  kabul edilen öteki hamleler) motorla üretilmiştir, elle düzenleme. Verisi olmayan yeni tuzak yine çalışır, yalnızca oranı ve "Tuzağa düşme" hâli olmaz.
 - Yeni hamle dizilerini yayından önce hem kural (chess.js) hem motorla denetle.
 - `app-rok-bulmaca*.js` ve `app-rok-gezgin.js` Lichess açık verisinden (CC0) üretilmiştir, elle düzenleme.
 - `app-rok-stockfish.*` değiştirilmemiş Stockfish.js dosyalarıdır (GPLv3, lisansı yanında); ayrı Worker olarak çalışır.

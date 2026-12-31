@@ -6,8 +6,11 @@ import A1 from './app-rok-acilis-1.js';
 import A2 from './app-rok-acilis-2.js';
 import STRATEJI from './app-rok-strateji.js';
 import OYUNSONU from './app-rok-oyunsonu.js';
+import { TUZAK, SAPMA } from './app-rok-tuzak.js';
+import { SIKLIK, HAMLE } from './app-rok-tuzak-veri.js';
 
 const ACILIS = [...A1, ...A2];
+for (const a of ACILIS) { a.t = [...a.t, ...TUZAK.filter(t => t[0] === a.id).map(t => t.slice(1))]; a.y = SAPMA.filter(t => t[0] === a.id).map(t => t.slice(1)); }
 const GRUP = { e5: '1.e4 e5: açık oyunlar', sic: '1.e4 c5: Sicilya', yari: '1.e4: öteki savunmalar', d5: '1.d4 d5: kapalı oyunlar', hint: '1.d4: Hint savunmaları ve diğerleri', sistem: '1.d4: sistemler', kanat: 'Kanat açılışları' };
 const OGRUP = { piyon: 'Piyon', kale: 'Kale', fil: 'Fil ve at', vezir: 'Vezir', mat: 'Temel matlar' };
 /* Günlük programdaki sıra: önce 1.e4 ana silahları ve Vezir Gambiti, sonra savunmalar. */
@@ -63,13 +66,16 @@ function coz(str, fen0) {
   const c = new Chess(fen0), l = []; l.fen0 = c.fen();
   for (const t of str.match(/\{[^}]*\}|\S+/g) || []) {
     if (t[0] === '{') { if (l.length) l.at(-1).yorum = t.slice(1, -1); continue; }
-    const isaret = /[!?]$/.test(t) ? t.at(-1) : '', no = c.moveNumber(), m = c.move(isaret ? t.slice(0, -1) : t);
+    const isaret = /[!?~]$/.test(t) ? t.at(-1) : '', no = c.moveNumber(), m = c.move(isaret ? t.slice(0, -1) : t);
     l.push({ san: m.san, from: m.from, to: m.to, uci: m.lan, renk: m.color, no, fen: c.fen(), isaret, yorum: '' });
   }
   cozCache.set(k, l); return l;
 }
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
 const epdYumusak = fen => fen.split(' ').slice(0, 3).join(' ');
+/* Çalışılan hamle dışında kabul edilen hamleler (motorla önceden hesaplandı). "v " ile başlayanlar tuzağa düşebilecek tarafındır. */
+const iyiler = new Map(Object.entries(HAMLE).map(([k, h]) => [k.replace(/ \S+$/, ''), h]));
+const iyiMi = (fen, uci) => (iyiler.get(epdYumusak(fen)) || '').split(' ').includes(uci);
 /* Kütüphanedeki her konum -> hangi hatlarda geçiyor (hamle sırası farkını yakalamak için). */
 let konumlar;
 const konumDizini = () => { if (!konumlar) { konumlar = new Map(); for (const a of ACILIS) for (const [ad, h] of a.h) for (const m of coz(h)) { const k = epdYumusak(m.fen); if (!konumlar.has(k)) konumlar.set(k, []); konumlar.get(k).push({ a, ad }); } } return konumlar; };
@@ -155,13 +161,15 @@ function ezber(sag, l, { renk, basla = 0, giris = '', bitti }) {
     goster(null); sirasi('');
     await bekle(i < basla ? 300 : 420);
     i++; const m = l[i - 1];
-    if (m.isaret === '?') y('sor', `<strong>Rakip ${nota(m.san)} oynadı.</strong> Bu bir hata. Cezalandır.`);
+    if (m.isaret === '~') y('sor', `<strong>Rakip ${nota(m.san)} oynadı.</strong> Ana yoldan çıktı. Planını bul.`);
+    else if (m.isaret === '?') y('sor', `<strong>Rakip ${nota(m.san)} oynadı.</strong> Bu bir hata. Cezalandır.`);
     else if (m.yorum && i > basla) y('', `<strong>${nota(m.san)}</strong> ${metin(m.yorum)}`);
     ilerle();
   }
   T.oynandi = m => {
     const s = l[i];
     if (m.lan === s.uci) { i++; if (s.yorum) y('iyi', `<strong>${nota(s.san)}</strong> ${metin(s.yorum)}`); else y('iyi', `<strong>${nota(s.san)}</strong> Doğru.`); return ilerle(); }
+    if (iyiMi(m.before, m.lan)) { goster(renk); return y('sor', `${nota(m.san)} de iyi bir hamle. Bu çalışma başka bir hamleyle sürüyor, onu da bul.`); }
     const baska = konumDizini().get(epdYumusak(m.after));
     if (baska) { goster(renk); return y('sor', `${nota(m.san)} de oynanır: <strong>${kac(baska[0].a.ad)}, ${kac(baska[0].ad)}</strong>. Burada çalıştığın hat başka bir hamleyle sürüyor.`); }
     if (!buHamle++) hata++;
@@ -280,7 +288,7 @@ function motorla(sag, [ad, fen, renk, hedef], { mat = false, bitti }) {
 
 /* ---------- görevler: tekrar listesi ve karma test aynı görevleri kullanır ---------- */
 const aBul = id => ACILIS.find(a => a.id === id);
-/** Kart anahtarından görev üret: h:açılış:hat:renk, t:açılış:tuzak, q:açılış:soru, s:ders:soru, p:bulmaca */
+/** Kart anahtarından görev üret: h:açılış:hat:renk, t:açılış:tuzak, d:açılış:tuzak (düşmeme), y:açılış:sapma, q:açılış:soru, s:ders:soru, p:bulmaca */
 function gorevYap(k) {
   const [t, id, x, r] = k.split(':');
   if (t === 'p') return D.kart[k]?.ek ? { k, tur: 'Bulmaca' } : null;
@@ -288,6 +296,8 @@ function gorevYap(k) {
   const a = aBul(id); if (!a) return null;
   if (t === 'h') { const h = a.h.find(h => slug(h[0]) === x); return h && { k, tur: 'Açılış', ad: `${a.ad}: ${h[0]}`, a, h, renk: r }; }
   if (t === 't') { const h = a.t.find(h => slug(h[0]) === x); return h && { k, tur: 'Tuzak', ad: `${a.ad}: ${h[0]}`, a, tuzak: h }; }
+  if (t === 'd') { const h = a.t.find(h => slug(h[0]) === x); return h && savunulur(h) && { k, tur: 'Tuzağa düşme', ad: a.ad, a, savun: h }; }
+  if (t === 'y') { const h = a.y.find(h => slug(h[0]) === x); return h && { k, tur: 'Yoldan çıkınca', ad: `${a.ad}: ${h[0]}`, a, sapma: h }; }
   if (t === 'q') { const q = a.q.find(q => slug(q[0]) === x); return q && { k, tur: 'Açılış', ad: a.ad, soru: aSoru(a, q) }; }
   return null;
 }
@@ -297,13 +307,45 @@ const hataNot = h => h === 0 ? 3 : h === 1 ? 2 : 1;
 async function gorevCalistir(sag, g, bitti) {
   if (g.soru) return sikli(sag, g.soru, iyi => { if (!g.uretim && (!iyi || D.kart[g.k])) puanla(g.k, iyi ? 3 : 1); bitti(iyi); });
   if (g.h) { const l = coz(g.h[1]); return ezber(sag, l, { renk: g.renk, giris: `<strong>${kac(g.ad)}</strong><br>${BEYAZ[g.renk]} taşlarla hattı oyna.`, bitti: h => { puanla(g.k, hataNot(h)); $('#yorum').className = 'kutu yorum ' + (h ? 'kotu' : 'iyi'); $('#yorum').innerHTML = h ? `Hat bitti, ${h} hamlede takıldın.` : '<strong>Hatasız.</strong>'; bitti(!h); } }); }
-  if (g.tuzak) return tuzakOyna(sag, g, bitti);
+  if (g.tuzak || g.sapma) return tuzakOyna(sag, g, bitti);
+  if (g.savun) return savun(sag, g, bitti);
   await bulmacalar(); const b = g.b || satir(D.kart[g.k].ek);
   bulmaca(sag, b, iyi => { if (g.b) bulmacaSonuc(b, iyi); else puanla(g.k, iyi ? 3 : 1); bitti(iyi); });
 }
+const siklik = k => SIKLIK[k.replace(/^d/, 't')];
+const siklikYazi = (k, ne) => { const s = siklik(k); return s ? ` <span class="soft">Blitzde bu konumda ${ne} oynanma oranı %${s[0]}.</span>` : ''; };
 function tuzakOyna(sag, g, bitti) {
-  const l = coz(g.tuzak[2]), n = l.findIndex(m => m.isaret === '?') + 1;
-  ezber(sag, l, { renk: g.tuzak[1], basla: n, giris: `<strong>${kac(g.tuzak[0])}</strong><br>Hamleleri izle, rakibin hatasını yakala.`, bitti: h => { puanla(g.k, hataNot(h)); const y = $('#yorum'); y.className = 'kutu yorum ' + (h ? 'kotu' : 'iyi'); y.innerHTML = `<strong>${h ? 'Bitti.' : 'Kusursuz.'}</strong> ${metin(g.tuzak[3])}`; bitti(!h); } });
+  const h = g.tuzak || g.sapma, l = coz(h[2]), n = l.findIndex(m => m.isaret === '?' || m.isaret === '~') + 1;
+  ezber(sag, l, { renk: h[1], basla: n, giris: `<strong>${kac(h[0])}</strong><br>${g.sapma ? 'Hamleleri izle. Rakip ana yoldan çıkınca sıra sende.' : 'Hamleleri izle, rakibin hatasını yakala.'}`, bitti: ht => { puanla(g.k, hataNot(ht)); const y = $('#yorum'); y.className = 'kutu yorum ' + (ht ? 'kotu' : 'iyi'); y.innerHTML = `<strong>${ht ? 'Bitti.' : 'Kusursuz.'}</strong> ${metin(h[3])}${siklikYazi(g.k, nota(l[n - 1].san))}`; bitti(!ht); } });
+}
+/* Tuzağın öbür tarafı: hatanın yapıldığı konumda sağlam bir hamle bulunur. */
+const tuzakAni = t => { const l = coz(t[2]), n = l.findIndex(m => m.isaret === '?'); return { l, n, fen: n ? l[n - 1].fen : l.fen0 }; };
+const savunulur = t => iyiler.has('v ' + epdYumusak(tuzakAni(t).fen));
+function savun(sag, g, bitti) {
+  const { l, n, fen } = tuzakAni(g.savun), renk = l[n].renk, [iyi, idare] = iyiler.get('v ' + epdYumusak(fen)).split('|').map(x => x.split(' ').filter(Boolean));
+  const en = iyi[0], ok = { from: en.slice(0, 2), to: en.slice(2, 4) }, sanla = u => nota(new Chess(fen).move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san);
+  let deneme = 0;
+  sag.innerHTML = `<div class="kutu sor yorum" id="yorum" aria-live="polite"><strong>${kac(g.a.ad)}</strong><br>Bu konumda çok oyuncu hata yapar. Sağlam bir hamle bul.</div><div class="hamleler" id="hl"></div><div class="row"><button class="btn" type="button" id="ipucu">Göster</button></div>`;
+  altbar();
+  const y = (c, h) => { const e = $('#yorum'); e.className = 'kutu yorum ' + c; e.innerHTML = h; };
+  const goster = (i, oynar, oklar) => { T.goster(i ? l[i - 1].fen : l.fen0, { son: l[i - 1], oynar, oklar, yon: renk }); $('#hl').innerHTML = hamleListesi(l.slice(0, i)).replaceAll('?</button>', '</button>'); };
+  const kapa = (basari, c, h) => { T.oynandi = null; $('#ipucu').disabled = true; sirasi(''); y(c, h); puanla(g.k, basari ? 3 : 1); bitti(basari); };
+  const ders = () => `<br>Tuzağın adı: ${metin(g.savun[0])}. ${metin(g.savun[3])}${siklikYazi(g.k, nota(l[n].san))}`;
+  async function basla() { for (let i = 0; i < n; i++) { goster(i, null); await bekle(260); } goster(n, renk); sirasi('Sıra sende'); }
+  async function ceza() {
+    T.oynandi = null; $('#ipucu').disabled = true; sirasi(''); y('kotu', `<strong>${nota(l[n].san)} tuzağa düştü.</strong> Cezasını izle.`);
+    for (let i = n + 1; i <= l.length; i++) { goster(i, null); await bekle(900); }
+    kapa(false, 'kotu', `<strong>${nota(l[n].san)} hataydı.</strong> Doğrusu ${sanla(en)}.${ders()}`);
+  }
+  T.oynandi = m => {
+    if (m.lan === l[n].uci) return ceza();
+    const guzel = iyi.includes(m.lan);
+    if (guzel || idare.includes(m.lan)) { T.goster(m.after, { son: m, yon: renk }); return kapa(!deneme, 'iyi', `<strong>Tuzağa düşmedin.</strong> ${guzel ? '' : `En iyisi ${sanla(en)} idi, ama bu da oynanır. `}Hata ${nota(l[n].san)} olurdu.${ders()}`); }
+    goster(n, renk, deneme++ ? [ok] : []);
+    y('kotu', `${nota(m.san)} bu tuzağın hamlesi değil ama konumunu zayıflatır. ${deneme > 1 ? 'Ok sağlam hamleyi gösteriyor.' : 'Bir daha dene.'}`);
+  };
+  $('#ipucu').onclick = () => { if (T.oynar === renk) { goster(n, null, [ok]); kapa(false, 'kotu', `Sağlam hamle ${sanla(en)}. Hata ${nota(l[n].san)} olurdu.${ders()}`); } };
+  basla();
 }
 /** Görevleri art arda çalıştır. */
 function dizi(sag, gorevler, { bos, bitis }) {
@@ -323,7 +365,7 @@ function dizi(sag, gorevler, { bos, bitis }) {
 }
 
 /* ---------- ekranlar ---------- */
-const hAnahtar = (a, h, r = a.yon) => `h:${a.id}:${slug(h[0])}:${r}`, tAnahtar = (a, t) => `t:${a.id}:${slug(t[0])}`;
+const hAnahtar = (a, h, r = a.yon) => `h:${a.id}:${slug(h[0])}:${r}`, tAnahtar = (a, t) => `t:${a.id}:${slug(t[0])}`, dAnahtar = (a, t) => `d:${a.id}:${slug(t[0])}`, yAnahtar = (a, t) => `y:${a.id}:${slug(t[0])}`;
 const biliyor = k => D.kart[k] && D.kart[k].st === 2;
 const calisildi = a => a.h.filter(h => D.kart[hAnahtar(a, h, 'w')] || D.kart[hAnahtar(a, h, 'b')]).length;
 const siradakiHat = () => { for (const id of [...YOL, ...ACILIS.map(a => a.id)]) { const a = aBul(id); for (const h of a.h) if (!D.kart[hAnahtar(a, h, 'w')] && !D.kart[hAnahtar(a, h, 'b')]) return { a, h }; } return null; };
@@ -336,6 +378,7 @@ function vBugun() {
     ['Tekrar', t ? `${t} soru seni bekliyor` : 'Bugün tekrarın yok', t ? 'Zamanı gelen hatlar, tuzaklar ve kaçırdığın bulmacalar' : 'Yanlış yaptıkların zamanı gelince burada çıkar', '#tekrar', t ? 'Başla' : '', !t && bugun('tekrar')],
     h ? ['Açılış', `${h.a.ad}: ${h.h[0]}`, 'Önce yorumlarıyla izle, sonra ezberden oyna', `#acilis/${h.a.id}/h/${slug(h.h[0])}`, 'Çalış', bugun('acilis')] : ['Açılış', 'Bütün hatları gördün', 'Karma testle diri tut', '#karma', 'Test', bugun('acilis')],
     ['Taktik', tk ? `Bugün ${tk} bulmaca çözdün` : 'Puanına göre 15 bulmaca', z ? `En çok zorlandığın konu: ${KONU[z]}` : 'Zorluk sana göre ayarlanır', '#taktik/karisik', 'Çöz', tk >= 15],
+    ['Tuzak', 'Altı konum: kur, düşme, yoldan çıkanı karşıla', 'Blitzde en sık görülenlerden başlar', '#tuzaklar/bugun', 'Çalış', bugun('tuzak')],
     ['Strateji', s.ad, s.ozet, '#strateji/' + s.id, 'Derse gir', bugun('strateji')],
     ['Oyunsonu', o.ad, o.ozet, '#oyunsonu/' + o.id, 'Derse gir', bugun('oyunsonu')],
     ['Hız', 'Üç dakika', D.firtina ? `En iyi sonucun ${D.firtina}` : 'Üç dakikada kaç bulmaca çözebilirsin?', '#firtina', 'Başlat', bugun('firtina')],
@@ -350,11 +393,11 @@ function vBugun() {
 function vAcilis() {
   const hatS = ACILIS.reduce((t, a) => t + a.h.length, 0), tuzS = ACILIS.reduce((t, a) => t + a.t.length, 0);
   main.innerHTML = `<h1>Açılış kütüphanesi</h1><p class="lead">${ACILIS.length} açılış, ${hatS} hat ve ${tuzS} tuzak. Her açılışta önce fikri oku, hattı izle, sonra ezberden oyna. Bütün adlandırılmış devam yolları için gezgini kullan.</p>
-  <div class="row" style="margin-top:18px"><a class="btn main" href="#karma">Karma test</a><a class="btn" href="#tuzaklar">Tuzak avı</a><a class="btn" href="#gezgin">Açılış gezgini</a><input class="ara push" type="search" id="ara" placeholder="Açılış ara" aria-label="Açılış ara"></div>
+  <div class="row" style="margin-top:18px"><a class="btn main" href="#karma">Karma test</a><a class="btn" href="#tuzaklar">Tuzaklar</a><a class="btn" href="#gezgin">Açılış gezgini</a><input class="ara push" type="search" id="ara" placeholder="Açılış ara" aria-label="Açılış ara"></div>
   <div id="al"></div>`;
   const ciz = f => {
     const n = slug(f || '');
-    const u = Object.entries(GRUP).map(([g, ad]) => { const l = ACILIS.filter(a => a.gr === g && (!n || slug(a.ad + ' ' + a.eco + ' ' + a.h.map(h => h[0]).join(' ')).includes(n))); return l.length ? `<h2>${ad}</h2><ul class="liste iki">${l.map(a => { const c = calisildi(a); return `<li><div><h3><a href="#acilis/${a.id}">${kac(a.ad)}</a></h3><p>${a.eco}, ${a.h.length} hat${a.t.length ? `, ${a.t.length} tuzak` : ''}</p></div><span class="durum ${c === a.h.length ? 'tam' : ''}">${c ? `${c}/${a.h.length}` : ''}</span></li>`; }).join('')}</ul>` : ''; }).join('');
+    const u = Object.entries(GRUP).map(([g, ad]) => { const l = ACILIS.filter(a => a.gr === g && (!n || slug(a.ad + ' ' + a.eco + ' ' + a.h.map(h => h[0]).join(' ')).includes(n))); return l.length ? `<h2>${ad}</h2><ul class="liste iki">${l.map(a => { const c = calisildi(a); return `<li><div><h3><a href="#acilis/${a.id}">${kac(a.ad)}</a></h3><p>${a.eco}, ${a.h.length} hat${a.t.length ? `, ${a.t.length} tuzak` : ''}${a.y.length ? `, ${a.y.length} sapma` : ''}</p></div><span class="durum ${c === a.h.length ? 'tam' : ''}">${c ? `${c}/${a.h.length}` : ''}</span></li>`; }).join('')}</ul>` : ''; }).join('');
     $('#al').innerHTML = u || '<p class="lead">Bu adla açılış bulunamadı. Gezginde daha fazla ad var.</p>';
   };
   $('#ara').oninput = e => ciz(e.target.value); ciz();
@@ -362,6 +405,7 @@ function vAcilis() {
 
 function vAcilisDetay(id) {
   const a = aBul(id); if (!a) return git('#acilis');
+  tuzakGeri = null;
   const l = coz(a.h[0][1]), n = Math.min(l.length, 8);
   const dr = k => biliyor(k) ? '<span class="durum tam">öğrenildi</span>' : D.kart[k] ? '<span class="durum">çalışılıyor</span>' : '';
   const taraf = h => D.kart[hAnahtar(a, h, ters(a.yon))] && !D.kart[hAnahtar(a, h)] ? ters(a.yon) : a.yon;
@@ -369,6 +413,7 @@ function vAcilisDetay(id) {
   <div class="planlar"><div><h3>Beyazın planları</h3><ul class="ilke">${a.b.map(x => `<li>${metin(x)}</li>`).join('')}</ul></div><div><h3>Siyahın planları</h3><ul class="ilke">${a.s.map(x => `<li>${metin(x)}</li>`).join('')}</ul></div></div>
   <h2>Hatlar</h2><ul class="liste">${a.h.map(h => { const c = coz(h[1]); return `<li><span class="et">${c.length >> 1} hamle</span><div><h3>${metin(h[0])}</h3><p>${c.slice(0, 10).map(m => (m.renk === 'w' ? m.no + '.' : '') + nota(m.san)).join(' ')}…</p>${dr(hAnahtar(a, h, taraf(h)))}</div><a class="btn" href="#acilis/${a.id}/h/${slug(h[0])}">Çalış</a></li>`; }).join('')}</ul>
   ${a.t.length ? `<h2>Tuzaklar</h2><ul class="liste">${a.t.map(t => `<li><span class="et">${BEYAZ[t[1]]} kurar</span><div><h3>${metin(t[0])}</h3>${dr(tAnahtar(a, t))}</div><a class="btn" href="#acilis/${a.id}/t/${slug(t[0])}">Yakala</a></li>`).join('')}</ul>` : ''}
+  ${a.y.length ? `<h2>Rakip yoldan çıkınca</h2><ul class="liste">${a.y.map(t => `<li><span class="et">${BEYAZ[t[1]]} için</span><div><h3>${metin(t[0])}</h3>${dr(yAnahtar(a, t))}</div><a class="btn" href="#acilis/${a.id}/y/${slug(t[0])}">Karşıla</a></li>`).join('')}</ul>` : ''}
   <h2>Testler</h2><ul class="liste"><li><span class="et">Kavrama</span><div><h3>Plan soruları</h3><p>${a.q.length} soru</p></div><a class="btn" href="#acilis/${a.id}/sorular">Çöz</a></li>
   <li><span class="et">Taktik</span><div><h3>Bu açılıştan bulmacalar</h3><p>Gerçek partilerden 36 konum</p></div><a class="btn" href="#acilis/${a.id}/bulmaca">Çöz</a></li></ul>`;
 }
@@ -396,12 +441,57 @@ function vHat(a, h) {
   izleme();
 }
 
-function vTuzak(a, t) {
-  const sag = calisma({ geri: '#acilis/' + a.id, geriAd: a.ad, baslik: t[0], alt: `${BEYAZ[t[1]]} taşlar sende.` });
-  const g = { k: tAnahtar(a, t), a, tuzak: t };
-  const basla = () => { tuzakOyna(sag, g, () => { isle('acilis'); $('#ipucu').parentElement.innerHTML = `<button class="btn" type="button" id="bir">Bir daha</button><button class="btn" type="button" id="iz">Hamleleri gez</button><a class="btn main" href="#acilis/${a.id}">Açılışa dön</a>`; $('#bir').onclick = basla; $('#iz').onclick = () => { T.oynandi = null; const kapat = izle(sag, coz(t[2]), { yon: t[1], son: t[3], acilis: coz(t[2]).length, dugmeler: '<div class="row"><button class="btn" type="button" id="bir">Bir daha</button></div>' }); $('#bir').onclick = () => { kapat(); basla(); }; }; }); };
+let tuzakGeri = null;
+/** tur: t tuzağı kur, d tuzağa düşme, y yoldan çıkanı karşıla */
+function vTuzak(a, t, tur) {
+  const g = gorevYap(`${tur}:${a.id}:${slug(t[0])}`); if (!g) return git('#acilis/' + a.id);
+  const ben = tur === 'd' ? ters(t[1]) : t[1];
+  const sag = calisma({ geri: tuzakGeri || '#acilis/' + a.id, geriAd: tuzakGeri ? 'Tuzaklar' : a.ad, baslik: tur === 'd' ? 'Tuzağa düşme' : t[0], alt: `${kac(a.ad)}. ${BEYAZ[ben]} taşlar sende.` });
+  const basla = () => gorevCalistir(sag, g, () => {
+    isle('tuzak');
+    const oteki = tur === 't' && savunulur(t) ? ['d', 'Karşı taraftan dene'] : tur === 'd' ? ['t', 'Tuzağı sen kur'] : null;
+    $('#ipucu').parentElement.innerHTML = `<button class="btn" type="button" id="bir">Bir daha</button><button class="btn" type="button" id="iz">Hamleleri gez</button>${oteki ? `<a class="btn main" href="#acilis/${a.id}/${oteki[0]}/${slug(t[0])}">${oteki[1]}</a>` : `<a class="btn main" href="${tuzakGeri || '#acilis/' + a.id}">Listeye dön</a>`}`;
+    $('#bir').onclick = basla;
+    $('#iz').onclick = () => { T.oynandi = null; const l = coz(t[2]), kapat = izle(sag, l, { yon: ben, son: t[3], acilis: l.length, dugmeler: '<div class="row"><button class="btn" type="button" id="bir">Bir daha</button></div>' }); $('#bir').onclick = () => { kapat(); basla(); }; };
+  });
   basla();
 }
+
+let tuzSuz = { r: '', sira: 'sik', ara: '' };
+function vTuzaklar() {
+  tuzakGeri = '#tuzaklar';
+  const T1 = ACILIS.flatMap(a => a.t.map(t => ({ a, t, k: tAnahtar(a, t), tur: 't' }))), Y1 = ACILIS.flatMap(a => a.y.map(t => ({ a, t, k: yAnahtar(a, t), tur: 'y' })));
+  main.innerHTML = `<h1>Açılış tuzakları</h1><p class="lead">${T1.length} tuzak ve rakibin ana yoldan çıktığı ${Y1.length} konum. Oranlar, 1600-2100 puan arasındaki yaklaşık bir milyon blitz partisinden gelir.</p>
+  <ul class="liste"><li><span class="et">Kur</span><div><h3>Hatayı cezalandır</h3><p>Rakip tuzağa düşer, kazanan devamı sen bulursun.</p></div><a class="btn main" href="#tuzaklar/kur">10 konum</a></li>
+  <li><span class="et">Düşme</span><div><h3>Tuzağa düşme</h3><p>Çok kişinin yanıldığı konumda sağlam hamleyi bul. Yanılırsan cezayı tahtada görürsün.</p></div><a class="btn" href="#tuzaklar/dusme">10 konum</a></li>
+  <li><span class="et">Karşıla</span><div><h3>Yoldan çıkınca</h3><p>Rakip bildiğin hattı bozar, hamlesi kötü olmayabilir. Basit ve sağlam planı bul.</p></div><a class="btn" href="#tuzaklar/sapma">10 konum</a></li></ul>
+  <div class="row" style="margin-top:28px"><div class="chips" role="group" aria-label="Taraf">${[['', 'Hepsi'], ['w', 'Beyaz için'], ['b', 'Siyah için']].map(([v, ad]) => `<button class="chip" type="button" data-r="${v}">${ad}</button>`).join('')}</div>
+  <div class="chips" role="group" aria-label="Sıralama">${[['sik', 'En sık'], ['ac', 'Açılışa göre']].map(([v, ad]) => `<button class="chip" type="button" data-s="${v}">${ad}</button>`).join('')}</div><input class="ara push" type="search" id="ara" placeholder="Tuzak ya da açılış ara" aria-label="Tuzak ya da açılış ara"></div><div id="al"></div>`;
+  const satirlar = (l, ne) => {
+    const n = slug(tuzSuz.ara); l = l.filter(x => (!tuzSuz.r || x.t[1] === tuzSuz.r) && (!n || slug(x.a.ad + ' ' + x.t[0]).includes(n)));
+    if (tuzSuz.sira === 'sik') l = [...l].sort((x, z) => (siklik(z.k)?.[1] || 0) - (siklik(x.k)?.[1] || 0));
+    return l.length ? `<h2>${ne} (${l.length})</h2><ul class="liste iki">${l.map(x => { const o = siklik(x.k), d = D.kart[x.k]; return `<li><div><h3><a href="#acilis/${x.a.id}/${x.tur}/${slug(x.t[0])}">${metin(x.t[0])}</a></h3><p>${kac(x.a.ad)}, ${BEYAZ[x.t[1]].toLocaleLowerCase('tr')} için${o ? `, blitzde %${o[0]}` : ''}</p></div><span class="durum ${d?.st === 2 && !d.l ? 'tam' : ''}">${d ? '✓' : ''}</span></li>`; }).join('')}</ul>` : '';
+  };
+  const ciz = () => {
+    $$('[data-r]').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === tuzSuz.r)); $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === tuzSuz.sira));
+    $('#al').innerHTML = satirlar(T1, 'Tuzaklar') + satirlar(Y1, 'Yoldan çıkınca') || '<p class="lead">Aramana uyan tuzak yok.</p>';
+  };
+  $('#ara').value = tuzSuz.ara; $('#ara').oninput = e => { tuzSuz.ara = e.target.value; ciz(); };
+  $$('[data-r]').forEach(b => b.onclick = () => { tuzSuz.r = b.dataset.r; ciz(); }); $$('[data-s]').forEach(b => b.onclick = () => { tuzSuz.sira = b.dataset.s; ciz(); });
+  ciz();
+}
+/** Çalışılmamış konumlar önce gelir; aralarında blitzde sık görülenler öne alınır. */
+function tuzakSec(tur, n) {
+  const l = ACILIS.flatMap(a => (tur === 'y' ? a.y : a.t).map(t => gorevYap(`${tur}:${a.id}:${slug(t[0])}`))).filter(Boolean);
+  const p = new Map(l.map(g => [g, (D.kart[g.k] ? -100 : 0) + Math.log(1 + (siklik(g.k)?.[1] || 0)) + Math.random() * 2.5]));
+  return l.sort((x, y) => p.get(y) - p.get(x)).slice(0, n);
+}
+const TUZAKTEST = {
+  kur: ['Hatayı cezalandır', 'Rakip hata yaptığında durur, cezayı sen bulursun.', () => tuzakSec('t', 10)],
+  dusme: ['Tuzağa düşme', 'Sıra sende. Çekici görünen hamle tuzak olabilir.', () => tuzakSec('d', 10)],
+  sapma: ['Yoldan çıkınca', 'Rakip bildiğin hattı bozar. Sağlam planı bul.', () => tuzakSec('y', 10)],
+  bugun: ['Günün tuzakları', 'İki tuzak kur, iki tuzaktan kaç, iki sapmayı karşıla.', () => kar([...tuzakSec('t', 2), ...tuzakSec('d', 2), ...tuzakSec('y', 2)])],
+};
 
 const testSayfa = (gor, o) => { const sag = calisma(o); T.goster(new Chess().fen(), {}); dizi(sag, gor, { bos: o.bos || 'Soru yok.', bitis: o.bitis }); };
 /* Kütüphaneden rastgele "bu hangi açılış?" ve "sıradaki hamle?" soruları üret. */
@@ -539,7 +629,7 @@ function vTekrar() {
 function vIlerleme() {
   const top = ACILIS.reduce((t, a) => t + a.h.length, 0), cal = ACILIS.reduce((t, a) => t + calisildi(a), 0);
   const k = Object.entries(D.konu).filter(([k, s]) => KONU[k] && s[1] >= 3).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]);
-  main.innerHTML = `<h1>İlerleme</h1><div class="ozet"><p><b>${D.puan}</b>bulmaca puanı</p><p><b>${cal}/${top}</b>çalışılan hat</p><p><b>${STRATEJI.filter(d => D.bitti['s:' + d.id]).length}/${STRATEJI.length}</b>strateji dersi</p><p><b>${OYUNSONU.filter(d => D.bitti['o:' + d.id]).length}/${OYUNSONU.length}</b>oyunsonu dersi</p><p><b>${Object.keys(D.gun).length}</b>çalışılan gün</p></div>
+  main.innerHTML = `<h1>İlerleme</h1><div class="ozet"><p><b>${D.puan}</b>bulmaca puanı</p><p><b>${cal}/${top}</b>çalışılan hat</p><p><b>${ACILIS.reduce((n, a) => n + a.t.filter(t => D.kart[tAnahtar(a, t)]).length, 0)}/${ACILIS.reduce((n, a) => n + a.t.length, 0)}</b>çalışılan tuzak</p><p><b>${STRATEJI.filter(d => D.bitti['s:' + d.id]).length}/${STRATEJI.length}</b>strateji dersi</p><p><b>${OYUNSONU.filter(d => D.bitti['o:' + d.id]).length}/${OYUNSONU.length}</b>oyunsonu dersi</p><p><b>${Object.keys(D.gun).length}</b>çalışılan gün</p></div>
   <h2>Taktik konuları, zayıftan güçlüye</h2>${k.length ? `<table><thead><tr><th>Konu</th><th>Başarı</th><th class="say">Oran</th><th class="say">Soru</th></tr></thead><tbody>${k.map(([t, s]) => `<tr><td><a class="geri" style="margin:0" href="#taktik/${t}">${KONU[t]}</a></td><td><div class="cubuk"><i style="width:${s[0] / s[1] * 100}%"></i></div></td><td class="say">%${Math.round(s[0] / s[1] * 100)}</td><td class="say">${s[1]}</td></tr>`).join('')}</tbody></table>` : '<p class="lead">Birkaç bulmaca çözünce burada güçlü ve zayıf konularını göreceksin.</p>'}
   <h2>Yedek</h2><p class="lead">İlerlemen yalnızca bu tarayıcıda durur. Başka bir bilgisayara taşımak ya da tarayıcı verilerini silmeden önce saklamak için yedek al.</p>
   <div class="row" style="margin-top:14px"><button class="btn" type="button" id="yaz">Yedek indir</button><button class="btn" type="button" id="oku">Yedek yükle</button><input type="file" id="dosya" accept=".json,application/json" hidden><button class="btn text push" type="button" id="sil">İlerlemeyi sıfırla</button></div>`;
@@ -554,19 +644,19 @@ const git = h => { location.replace(h); };
 function yonlendir() {
   ekran++; temizle.splice(0).forEach(f => f());
   const [s = 'bugun', id, t, x] = decodeURIComponent(location.hash.slice(1)).split('/');
-  const sekme = { karma: 'acilis', tuzaklar: 'acilis', gezgin: 'acilis', firtina: 'taktik', tekrar: 'bugun', '': 'bugun' }[s] ?? s;
+  const sekme = s === 'acilis' && 'tdy'.includes(t || '-') && tuzakGeri ? 'tuzaklar' : { karma: 'acilis', gezgin: 'acilis', firtina: 'taktik', tekrar: 'bugun', '': 'bugun' }[s] ?? s;
   $$('#tabs a').forEach(a => a.hash === '#' + sekme ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   window.scrollTo(0, 0);
   if (s === 'acilis' && id) {
-    const a = aBul(id), h = a?.h.find(h => slug(h[0]) === x), tz = a?.t.find(h => slug(h[0]) === x);
-    if (t === 'h' && h) vHat(a, h); else if (t === 't' && tz) vTuzak(a, tz);
+    const a = aBul(id), h = a?.h.find(h => slug(h[0]) === x), tz = a?.[t === 'y' ? 'y' : 't'].find(h => slug(h[0]) === x);
+    if (t === 'h' && h) vHat(a, h); else if ('tdy'.includes(t || '-') && tz) vTuzak(a, tz, t);
     else if (a && t === 'sorular') { isle('acilis'); testSayfa(a.q.map(q => gorevYap(`q:${id}:${slug(q[0])}`)), { geri: '#acilis/' + id, geriAd: a.ad, baslik: 'Plan soruları', bitis: `<a class="btn main" href="#acilis/${id}">Açılışa dön</a>` }); }
     else if (a && t === 'bulmaca') vBulmaca({ geri: '#acilis/' + id, geriAd: a.ad, baslik: 'Bu açılıştan bulmacalar', liste: () => acilisBulmaca(id) });
     else vAcilisDetay(id);
   } else if (s === 'acilis') vAcilis();
   else if (s === 'karma') { isle('acilis'); testSayfa(karmaGorev(), { geri: '#acilis', geriAd: 'Açılışlar', baslik: 'Karma açılış testi', alt: 'Tanıma, plan, hat ve tuzak soruları bir arada.', bitis: '<a class="btn main" href="#acilis">Açılışlara dön</a>' }); }
-  else if (s === 'tuzaklar') { isle('acilis'); testSayfa(kar(ACILIS.flatMap(a => a.t.map(t => gorevYap(tAnahtar(a, t))))).sort((a, b) => !!D.kart[a.k] - !!D.kart[b.k]).slice(0, 10), { geri: '#acilis', geriAd: 'Açılışlar', baslik: 'Tuzak avı', alt: 'On tuzak. Rakip hata yaptığında durur, cezayı sen bulursun.', bitis: '<a class="btn main" href="#acilis">Açılışlara dön</a>' }); }
+  else if (s === 'tuzaklar') { const x = TUZAKTEST[id]; if (!x) vTuzaklar(); else { isle('tuzak'); testSayfa(x[2](), { geri: '#tuzaklar', geriAd: 'Tuzaklar', baslik: x[0], alt: x[1], bitis: '<a class="btn main" href="#tuzaklar">Tuzaklara dön</a>' }); } }
   else if (s === 'gezgin') vGezgin();
   else if (s === 'taktik' && id) KONU[id] || id === 'karisik' ? vBulmaca({ geri: OSKONU.includes(id) ? '#oyunsonu' : '#taktik', geriAd: OSKONU.includes(id) ? 'Oyunsonu' : 'Taktik', baslik: KONU[id] || 'Karışık bulmacalar', liste: async () => { const l = await bulmacalar(); return id === 'karisik' ? l.filter(b => b.r >= 1200) : l.filter(b => b.k.includes(id)); } }) : git('#taktik');
   else if (s === 'taktik') vTaktik();
