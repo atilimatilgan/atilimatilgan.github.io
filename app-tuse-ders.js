@@ -1,6 +1,6 @@
 // Tuşe - dersler. Yalnızca veri: anlatım, klavyede gösterim, çalınacak örnek, görev ve sorular.
 // Gösterimi app-tuse.js yapar; tests/ders.test.mjs her notanın adını ve yerini denetler.
-import * as C from './app-tuse-core.js?v=1.2';
+import * as C from './app-tuse-core.js?v=1.3';
 
 const at = (string, fret, cls = 'scale', text = null) => {
   const pc = C.mod(C.midiAt(string, fret));

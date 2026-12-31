@@ -151,6 +151,22 @@ export function placeMidi(midi, { region = null, near = 3 } = {}) {
   return best && { string: best.string, fret: best.fret };
 }
 
+// Ekranda belli yerler gösterilirken duyulan ses. Aynı sesi veren gösterilmiş yerlerin hepsi döner (ses hangi
+// telde çalındığını söylemez); hiçbiri yoksa gösterilen tellerde, gösterilen perdelere en yakın yer.
+export function placeHeard(midi, shown = []) {
+  const same = shown.filter((c, i) => midiAt(c.string, c.fret) === midi && shown.findIndex((x) => x.string === c.string && x.fret === c.fret) === i);
+  if (same.length) return same.map(({ string, fret }) => ({ string, fret }));
+  let best = null;
+  for (const c of shown) {
+    const fret = midi - midiAt(c.string, 0);
+    if (fret < 0 || fret > FRETS) continue;
+    const cost = Math.abs(fret - c.fret);
+    if (!best || cost < best.cost) best = { string: c.string, fret, cost };
+  }
+  const p = best ? { string: best.string, fret: best.fret } : placeMidi(midi);
+  return p ? [p] : [];
+}
+
 // ---------------------------------------------------------------------------
 // Gam çalışma kalıpları (tab ve çalma için). t ve dur vuruş (dörtlük) cinsinden.
 // ---------------------------------------------------------------------------

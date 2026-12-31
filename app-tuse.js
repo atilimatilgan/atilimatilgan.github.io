@@ -1,7 +1,7 @@
 // Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
-import * as C from './app-tuse-core.js?v=1.2';
-import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.2';
-import { Sound } from './app-tuse-audio.js?v=1.2';
+import * as C from './app-tuse-core.js?v=1.3';
+import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.3';
+import { Sound } from './app-tuse-audio.js?v=1.3';
 
 const $ = (s) => document.querySelector(s);
 const sound = new Sound();
@@ -110,7 +110,7 @@ const board = (() => {
   for (let f = 0; f <= C.FRETS; f++) s('text', { x: cx(f), y: H - 6, class: `num${[3, 5, 7, 9, 12, 15].includes(f) ? ' mark' : ''}` }, svg, f === 0 ? 'boş' : f);
   const lines = s('g', { class: 'links' }, svg);
   const layer = s('g', {}, svg);
-  const now = s('circle', { r: 17, class: 'now' }, svg);
+  const now = Array.from({ length: 6 }, () => s('circle', { r: 17, class: 'now' }, svg));
   const hits = s('g', {}, svg);
   let onCell = null;
   for (let n = 1; n <= 6; n++) for (let f = 0; f <= C.FRETS; f++) {
@@ -139,11 +139,18 @@ const board = (() => {
       }
     },
     flash(string, fret, ms = 500) {
-      now.setAttribute('cx', cx(fret));
-      now.setAttribute('cy', cy(string));
-      now.classList.add('on');
+      this.flashAll([{ string, fret }], ms);
+    },
+    flashAll(places, ms = 500) {
+      now.forEach((c, i) => {
+        const p = places[i];
+        c.classList.toggle('on', !!p);
+        if (!p) return;
+        c.setAttribute('cx', cx(p.fret));
+        c.setAttribute('cy', cy(p.string));
+      });
       clearTimeout(timer);
-      timer = setTimeout(() => now.classList.remove('on'), ms);
+      timer = setTimeout(() => now.forEach((c) => c.classList.remove('on')), ms);
     },
     // Dar ekranda çalışılan yer görünür kalsın
     reveal(lo, hi) {
@@ -502,7 +509,11 @@ const quiz = {
   },
   heard(midi) {
     const c = this.q?.cell;
-    const fret = c ? midi - C.midiAt(c.string, 0) : -1;
+    if (!c) {
+      board.flashAll(C.placeHeard(midi, this.cells));
+      return;
+    }
+    const fret = midi - C.midiAt(c.string, 0);
     // Ses hangi telde çalındığını söylemez; sorulan telde çalınabiliyorsa orada sayılır.
     const p = fret >= 0 && fret <= C.FRETS ? { string: c.string, fret } : C.placeMidi(midi);
     if (!p) return;
@@ -895,9 +906,11 @@ const ders = {
     if (!this.lesson) return;
     // Ses hangi telde çalındığını söylemez: aranan yerlerden aynı sesi veren ilk boş yere say.
     const hit = this.s.task?.cells.find((c) => C.midiAt(c.string, c.fret) === midi && !this.found.has(`${c.string}:${c.fret}`));
-    const p = hit || C.placeMidi(midi);
-    if (!p) return;
-    board.flash(p.string, p.fret);
+    const { task, marks, play } = this.s;
+    const places = hit ? [hit] : C.placeHeard(midi, [...(task?.cells || []), ...((play?.scenes ? play.scenes[this.scene]?.marks : marks) || [])]);
+    if (!places.length) return;
+    const [p] = places;
+    board.flashAll(places);
     if (hit || !this.found.size || !this.s.task.cells.some((c) => C.midiAt(c.string, c.fret) === midi)) this.check(p.string, p.fret);
   },
   key(e) {
