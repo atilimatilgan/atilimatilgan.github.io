@@ -336,6 +336,7 @@ export class Sound {
       g.gain.setTargetAtTime(0, when + dur, 0.07);
       src.stop(when + dur + 0.5);
     }
+    src.level = g.gain;
     this.live.add(src);
     src.onended = () => this.live.delete(src);
   }
@@ -450,7 +451,11 @@ export class Sound {
     }
     for (const s of this.live) {
       try {
-        s.stop(this.ctx.currentTime + 0.03);
+        // kısa bir sönüş: hem çıt sesi olmasın hem yeni akor eskisinin üstüne binmesin
+        const now = this.ctx.currentTime;
+        s.level?.cancelScheduledValues?.(now);
+        s.level?.setTargetAtTime?.(0, now, 0.006);
+        s.stop(now + 0.04);
       } catch {
         /* henüz başlamamış */
       }
@@ -472,7 +477,7 @@ export class Sound {
     try {
       await this.ready();
       if (!this.tapReady) {
-        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.5');
+        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.6');
         this.tapReady = true;
       }
       this.listen(this.ctx.createMediaStreamSource(this.stream));

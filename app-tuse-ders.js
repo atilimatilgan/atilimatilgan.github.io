@@ -1,6 +1,6 @@
 // Tuşe - dersler. Yalnızca veri: anlatım, klavyede gösterim, çalınacak örnek, görev ve sorular.
 // Gösterimi app-tuse.js yapar; tests/ders.test.mjs her notanın adını ve yerini denetler.
-import * as C from './app-tuse-core.js?v=1.5';
+import * as C from './app-tuse-core.js?v=1.6';
 
 const at = (string, fret, cls = 'scale', text = null) => {
   const pc = C.mod(C.midiAt(string, fret));
@@ -26,7 +26,7 @@ export function shapeMarks(name) {
     return { ...n, cls: i === 0 ? 'root' : i === 1 ? 'chord' : 'scale', text: c.tones[i].name };
   });
 }
-const strum = (name, t, dur = 3) => shapeNotes(name).map((n, k) => ({ ...ev(t + k * 0.05, n.string, n.fret, dur), quiet: k > 0 }));
+const strum = (name, t, dur = 3) => shapeNotes(name).map((n, k) => ({ ...ev(t + k * 0.05, n.string, n.fret, dur), vel: 0.32, quiet: k > 0 }));
 const arpeggio = (name, t = 0) => shapeNotes(name).map((n, k) => ev(t + k * 0.75, n.string, n.fret, 2));
 
 const Em0 = region(4, 'minpent', 0);

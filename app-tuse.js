@@ -1,10 +1,18 @@
-// Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
-import * as C from './app-tuse-core.js?v=1.5';
-import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.5';
-import { Sound } from './app-tuse-audio.js?v=1.5';
+// Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Akor, Notalar, Solo) üstünü ve altını değiştirir.
+import * as C from './app-tuse-core.js?v=1.6';
+import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.6';
+import { CHORD_LESSONS } from './app-tuse-akor-ders.js?v=1.6';
+import { nextCard } from './app-tuse-akor.js?v=1.6';
+import { makeAkor, akorDefaults, chordBox, readShape } from './app-tuse-akor-ekran.js?v=1.6';
+import { Sound } from './app-tuse-audio.js?v=1.6';
 
 const $ = (s) => document.querySelector(s);
 const sound = new Sound();
+const COURSES = [
+  { title: 'Solo dersleri', intro: 'Klavyeyi tanı, gamları bölge bölge aç, sonunda kendi solonu çal.', lessons: LESSONS },
+  { title: 'Akor dersleri', intro: 'Bildiğin akorları hüzünlü, canlı ya da öfkeli yapan dokunuşlar ve araya giren akorlar.', lessons: CHORD_LESSONS },
+];
+const ALL_LESSONS = COURSES.flatMap((c) => c.lessons);
 
 // ---------------------------------------------------------------------------
 // Kayıtlı durum (yalnızca bu tarayıcıda)
@@ -14,7 +22,7 @@ const st = {
   root: 4, scale: 'minpent', region: 0, line: 0, label: 'name', pattern: 'line', bpm: 70,
   step: 's6', ask: 'name', acc: false, stats: {},
   song: 'Em C G D', soloScale: null, soloRegion: 0, soloBpm: 76, beats: 4, demo: 'on', density: 'few', seed: 1,
-  lessons: {}, lessonStep: {}, cleared: {},
+  lessons: {}, lessonStep: {}, cleared: {}, ...akorDefaults,
 };
 try {
   // ilk günkü adla kaydedilmiş ilerleme varsa taşı
@@ -723,7 +731,8 @@ const rich = (text) => text.split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x
 const ders = {
   render() {
     const id = location.hash.split('/')[1];
-    this.lesson = LESSONS.find((l) => l.id === id) || null;
+    this.lesson = ALL_LESSONS.find((l) => l.id === id) || null;
+    this.course = COURSES.find((c) => c.lessons.includes(this.lesson))?.lessons;
     if (!this.lesson) this.home();
     else this.step(Math.min(st.lessonStep[id] || 0, this.lesson.steps.length - 1));
   },
@@ -737,21 +746,26 @@ const ders = {
     };
     const scaleName = (p) => `${C.ROOT_LABELS[p.root]} ${C.scaleById(p.id).name}`;
     const region = C.buildRegions(C.buildScale(plan.scale.root, plan.scale.id))[plan.scale.region];
+    const nextChord = CHORD_LESSONS.find((l) => !st.lessons[l.id]);
     const work = [
       plan.lesson && ['Ders', plan.lesson.title, plan.lesson.sub, 'Derse gir', go(`#ders/${plan.lesson.id}`)],
       ['Notalar', plan.step.name, 'Adını söyle, sonra yerini bul. Üç dakika dolunca bırak.', 'Çalış', go('#notalar', { step: plan.step.id })],
       ['Gam', `${scaleName(plan.scale)}, ${region.label}. perde`, 'Tab\'dan çal, sonra "Gizle ve bul" ile kendini dene.', 'Çalış', go('#gam', { root: plan.scale.root, scale: plan.scale.id, region: plan.scale.region, line: 0 })],
+      nextChord ? ['Akor', nextChord.title, nextChord.sub, 'Derse gir', go(`#ders/${nextChord.id}`)] : ['Akor', `Ezber: ${nextCard(st.deck, null).name}`, 'Boş klavyede üç dört akor bul, sonra gitarda bas.', 'Çalış', go('#akor', { cMode: 'ezber' })],
       !plan.lesson && ['Solo', 'Kendi şarkın', 'Akorlarını yaz, "Sırayla" seç, bir tur sen çal.', 'Çal', go('#solo', { demo: 'turns' })],
     ].filter(Boolean);
-    const done = LESSONS.filter((l) => st.lessons[l.id]).length;
     mount($('#head'), h('div', { class: 'stack plan' },
-      h('h1', {}, 'Bugün on beş dakika'),
-      h('p', { class: 'soft lead' }, 'Üç kısa iş, her birine beş dakika. Her gün az çalışmak, hafta sonu iki saat çalışmaktan iyidir. Liste ilerlemene göre kendini yeniler.'),
+      h('h1', {}, 'Bugün yirmi dakika'),
+      h('p', { class: 'soft lead' }, 'Dört kısa iş, her birine beş dakika. Vaktin azsa ilk ikisi yeter. Her gün az çalışmak, hafta sonu iki saat çalışmaktan iyidir. Liste ilerlemene göre kendini yeniler.'),
       h('ol', { class: 'today' }, work.map(([kind, title, text, label, fn], i) => h('li', {}, h('span', { class: 'kind' }, kind), h('div', {}, h('strong', {}, title), h('p', { class: 'soft small' }, text)), btn(`t${i}`, label, fn, i ? '' : 'main')))),
-      h('h2', {}, 'Dersler'),
-      h('p', { class: 'soft lead' }, done ? `${LESSONS.length} dersin ${done} tanesini bitirdin. Sıra önemli: her ders bir öncekinin üstüne kurulur.` : 'Sıra önemli: her ders bir öncekinin üstüne kurulur. Bir ders beş dakika sürer; gitarın kucağında olsun.'),
-      h('ol', { class: 'lessons' }, LESSONS.map((l, i) => h('li', {}, h('a', { href: `#ders/${l.id}`, class: st.lessons[l.id] ? 'done' : l === plan.lesson ? 'next' : '' },
-        h('span', { class: 'no' }, st.lessons[l.id] ? '✓' : String(i + 1)), h('span', {}, h('strong', {}, l.title), h('span', { class: 'soft small' }, l.sub)), st.lessons[l.id] && h('span', { class: 'vh' }, 'bitti'))))),
+      COURSES.map(({ title, intro, lessons }) => {
+        const done = lessons.filter((l) => st.lessons[l.id]).length;
+        const next = lessons.find((l) => !st.lessons[l.id]);
+        return [h('h2', {}, title),
+          h('p', { class: 'soft lead' }, `${intro} ${done ? `${lessons.length} dersin ${done} tanesini bitirdin.` : 'Her ders bir öncekinin üstüne kurulur.'}`),
+          h('ol', { class: 'lessons' }, lessons.map((l, i) => h('li', {}, h('a', { href: `#ders/${l.id}`, class: st.lessons[l.id] ? 'done' : l === next ? 'next' : '' },
+            h('span', { class: 'no' }, st.lessons[l.id] ? '✓' : String(i + 1)), h('span', {}, h('strong', {}, l.title), h('span', { class: 'soft small' }, l.sub)), st.lessons[l.id] && h('span', { class: 'vh' }, 'bitti')))))];
+      }),
       h('h2', {}, 'Gamların sırası'),
       h('p', { class: 'soft lead' }, 'Bir bölgeyi Gam ekranında "Gizle ve bul" ile en çok iki yanlışla bitirince noktası dolar.'),
       h('ol', { class: 'path' }, SCALE_PATH.map((p) => {
@@ -775,22 +789,22 @@ const ders = {
     this.answer = null;
     set({ lessonStep: { ...st.lessonStep, [this.lesson.id]: i } });
     const n = this.lesson.steps.length;
-    const no = LESSONS.indexOf(this.lesson) + 1;
+    const no = this.course.indexOf(this.lesson) + 1;
     mount($('#head'), h('div', { class: 'stack' },
-      h('div', { class: 'row' }, h('a', { class: 'back', href: '#ders' }, '← Dersler'), h('span', { class: 'soft' }, `Ders ${no}`),
+      h('div', { class: 'row' }, h('a', { class: 'back', href: '#ders' }, '← Dersler'), h('span', { class: 'soft' }, `${this.course === LESSONS ? 'Solo' : 'Akor'}, ders ${no}`),
         h('div', { class: 'pips push', role: 'img', 'aria-label': `Adım ${i + 1}, toplam ${n}` }, Array.from({ length: n }, (_, k) => h('i', { class: k < i ? 'was' : k === i ? 'on' : '' })))),
       h('h1', {}, this.lesson.title),
       h('div', { class: 'say' }, this.s.say.map((p) => h('p', {}, rich(p))))));
     this.draw();
     this.foot();
     window.scrollTo({ top: 0 });
-    const marks = this.s.play?.scenes?.[0].marks || this.s.marks;
+    const marks = this.s.marks || this.s.play.scenes[0].marks;
     const fs = [...marks, ...(this.s.task?.cells || [])].map((m) => m.fret);
-    if (this.s.play?.scenes || this.s.marks.length) board.reveal(Math.min(...fs), Math.max(...fs));
+    if (fs.length) board.reveal(Math.min(...fs), Math.max(...fs));
   },
 
   draw() {
-    const scene = this.s.play?.scenes?.[Math.min(this.scene, (this.s.play.scenes.length || 1) - 1)];
+    const scene = (!this.s.task || !this.s.marks || sound.playing) && this.s.play?.scenes?.[Math.min(this.scene, (this.s.play.scenes.length || 1) - 1)];
     const k = (m) => `${m.string}:${m.fret}`;
     const name = (m) => this.s.marks?.find((x) => k(x) === k(m) && x.text)?.text || C.SHARPS[C.mod(C.midiAt(m.string, m.fret))];
     const marks = (scene ? scene.marks : this.s.marks).filter((m) => !this.found.has(k(m)));
@@ -808,16 +822,19 @@ const ders = {
     const need = task ? (task.any ? 1 : task.cells.length) : 0;
     const finished = task && this.found.size >= need;
     this.ready = (!task || finished) && (!ask || this.answer === ask.right);
-    const nextLesson = LESSONS[LESSONS.indexOf(this.lesson) + 1];
+    const nextLesson = this.course[this.course.indexOf(this.lesson) + 1];
     const scenes = play?.scenes;
     const tab = play?.tab && play.events.filter((e) => e.string);
     mount($('#foot'), h('div', { class: 'stack' },
-      scenes && scenes.length > 1 && h('div', { class: 'chips', role: 'group', 'aria-label': 'Akorlar' }, scenes.map((x, k) => chip(`s${k}`, k === this.scene, x.name, () => {
-        stopAll();
-        this.scene = k;
-        this.draw();
-        this.foot();
-      }))),
+      scenes && scenes.length > 1 && h('div', { class: scenes[0].v ? 'cards small' : 'chips', role: 'group', 'aria-label': 'Akorlar' }, scenes.map((x, k) => {
+        const pick = () => {
+          stopAll();
+          this.scene = k;
+          this.draw();
+          this.foot();
+        };
+        return x.v ? h('button', { type: 'button', class: 'card', 'data-k': `s${k}`, 'aria-pressed': String(k === this.scene), 'aria-label': `${x.name}: ${readShape(x.v)}`, onclick: pick }, chordBox(x.v, !task || finished), h('strong', {}, x.name)) : chip(`s${k}`, k === this.scene, x.name, pick);
+      })),
       task && h('p', { class: `feed ${finished ? 'good' : this.note ? 'wrong' : ''}`, role: 'status' }, finished ? task.done : this.note || `${need > 1 ? `${need} notadan ${this.found.size} tanesi bulundu. ` : ''}${sound.micOn ? 'Klavyeye dokun ya da gitarında çal.' : 'Klavyeye dokun; Mikrofon açıksa gitarında da çalabilirsin.'}`),
       !task && sound.micOn && h('p', { class: 'feed soft', role: 'status', id: 'same' }, this.same),
       ask && h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask.ask),
@@ -857,14 +874,17 @@ const ders = {
     let i = 0;
     const events = play.events.map((e) => ({ ...e, i: e.string ? i++ : null }));
     const end = Math.max(...events.map((e) => e.t + (e.dur || 1)));
-    const length = play.scenes ? play.scenes.length * 4 : Math.ceil(end) + 1;
+    const starts = [0];
+    for (const x of play.scenes || []) starts.push(starts.at(-1) + (x.beats || 4));
+    const length = play.scenes ? starts.at(-1) : Math.ceil(end) + 1;
     this.scene = 0;
     await sound.start({
       bpm: play.bpm, loop: false,
       getRound: () => ({ events, length }),
       onBeat: ({ inRound }) => {
-        if (!play.scenes || inRound % 4) return;
-        this.scene = Math.floor(inRound / 4);
+        const k = starts.indexOf(inRound);
+        if (!play.scenes || k < 0 || k >= play.scenes.length) return;
+        this.scene = k;
         this.draw();
         $('#foot').querySelectorAll('[data-k^=s]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === `s${this.scene}`)));
       },
@@ -935,14 +955,16 @@ const ders = {
 // ---------------------------------------------------------------------------
 // Ekranlar, mikrofon, klavye
 // ---------------------------------------------------------------------------
-const views = { ders, gam, notalar: quiz, solo };
 let current = null;
+const akor = makeAkor({ h, mount, chip, btn, seg, tempo, legend, board, sound, st, set, isCurrent: () => current === akor });
+const views = { ders, gam, akor, notalar: quiz, solo };
 function route() {
   const name = location.hash.slice(1).split('/')[0];
-  const id = views[name] ? name : LESSONS.every((l) => st.lessons[l.id]) ? 'gam' : 'ders';
+  const id = views[name] ? name : ALL_LESSONS.every((l) => st.lessons[l.id]) ? 'gam' : 'ders';
   $('#boardwrap').hidden = false;
   stopAll();
   quiz.stop();
+  akor.leave();
   gam.found = null;
   gam.miss = null;
   current = views[id];
@@ -966,6 +988,7 @@ $('#mic').addEventListener('click', async () => {
   $('#mic').setAttribute('aria-pressed', String(sound.micOn));
   if (current === solo && solo.controls) solo.drawControls();
   else if (current === gam) gam.foot();
+  else if (current === akor) akor.micChanged();
   else if (current === ders && ders.lesson) ders.foot();
   else if (current === quiz && quiz.q) quiz.answers();
 });

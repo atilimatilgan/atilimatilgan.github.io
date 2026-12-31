@@ -42,7 +42,7 @@ export function spellDegree(root, label) {
 }
 
 const spellCost = (names) => names.reduce((s, n) => s + (n.length - 1) + (n.length > 2 ? 5 : 0), 0);
-function bestRoot(pc, degrees) {
+export function bestRoot(pc, degrees) {
   const options = [...new Set([SHARPS[pc], FLATS[pc]])];
   const cost = (r) => spellCost(degrees.map((d) => spellDegree(r, d)));
   return options.reduce((a, b) => (cost(b) <= cost(a) ? b : a));
@@ -218,13 +218,17 @@ export function patternEvents(notes, id) {
 // ---------------------------------------------------------------------------
 // Akorlar
 // ---------------------------------------------------------------------------
-const QUALITY = {
+export const QUALITY = {
   '': ['1', '3', '5'], m: ['1', '♭3', '5'], 7: ['1', '3', '5', '♭7'], maj7: ['1', '3', '5', '7'], m7: ['1', '♭3', '5', '♭7'],
   mmaj7: ['1', '♭3', '5', '7'], dim: ['1', '♭3', '♭5'], dim7: ['1', '♭3', '♭5', '♭♭7'], m7b5: ['1', '♭3', '♭5', '♭7'], aug: ['1', '3', '♯5'],
   sus2: ['1', '2', '5'], sus4: ['1', '4', '5'], '7sus4': ['1', '4', '5', '♭7'], 6: ['1', '3', '5', '6'], m6: ['1', '♭3', '5', '6'],
   9: ['1', '3', '5', '♭7', '9'], m9: ['1', '♭3', '5', '♭7', '9'], maj9: ['1', '3', '5', '7', '9'], add9: ['1', '3', '5', '9'], 5: ['1', '5'],
+  madd9: ['1', '♭3', '5', '9'], 11: ['1', '5', '♭7', '9', '11'], m11: ['1', '♭3', '5', '♭7', '11'], 13: ['1', '3', '5', '♭7', '9', '13'],
+  '7b9': ['1', '3', '5', '♭7', '♭9'], '7#9': ['1', '3', '5', '♭7', '♯9'], '7#5': ['1', '3', '♯5', '♭7'], 'maj7#11': ['1', '3', '5', '7', '♯11'],
 };
-const ALIAS = { min: 'm', mi: 'm', maj: '', M: '', M7: 'maj7', Maj7: 'maj7', 'Δ': 'maj7', min7: 'm7', mM7: 'mmaj7', '°': 'dim', o: 'dim', '°7': 'dim7', 'ø': 'm7b5', 'm7♭5': 'm7b5', '+': 'aug', sus: 'sus4', '7sus': '7sus4', min6: 'm6', 13: '9', 11: '9', '7b9': '7', '7♭9': '7' };
+const ALIAS = { min: 'm', mi: 'm', maj: '', M: '', M7: 'maj7', Maj7: 'maj7', 'Δ': 'maj7', min7: 'm7', mM7: 'mmaj7', '°': 'dim', o: 'dim', '°7': 'dim7', 'ø': 'm7b5', 'm7♭5': 'm7b5', '+': 'aug', sus: 'sus4', '7sus': '7sus4', min6: 'm6', '(add9)': 'add9', 'm(add9)': 'madd9', 'm(maj7)': 'mmaj7', '°7♭5': 'dim', '7♭9': '7b9', '7♯9': '7#9', '7♯5': '7#5',
+  '7+': '7#5', aug7: '7#5', 'maj7♯11': 'maj7#11', min9: 'm9', min11: 'm11', '7(b9)': '7b9', '7(#9)': '7#9' };
+const SHOWN = { m7b5: 'm7♭5', dim: '°', dim7: '°7', aug: '+', mmaj7: 'm(maj7)', madd9: 'm(add9)', '7b9': '7♭9', '7#9': '7♯9', '7#5': '7♯5', 'maj7#11': 'maj7♯11' };
 
 export function parseChord(text) {
   const m = text.trim().match(/^([A-Ga-g])([#♯b♭]?)([^/]*)(?:\/([A-Ga-g])([#♯b♭]?))?$/);
@@ -238,8 +242,8 @@ export function parseChord(text) {
   const rootPc = pcOfName(root);
   const tones = degrees.map((d) => ({ degree: d, pc: mod(rootPc + degree(d).semi), name: spellDegree(root, d) }));
   const bass = m[4] ? m[4].toUpperCase() + acc(m[5]) : null;
-  const shown = { m7b5: 'm7♭5', dim: '°', dim7: '°7', aug: '+' }[q] ?? q;
-  return { name: root + shown + (bass ? `/${bass}` : ''), root, rootPc, quality: q, tones, pcs: new Set(tones.map((t) => t.pc)), bassPc: bass ? pcOfName(bass) : rootPc };
+  const shown = SHOWN[q] ?? q;
+  return { name: root + shown + (bass ? `/${bass}` : ''), root, rootPc, quality: q, tones, pcs: new Set(tones.map((t) => t.pc)), bass, bassPc: bass ? pcOfName(bass) : rootPc };
 }
 
 export function parseProgression(text) {
@@ -257,14 +261,16 @@ export function parseProgression(text) {
 // ---------------------------------------------------------------------------
 // Ton bulma: her majör ve minör ton için akorların ne kadarı tona ait?
 // ---------------------------------------------------------------------------
-const triad = (c) => (c.pcs.has(mod(c.rootPc + 3)) ? (c.pcs.has(mod(c.rootPc + 6)) && !c.pcs.has(mod(c.rootPc + 7)) ? 'dim' : 'min') : c.pcs.has(mod(c.rootPc + 4)) ? 'maj' : 'any');
+// Büyük üçlü önce: 7♯9 akorunda ikisi de vardır ama akor majör ailedendir.
+export const triad = (c) => (c.pcs.has(mod(c.rootPc + 4)) ? 'maj' : c.pcs.has(mod(c.rootPc + 3)) ? (c.pcs.has(mod(c.rootPc + 6)) && !c.pcs.has(mod(c.rootPc + 7)) ? 'dim' : 'min') : 'any');
+export const isDominant = (c) => triad(c) === 'maj' && c.pcs.has(mod(c.rootPc + 10));
 const FIT = {
   major: { '0maj': 1, '2min': 1, '4min': 1, '5maj': 1, '7maj': 1, '9min': 1, '11dim': 1, '10maj': 0.3, '2maj': 0.2, '5min': 0.2 },
   minor: { '0min': 1, '2dim': 1, '3maj': 1, '5min': 1, '7min': 0.9, '7maj': 1, '8maj': 1, '10maj': 1, '5maj': 0.4, '11dim': 0.8, '1maj': 0.3 },
 };
 export function detectKey(chords) {
   if (!chords.length) return null;
-  const dominant = chords.every((c) => c.quality === '7' || c.quality === '9');
+  const dominant = chords.every(isDominant);
   let best = null;
   for (const mode of ['major', 'minor']) {
     for (let pc = 0; pc < 12; pc++) {
@@ -274,7 +280,7 @@ export function detectKey(chords) {
         const t = triad(c);
         const fit = t === 'any' ? Math.max(FIT[mode][`${step}maj`] ?? -1, FIT[mode][`${step}min`] ?? -1) : FIT[mode][step + t] ?? -1;
         score += fit;
-        if (step === 7 && (c.quality === '7' || c.quality === '9')) score += 0.5;
+        if (step === 7 && isDominant(c)) score += 0.5;
       }
       score /= chords.length;
       const isTonic = (c) => c.rootPc === pc && (triad(c) === (mode === 'major' ? 'maj' : 'min') || triad(c) === 'any');
@@ -395,8 +401,15 @@ export function accompaniment(chords, beats = 4) {
     const bass = 40 + mod(c.bassPc - 40);
     const upper = [];
     for (let m = 52; m <= 67; m++) if (c.pcs.has(mod(m)) && m > bass + 4) upper.push(m);
+    // renkli akorlarda rengi veren ses (son derece) ve üçlü duyulsun; yarım ses bitişik iki ses ancak bunun için yan yana gelsin
+    const tint = c.tones.length > 3 ? c.tones.at(-1).pc : null;
+    const third = c.tones.find((t) => t.degree === '3' || t.degree === '♭3');
+    const cost = (i) => {
+      const three = upper.slice(i, i + 3);
+      return Math.abs(three[1] - center) + (tint !== null && !three.some((x) => mod(x) === tint) ? 6 : 0) + (tint !== null && third && !three.some((x) => mod(x) === third.pc) ? 5 : 0) + (three.some((x, k) => k && x - three[k - 1] === 1) ? 3 : 0);
+    };
     let best = 0;
-    for (let i = 0; i + 3 <= upper.length; i++) if (Math.abs(upper[i + 1] - center) < Math.abs(upper[best + 1] - center)) best = i;
+    for (let i = 0; i + 3 <= upper.length; i++) if (cost(i) < cost(best)) best = i;
     const [i, m, a] = upper.slice(best, best + 3);
     center = m ?? center;
     const top = a ?? m ?? i;
