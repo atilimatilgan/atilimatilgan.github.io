@@ -1,7 +1,7 @@
 // Tuşe - arayüz. Ortada hep aynı klavye; ekranlar (Gam, Notalar, Solo) üstünü ve altını değiştirir.
-import * as C from './app-tuse-core.js?v=1.4';
-import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.4';
-import { Sound } from './app-tuse-audio.js?v=1.4';
+import * as C from './app-tuse-core.js?v=1.5';
+import { LESSONS, SCALE_PATH, todayPlan } from './app-tuse-ders.js?v=1.5';
+import { Sound } from './app-tuse-audio.js?v=1.5';
 
 const $ = (s) => document.querySelector(s);
 const sound = new Sound();
@@ -351,6 +351,10 @@ const gam = {
   },
   heard(midi) {
     const { region } = this.d;
+    if (!region && !st.line) {
+      board.flashAll(C.everyPlace(midi), 900);
+      return;
+    }
     const open = st.line && !region ? C.midiAt(st.line, 0) : null;
     const p = open !== null && midi >= open && midi <= open + C.FRETS ? { string: st.line, fret: midi - open } : C.placeMidi(midi, { region });
     if (p) this.hit(p.string, p.fret);
@@ -766,6 +770,7 @@ const ders = {
     this.found = new Set();
     this.missed = null;
     this.note = '';
+    this.same = '';
     this.scene = 0;
     this.answer = null;
     set({ lessonStep: { ...st.lessonStep, [this.lesson.id]: i } });
@@ -793,7 +798,7 @@ const ders = {
       const [string, fret] = x.split(':').map(Number);
       marks.push({ string, fret, cls: 'good', text: name({ string, fret }) });
     }
-    if (this.missed) marks.push({ ...this.missed, cls: 'wrong', text: name(this.missed) });
+    for (const m of this.missed || []) marks.push({ ...m, cls: 'wrong', text: name(m) });
     board.draw(marks, (scene || this.s).band || null, this.s.links);
   },
 
@@ -814,6 +819,7 @@ const ders = {
         this.foot();
       }))),
       task && h('p', { class: `feed ${finished ? 'good' : this.note ? 'wrong' : ''}`, role: 'status' }, finished ? task.done : this.note || `${need > 1 ? `${need} notadan ${this.found.size} tanesi bulundu. ` : ''}${sound.micOn ? 'Klavyeye dokun ya da gitarında çal.' : 'Klavyeye dokun; Mikrofon açıksa gitarında da çalabilirsin.'}`),
+      !task && sound.micOn && h('p', { class: 'feed soft', role: 'status', id: 'same' }, this.same),
       ask && h('div', { class: 'stack' }, h('p', { class: 'ask' }, ask.ask),
         h('div', { class: 'chips' }, ask.options.map((o, k) => h('button', { type: 'button', 'data-k': `q${k}`, class: `chip${this.answer === null ? '' : k === ask.right && this.answer === ask.right ? ' yes' : k === this.answer ? ' no' : ''}`, onclick: () => {
           this.answer = k;
@@ -878,7 +884,8 @@ const ders = {
     this.foot();
   },
 
-  check(string, fret) {
+  // places: duyulan sesin çalınmış olabileceği yerler; dokunulan perdede tek yer
+  check(string, fret, places = [{ string, fret }]) {
     const { task } = this.s;
     if (!task || this.found.size >= (task.any ? 1 : task.cells.length)) return;
     clearTimeout(this.timer);
@@ -887,8 +894,8 @@ const ders = {
       this.found.add(`${string}:${fret}`);
       this.note = '';
     } else {
-      this.missed = { string, fret };
-      this.note = task.miss;
+      this.missed = places;
+      this.note = [C.sameSound(places), task.miss].filter(Boolean).join(' ');
       this.timer = setTimeout(() => {
         this.missed = null;
         if (current === this && this.lesson) this.draw();
@@ -910,8 +917,10 @@ const ders = {
     const places = hit ? [hit] : C.placeHeard(midi, [...(task?.cells || []), ...((play?.scenes ? play.scenes[this.scene]?.marks : marks) || [])]);
     if (!places.length) return;
     const [p] = places;
-    board.flashAll(places);
-    if (hit || !this.found.size || !this.s.task.cells.some((c) => C.midiAt(c.string, c.fret) === midi)) this.check(p.string, p.fret);
+    board.flashAll(places, 900);
+    this.same = C.sameSound(places);
+    if ($('#same')) $('#same').textContent = this.same;
+    if (hit || !this.found.size || !this.s.task.cells.some((c) => C.midiAt(c.string, c.fret) === midi)) this.check(p.string, p.fret, places);
   },
   key(e) {
     if (!this.lesson) return false;

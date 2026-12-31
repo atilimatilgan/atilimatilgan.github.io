@@ -151,11 +151,22 @@ export function placeMidi(midi, { region = null, near = 3 } = {}) {
   return best && { string: best.string, fret: best.fret };
 }
 
+// Bir sesin klavyedeki bütün yerleri.
+export function everyPlace(midi) {
+  return [6, 5, 4, 3, 2, 1].map((string) => ({ string, fret: midi - midiAt(string, 0) })).filter((p) => p.fret >= 0 && p.fret <= FRETS);
+}
+const placeName = (p) => (p.fret === 0 ? `boş ${p.string}. tel` : `${p.string}. tel ${p.fret}. perde`);
+// Birden çok yerde çalınabilen ses için açıklama; tek yer varsa boş.
+export function sameSound(places) {
+  if (places.length < 2) return '';
+  return `${SHARPS[mod(midiAt(places[0].string, places[0].fret))]}: ${places.map(placeName).join(' = ')}. Aynı ses; hangisini çaldığın sesten anlaşılmaz.`;
+}
+
 // Ekranda belli yerler gösterilirken duyulan ses. Aynı sesi veren gösterilmiş yerlerin hepsi döner (ses hangi
 // telde çalındığını söylemez); hiçbiri yoksa gösterilen tellerde, gösterilen perdelere en yakın yer.
 export function placeHeard(midi, shown = []) {
   const same = shown.filter((c, i) => midiAt(c.string, c.fret) === midi && shown.findIndex((x) => x.string === c.string && x.fret === c.fret) === i);
-  if (same.length) return same.map(({ string, fret }) => ({ string, fret }));
+  if (same.length) return same.map(({ string, fret }) => ({ string, fret })).sort((a, b) => b.fret - a.fret);
   let best = null;
   for (const c of shown) {
     const fret = midi - midiAt(c.string, 0);

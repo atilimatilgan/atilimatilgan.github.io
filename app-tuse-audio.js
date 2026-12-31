@@ -472,7 +472,7 @@ export class Sound {
     try {
       await this.ready();
       if (!this.tapReady) {
-        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.4');
+        await this.ctx.audioWorklet.addModule('app-tuse-tap.js?v=1.5');
         this.tapReady = true;
       }
       this.listen(this.ctx.createMediaStreamSource(this.stream));
