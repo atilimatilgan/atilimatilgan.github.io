@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rok - Satranç çalışma uygulaması</title>
+<meta name="description" content="Rok: kulüp düzeyindeki oyuncular için Türkçe satranç çalışma uygulaması. Testli açılış kütüphanesi, tuzaklar, taktik, strateji ve motora karşı oyunsonu. Üyelik yok, her şey tarayıcında çalışır.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cceeff'/%3E%3Cpath d='M9 7h3v3h2.5V7h3v3H20V7h3v7l-2.500 2v6l2.500 3H9l2.500-3v-6L9 14z' fill='%2314506b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app-rok.css?v=1.0">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="apps.html">← apps</a>
+  <strong>Rok</strong>
+  <nav id="tabs" aria-label="Bölümler">
+    <a href="#bugun">Bugün</a><a href="#acilis">Açılış</a><a href="#taktik">Taktik</a><a href="#strateji">Strateji</a><a href="#oyunsonu">Oyunsonu</a><a href="#ilerleme">İlerleme</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" hidden></div>
+<noscript>Rok çalışmak için JavaScript gerektirir.</noscript>
+<script src="app-baglam-fsrs.js?v=5.4.1"></script>
+<script type="module" src="app-rok.js?v=1.0"></script>
+</body>
+</html>

@@ -85,6 +85,16 @@ Dört sayfa da aynı bileşeni kullanır; yeni öğe eklerken var olan bir öğe
   Tek bağlantılı uygulamada `app-row--link` kullan (satırın tamamı tıklanır); TR/EN ayrı sayfalıysa sağda `a.app-row__lang` düğmeleri olsun.
 - Yeni kategori için `section.pub-year` bloğunu kopyala. Satır stilleri `apps.html` içindedir.
 
+## Rok (satranç uygulaması, `app-rok*`)
+
+- Uygulama anonimdir: sayfa başlığında, metinlerde ve kodda site sahibinin adı geçmez; kullanıcıdan kişisel bilgi istenmez.
+- İçerik: `app-rok-acilis-1.js` / `-2.js` (açılışlar), `app-rok-strateji.js`, `app-rok-oyunsonu.js`. Biçim dosya başındaki yorumda.
+  Kart anahtarları hat, tuzak ve soru adından üretilir; adı değiştirmek kullanıcının o karttaki ilerlemesini düşürür.
+- Yeni hamle dizilerini yayından önce hem kural (chess.js) hem motorla denetle.
+- `app-rok-bulmaca*.js` ve `app-rok-gezgin.js` Lichess açık verisinden (CC0) üretilmiştir, elle düzenleme.
+- `app-rok-stockfish.*` değiştirilmemiş Stockfish.js dosyalarıdır (GPLv3, lisansı yanında); ayrı Worker olarak çalışır.
+- Aralıklı tekrar için `app-baglam-fsrs.js` ortak kullanılır.
+
 ## Önbellek sürümü
 
 `styles.css` ya da `scripts.js` değişirse, onları yükleyen tüm sayfalarda `?v=` sürümünü birlikte artır
