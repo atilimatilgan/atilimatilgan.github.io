@@ -23,6 +23,7 @@ https://atilimatilgan.github.io/ (depo: `atilimatilgan/atilimatilgan.github.io`)
 | `blog.html` | **Audio-blog** listesi (İngilizce, odyoloji içerikleri) |
 | `posts/<slug>.html` | Her Audio-blog yazısı ayrı sayfa |
 | `gunce.html` | **Günce** listesi + yazıların tam metni aynı sayfada (Türkçe, kişisel: düşünce, müzik, satranç...) |
+| `apps.html` | Uygulamalar, kategorilere göre satır listesi |
 | `header.html` | Kök sayfaların menüsü (`scripts.js` yükler) |
 | `posts/post-header.html`, `posts/post-scripts.js` | `posts/` altındaki sayfaların menüsü (`../` bağlantılarıyla) |
 | `styles.css`, `scripts.js` | Tüm stiller ve ortak liste kodu |
@@ -78,10 +79,16 @@ Dört sayfa da aynı bileşeni kullanır; yeni öğe eklerken var olan bir öğe
   Invited talk (`fa-chalkboard-user`), Panel presentation (`fa-users`), Course (`fa-graduation-cap`),
   Symposium presentation (`fa-people-group`), Workshop (`fa-screwdriver-wrench`). Yer: `Şehir, Türkiye.`
 
+## Uygulama ekleme
+
+- `apps.html`: ilgili kategorinin (`section.pub-year`) en üstüne bir `article.entry.app-row` ekle; var olan bir satırı kopyala.
+  Tek bağlantılı uygulamada `app-row--link` kullan (satırın tamamı tıklanır); TR/EN ayrı sayfalıysa sağda `a.app-row__lang` düğmeleri olsun.
+- Yeni kategori için `section.pub-year` bloğunu kopyala. Satır stilleri `apps.html` içindedir.
+
 ## Önbellek sürümü
 
 `styles.css` ya da `scripts.js` değişirse, onları yükleyen tüm sayfalarda `?v=` sürümünü birlikte artır
-(`publications.html`, `talks.html`, `blog.html`, `gunce.html`, `posts/*.html`). Yalnızca içerik eklendiyse dokunma.
+(`publications.html`, `talks.html`, `blog.html`, `gunce.html`, `apps.html`, `posts/*.html`). Yalnızca içerik eklendiyse dokunma.
 
 ## Dikkat
 

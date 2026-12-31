@@ -6,89 +6,100 @@
     <title>Apps - Atılım Atılgan</title>
     <meta name="description" content="Interactive audiology learning apps by Atılım Atılgan (Atilim Atilgan): masking practice, sound properties and more.">
     <link rel="canonical" href="https://atilimatilgan.github.io/apps.html">
-    <link rel="stylesheet" href="styles.css?v=1.1">
+    <link rel="stylesheet" href="styles.css?v=2.5">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        .apps-header {
-            margin-bottom: 2.5rem;
-        }
-        .apps-header h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 0.5rem;
-        }
+        /* Satır düzeni styles.css içindeki .listing / .pub-year / .entry üzerine kurulur;
+           solda yıl yerine kategori adı durur. */
         .apps-header p {
-            color: var(--text-secondary);
-            font-size: 1rem;
+            color: #666;
+            font-size: 0.95rem;
         }
-
-        /* Override app-card for real (linked) apps */
-        a.app-card {
-            text-decoration: none;
-            border-style: solid;
-            border-color: #e2e8f0;
-            cursor: pointer;
+        .listing .pub-year__label {
+            font-size: 1.15rem;
+            letter-spacing: -0.01em;
         }
-        a.app-card:hover {
-            border-color: var(--accent-color);
+        .app-row {
+            position: relative;
+            grid-template-columns: 36px minmax(0, 1fr) auto;
+            padding-top: 20px;
+            padding-bottom: 20px;
         }
-        .app-card__icon {
-            opacity: 1;
+        .app-row__icon {
+            font-size: 1.6rem;
+            line-height: 1.2;
+            text-align: center;
         }
-        .app-card__tag {
-            display: inline-block;
-            margin-top: 0.75rem;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--accent-color);
-            background: rgba(var(--accent-rgb, 59,130,246), 0.08);
-            padding: 2px 10px;
-            border-radius: 999px;
-            letter-spacing: 0.03em;
+        /* Tek bağlantılı uygulamalarda satırın tamamı tıklanır */
+        .app-row--link .entry__title a::after {
+            content: '';
+            position: absolute;
+            inset: 0;
         }
-        .app-card__open {
-            margin-top: 1.2rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--accent-color);
+        .app-row--link .entry__title a:focus-visible {
+            outline: none;
         }
-        /* Cards with one link per language */
-        .app-card__title-alt {
+        .app-row--link:focus-within {
+            outline: 2px solid #1a5fb4;
+            outline-offset: -2px;
+        }
+        .app-row__alt {
+            margin-left: 4px;
             font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-secondary);
+            font-weight: 400;
+            color: #666;
         }
-        .app-card__links {
+        .app-row__text {
+            margin-top: 4px;
+            font-size: 0.93rem;
+            line-height: 1.55;
+            color: #555;
+        }
+        .app-row__side {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 1.2rem;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px 12px;
+            padding-left: 12px;
+            font-size: 0.85rem;
+            white-space: nowrap;
         }
-        .app-card__links a {
-            font-size: 0.82rem;
+        .app-row__note {
+            color: #666;
+        }
+        .app-row__open {
+            font-weight: 600;
+            color: #1a5fb4;
+        }
+        .app-row__lang {
+            padding: 5px 12px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
             font-weight: 600;
             text-decoration: none;
-            color: var(--accent-color);
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            padding: 6px 14px;
+            color: #1a5fb4;
             background: #fff;
-            transition: border-color 0.2s, background 0.2s;
+            transition: border-color 0.2s ease;
         }
-        .app-card__links a:hover {
-            border-color: var(--accent-color);
-            background: #eff6ff;
+        .app-row__lang:hover,
+        .app-row__lang:focus-visible {
+            border-color: #1a5fb4;
         }
-        /* Bilingual tag */
-        .app-card__langs {
-            font-size: 0.72rem;
-            color: var(--text-secondary);
-            margin-top: 0.3rem;
+        @media (max-width: 768px) {
+            .app-row {
+                grid-template-columns: 30px minmax(0, 1fr);
+                column-gap: 12px;
+                padding: 18px 4px;
+            }
+            .app-row__alt {
+                display: block;
+                margin-left: 0;
+            }
+            .app-row__side {
+                grid-column: 2;
+                justify-content: flex-start;
+                padding-left: 0;
+            }
         }
     </style>
 </head>
@@ -101,112 +112,158 @@
     </header>
 
     <div class="container">
-        <main>
-            <div class="apps-header">
+        <main class="listing">
+            <section class="listing__header apps-header">
                 <h1>Apps</h1>
                 <p>Small browser-based tools I built for clinical, musical, and everyday use.</p>
-            </div>
+            </section>
 
-            <div class="app-grid">
+            <!-- Yeni uygulama: ilgili kategorinin en üstüne bir article.app-row ekleyin.
+                 Yeni kategori için section.pub-year bloğunu kopyalayın. -->
+            <section class="pub-year" aria-labelledby="apps-audiology">
+                <header class="pub-year__header">
+                    <h2 class="pub-year__label" id="apps-audiology">Audiology</h2>
+                </header>
+                <div class="pub-year__items">
+                    <!-- Maskeleme Karar Laboratuvarı / Masking Decision Laboratory -->
+                    <article class="entry app-row">
+                        <span class="app-row__icon" aria-hidden="true">🎧</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title">Maskeleme Karar Laboratuvarı <span class="app-row__alt" lang="en">Masking Decision Laboratory</span></h3>
+                            <p class="app-row__text">
+                                Saf ses odyometrisinde hangi eşiklerde maske gerektiğine karar verme alıştırması.<br>
+                                <span lang="en">Practise deciding which pure-tone thresholds need masking, with instant feedback.</span>
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <a class="app-row__lang" href="app-masking-tr.html" lang="tr" hreflang="tr">🇹🇷 Türkçe</a>
+                            <a class="app-row__lang" href="app-masking-en.html" lang="en" hreflang="en">🇬🇧 English</a>
+                        </div>
+                    </article>
 
-                <!-- Tuşe -->
-                <a class="app-card" href="app-tuse.html">
-                    <div class="app-card__icon">🎼</div>
-                    <div class="app-card__title">Tuşe</div>
-                    <div class="app-card__description">
-                        Fretboard map for guitarists who read tab: see scales region by region, learn to find notes without counting frets, follow short step-by-step lessons, and play solos over your own chord progression. Learn the chords that make a melody sad, lively or angry, and what to play between two chords.
-                    </div>
-                    <span class="app-card__tag">Music</span>
-                    <div class="app-card__langs">🇹🇷 TR</div>
-                    <div class="app-card__open">Open app ↗</div>
-                </a>
+                    <!-- Maske Uygulaması / Masking Practice (plateau method) -->
+                    <article class="entry app-row">
+                        <span class="app-row__icon" aria-hidden="true">📈</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title">Maske Uygulaması <span class="app-row__alt" lang="en">Masking Practice</span></h3>
+                            <p class="app-row__text">
+                                Hava ve kemik yolu senaryolarında plato yöntemiyle maskeli eşiği bulma simülasyonu.<br>
+                                <span lang="en">Find the masked threshold with the plateau method in air- and bone-conduction scenarios.</span>
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <a class="app-row__lang" href="app-plateau-tr.html" lang="tr" hreflang="tr">🇹🇷 Türkçe</a>
+                            <a class="app-row__lang" href="app-plateau-en.html" lang="en" hreflang="en">🇬🇧 English</a>
+                        </div>
+                    </article>
 
-                <!-- Bağlam -->
-                <a class="app-card" href="app-baglam.html">
-                    <div class="app-card__icon">🖍️</div>
-                    <div class="app-card__title">Bağlam</div>
-                    <div class="app-card__description">
-                        Daily English vocabulary routine for Turkish speakers: spaced-repetition cards, six new words, a short story that uses them, and a quick test. Load your own word lists.
-                    </div>
-                    <span class="app-card__tag">Reading</span>
-                    <div class="app-card__langs">🇹🇷 TR</div>
-                    <div class="app-card__open">Open app ↗</div>
-                </a>
-
-                <!-- Okuyucu -->
-                <a class="app-card" href="app-okuyucu.html">
-                    <div class="app-card__icon">📖</div>
-                    <div class="app-card__title">Okuyucu</div>
-                    <div class="app-card__description">
-                        EPUB reader with page, guided, and RSVP modes. Hover or drag over English text to see the Turkish translation, then study the words you save.
-                    </div>
-                    <span class="app-card__tag">Reading</span>
-                    <div class="app-card__langs">🇹🇷 TR</div>
-                    <div class="app-card__open">Open app ↗</div>
-                </a>
-
-                <!-- GuitarScroll -->
-                <a class="app-card" href="https://atilimatilgan.github.io/GuitarScroll/" target="_blank" rel="noopener">
-                    <div class="app-card__icon">🎸</div>
-                    <div class="app-card__title">GuitarScroll</div>
-                    <div class="app-card__description">
-                        PDF auto-scroller for musicians. Uses your microphone to pause scrolling when you stop playing and resume when you start again.
-                    </div>
-                    <span class="app-card__tag">Music</span>
-                    <div class="app-card__open">Open app ↗</div>
-                </a>
-
-                <!-- Maskeleme Karar Laboratuvarı / Masking Decision Laboratory -->
-                <div class="app-card">
-                    <div class="app-card__icon">🎧</div>
-                    <div class="app-card__title">Maskeleme Karar Laboratuvarı<br><span class="app-card__title-alt">Masking Decision Laboratory</span></div>
-                    <div class="app-card__description">
-                        Saf ses odyometrisinde hangi eşiklerde maske gerektiğine karar verme alıştırması.<br>
-                        <span lang="en">Practise deciding which pure-tone thresholds need masking, with instant feedback.</span>
-                    </div>
-                    <span class="app-card__tag">Audiology</span>
-                    <div class="app-card__links">
-                        <a href="app-masking-tr.html" lang="tr" hreflang="tr">🇹🇷 Türkçe</a>
-                        <a href="app-masking-en.html" lang="en" hreflang="en">🇬🇧 English</a>
-                    </div>
+                    <!-- Sesin Temel Özellikleri (TR) -->
+                    <article class="entry app-row app-row--link">
+                        <span class="app-row__icon" aria-hidden="true">🌊</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title"><a href="app-ses-ozellikleri.html">Sesin Temel Özellikleri</a></h3>
+                            <p class="app-row__text">
+                                Interactive study module on the basic properties of sound: frequency, period, amplitude, and phase, with live graphs and audio.
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <span class="app-row__note">🇹🇷 TR</span>
+                            <span class="app-row__open" aria-hidden="true">Open ↗</span>
+                        </div>
+                    </article>
                 </div>
+            </section>
 
-                <!-- Maske Uygulaması / Masking Practice (plateau method) -->
-                <div class="app-card">
-                    <div class="app-card__icon">📈</div>
-                    <div class="app-card__title">Maske Uygulaması<br><span class="app-card__title-alt">Masking Practice</span></div>
-                    <div class="app-card__description">
-                        Hava ve kemik yolu senaryolarında plato yöntemiyle maskeli eşiği bulma simülasyonu.<br>
-                        <span lang="en">Find the masked threshold with the plateau method in air- and bone-conduction scenarios.</span>
-                    </div>
-                    <span class="app-card__tag">Audiology</span>
-                    <div class="app-card__links">
-                        <a href="app-plateau-tr.html" lang="tr" hreflang="tr">🇹🇷 Türkçe</a>
-                        <a href="app-plateau-en.html" lang="en" hreflang="en">🇬🇧 English</a>
-                    </div>
+            <section class="pub-year" aria-labelledby="apps-reading">
+                <header class="pub-year__header">
+                    <h2 class="pub-year__label" id="apps-reading">Reading</h2>
+                </header>
+                <div class="pub-year__items">
+                    <!-- Bağlam -->
+                    <article class="entry app-row app-row--link">
+                        <span class="app-row__icon" aria-hidden="true">🖍️</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title"><a href="app-baglam.html">Bağlam</a></h3>
+                            <p class="app-row__text">
+                                Daily English vocabulary routine for Turkish speakers: spaced-repetition cards, six new words, a short story that uses them, and a quick test. Load your own word lists.
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <span class="app-row__note">🇹🇷 TR</span>
+                            <span class="app-row__open" aria-hidden="true">Open ↗</span>
+                        </div>
+                    </article>
+
+                    <!-- Okuyucu -->
+                    <article class="entry app-row app-row--link">
+                        <span class="app-row__icon" aria-hidden="true">📖</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title"><a href="app-okuyucu.html">Okuyucu</a></h3>
+                            <p class="app-row__text">
+                                EPUB reader with page, guided, and RSVP modes. Hover or drag over English text to see the Turkish translation, then study the words you save.
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <span class="app-row__note">🇹🇷 TR</span>
+                            <span class="app-row__open" aria-hidden="true">Open ↗</span>
+                        </div>
+                    </article>
                 </div>
+            </section>
 
-                <!-- Sesin Temel Özellikleri (TR) -->
-                <a class="app-card" href="app-ses-ozellikleri.html">
-                    <div class="app-card__icon">🌊</div>
-                    <div class="app-card__title">Sesin Temel Özellikleri</div>
-                    <div class="app-card__description">
-                        Interactive study module on the basic properties of sound: frequency, period, amplitude, and phase, with live graphs and audio.
-                    </div>
-                    <span class="app-card__tag">Audiology</span>
-                    <div class="app-card__langs">🇹🇷 TR</div>
-                    <div class="app-card__open">Open app ↗</div>
-                </a>
+            <section class="pub-year" aria-labelledby="apps-music">
+                <header class="pub-year__header">
+                    <h2 class="pub-year__label" id="apps-music">Music</h2>
+                </header>
+                <div class="pub-year__items">
+                    <!-- Tuşe -->
+                    <article class="entry app-row app-row--link">
+                        <span class="app-row__icon" aria-hidden="true">🎼</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title"><a href="app-tuse.html">Tuşe</a></h3>
+                            <p class="app-row__text">
+                                Fretboard map for guitarists who read tab: see scales region by region, learn to find notes without counting frets, follow short step-by-step lessons, and play solos over your own chord progression. Learn the chords that make a melody sad, lively or angry, and what to play between two chords.
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <span class="app-row__note">🇹🇷 TR</span>
+                            <span class="app-row__open" aria-hidden="true">Open ↗</span>
+                        </div>
+                    </article>
 
-                <!-- Screenshot to PDF -->
-                <a class="app-card" href="app-screenshot-pdf.html">
-                    <div class="app-card__icon">📄</div>
-                    <div class="app-card__title">Screenshot to PDF</div>
-                    <span class="app-card__tag">Utility</span>
-                    <div class="app-card__open">Open app ↗</div>
-                </a>
+                    <!-- GuitarScroll -->
+                    <article class="entry app-row app-row--link">
+                        <span class="app-row__icon" aria-hidden="true">🎸</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title"><a href="https://atilimatilgan.github.io/GuitarScroll/" target="_blank" rel="noopener">GuitarScroll</a></h3>
+                            <p class="app-row__text">
+                                PDF auto-scroller for musicians. Uses your microphone to pause scrolling when you stop playing and resume when you start again.
+                            </p>
+                        </div>
+                        <div class="app-row__side">
+                            <span class="app-row__open" aria-hidden="true">Open ↗</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
 
-            </div>
+            <section class="pub-year" aria-labelledby="apps-utility">
+                <header class="pub-year__header">
+                    <h2 class="pub-year__label" id="apps-utility">Utility</h2>
+                </header>
+                <div class="pub-year__items">
+                    <!-- Screenshot to PDF -->
+                    <article class="entry app-row app-row--link">
+                        <span class="app-row__icon" aria-hidden="true">📄</span>
+                        <div class="entry__body">
+                            <h3 class="entry__title"><a href="app-screenshot-pdf.html">Screenshot to PDF</a></h3>
+                        </div>
+                        <div class="app-row__side">
+                            <span class="app-row__open" aria-hidden="true">Open ↗</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
         </main>
     </div>
 
