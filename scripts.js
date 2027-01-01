@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
             })
             .then(html => {
                 headerNav.innerHTML = html;
+                initNavToggle(headerNav);
                 
                 // Set active class for the current page link
                 const currentPage = window.location.pathname.split('/').pop() || 'index.html';
@@ -28,10 +29,44 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+// Dar ekranda menüyü açıp kapatan düğme (görünümü styles.css belirler)
+function initNavToggle(nav) {
+    const list = nav.querySelector('.nav__list');
+    if (!list) return;
+    list.id = 'site-menu';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'nav__toggle';
+    toggle.setAttribute('aria-controls', list.id);
+    toggle.innerHTML = '<span class="nav__toggle-icon" aria-hidden="true"></span>menü';
+
+    const setOpen = open => {
+        nav.classList.toggle('nav--open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+    };
+
+    toggle.addEventListener('click', () => setOpen(!nav.classList.contains('nav--open')));
+    document.addEventListener('click', event => {
+        if (!nav.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && nav.classList.contains('nav--open')) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+
+    setOpen(false);
+    nav.prepend(toggle);
+    nav.classList.add('nav--ready');
+}
+
 // Intersection Observer ile bölümlere scroll animasyonu ekle
 const sections = document.querySelectorAll('.section');
 const observerOptions = {
-    threshold: 0.1
+    // Telefonda uzun bölümler ekrandan çok yüksek olabilir; ilk piksel görününce aç
+    threshold: 0
 };
 
 const observerCallback = (entries, observer) => {

@@ -152,6 +152,88 @@ body {
     text-decoration: underline;
 }
 
+/* Menü düğmesi: yalnızca menünün tek satıra sığmadığı genişliklerde görünür */
+.nav__toggle {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .nav--ready .nav__toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: -10px 0 -10px -20px;
+        padding: 0 20px;
+        height: 44px;
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 1.1rem;
+        color: #333;
+        cursor: pointer;
+    }
+
+    .nav__toggle:focus-visible {
+        outline: 2px solid #1a5fb4;
+        outline-offset: -4px;
+    }
+
+    .nav__toggle-icon,
+    .nav__toggle-icon::before,
+    .nav__toggle-icon::after {
+        display: block;
+        width: 20px;
+        height: 2px;
+        background: currentColor;
+    }
+
+    .nav__toggle-icon {
+        position: relative;
+    }
+
+    .nav__toggle-icon::before,
+    .nav__toggle-icon::after {
+        content: '';
+        position: absolute;
+        left: 0;
+    }
+
+    .nav__toggle-icon::before {
+        top: -6px;
+    }
+
+    .nav__toggle-icon::after {
+        top: 6px;
+    }
+
+    .nav--ready .nav__list {
+        display: none;
+    }
+
+    .nav--ready.nav--open .nav__list {
+        display: block;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 44px);
+        overflow-y: auto;
+        padding: 4px 0 8px;
+        background: #cceeff;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .nav--ready .nav__item {
+        padding: 0 20px;
+    }
+
+    .nav--ready .nav__link {
+        padding: 10px 0;
+        font-size: 1.1rem;
+    }
+}
+
 /* Sidebar ve Main Content Stilleri */
 .sidebar {
     width: 300px;
@@ -1968,4 +2050,59 @@ body {
     text-decoration: none;
     color: inherit;
     display: block;
+}
+
+/* Dar pencerede ana sayfa: profil üstte tam genişlikte, metin altta */
+@media (max-width: 900px) {
+    .container {
+        flex-direction: column;
+        margin-top: 44px;
+    }
+
+    .sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .sidebar .social__list {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px 16px;
+    }
+
+    .sidebar .social__item {
+        margin: 0;
+    }
+
+    .sidebar .social__text {
+        font-size: 1rem;
+    }
+}
+
+/* Telefon: ders sayfalarında iç boşluklar küçülür */
+@media (max-width: 560px) {
+    .course-hero {
+        padding: 2rem 1.25rem;
+    }
+
+    .course-hero__title {
+        font-size: 1.75rem;
+        overflow-wrap: break-word;
+    }
+
+    .course-content {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .course-main,
+    .info-card,
+    .apps-section {
+        padding: 1.25rem;
+    }
+
+    .app-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
