@@ -39,7 +39,7 @@ window.YS_CONTENT = {
         ['extra.files', 'Yapay zekâya hangi dosyaları vereceksin? Eklemek istediğin başka bir şey var mı?', 'Örneğin veri tablosu, analiz çıktısı, şekiller, makale PDF’leri.']
       ] }
     ],
-    write: [['title', 'Başlık'], ['abstract', 'Özet'], ['intro', 'Giriş'], ['methods', 'Yöntem'], ['results', 'Bulgular'], ['discussion', 'Tartışma'], ['conclusion', 'Sonuç']],
+    write: [['title', 'Başlık'], ['abstract', 'Özet ve anahtar kelimeler'], ['intro', 'Giriş'], ['methods', 'Yöntem'], ['results', 'Bulgular'], ['discussion', 'Tartışma'], ['conclusion', 'Sonuç']],
     tools: [
       ['paperpile', 'Paperpile', 'kendi kütüphanemdeki kaynakları bulmak ve atıfları doğrulamak'],
       ['notebook', 'Gemini Notebook', 'iddiaları yüklediğim kaynaklarla karşılaştırmak'],
@@ -155,7 +155,7 @@ window.YS_CONTENT = {
         ['extra.files', 'Which files will you give the AI? Is there anything else to add?', 'For example a data table, analysis output, figures or article PDFs.']
       ] }
     ],
-    write: [['title', 'Title'], ['abstract', 'Abstract'], ['intro', 'Introduction'], ['methods', 'Methods'], ['results', 'Results'], ['discussion', 'Discussion'], ['conclusion', 'Conclusion']],
+    write: [['title', 'Title'], ['abstract', 'Abstract and keywords'], ['intro', 'Introduction'], ['methods', 'Methods'], ['results', 'Results'], ['discussion', 'Discussion'], ['conclusion', 'Conclusion']],
     tools: [
       ['paperpile', 'Paperpile', 'finding sources in my own library and verifying citations'],
       ['notebook', 'Gemini Notebook', 'checking claims against the sources I uploaded'],

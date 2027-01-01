@@ -51,7 +51,8 @@ Boşluklar
 - En son yaz. Yalnızca makalede geçen bilgiyi kullan; sayılar metindekiyle birebir aynı olsun.
 - Makaleyi açmayan biri neyin sorulduğunu, kimde ve nasıl incelendiğini, ne bulunduğunu ve bunun ne anlama geldiğini öğrenebilmeli.
 - En geniş yeri bulgulara ayır. Ana sonucu sayısıyla ver.
-- Derginin özet başlıklarına ve kelime sınırına uy: {{ozet}}.`,
+- Derginin özet başlıklarına ve kelime sınırına uy: {{ozet}}.
+- Özetin altına anahtar kelimeler öner. Sayı için derginin kuralına uy, kural yoksa 4-6 tane ver. Alanda yerleşik terimleri seç, başlıkta geçenleri tekrarlamak yerine aramada bulunmayı kolaylaştıran başka terimlere öncelik ver. Sağlık alanındaysa MeSH karşılığını kontrol et, edemiyorsan söyle.`,
 
     intro: `Giriş
 - Okuru araştırma sorusuna götür. Soruyu anlamak için gerekmeyen bilgiyi çıkar.
@@ -158,7 +159,8 @@ Gaps
 - Write it last. Use only information that appears in the article, with identical numbers.
 - Someone who never opens the article should learn what was asked, in whom and how it was studied, what was found and what that means.
 - Give the findings the most space. Report the main result with its numbers.
-- Follow the journal's abstract headings and word limit: {{ozet}}.`,
+- Follow the journal's abstract headings and word limit: {{ozet}}.
+- Suggest keywords below the abstract. Follow the journal's rule on how many; if there is none, give 4-6. Choose established terms in the field, and prefer terms that help people find the article over ones already in the title. For health topics, check them against MeSH, and tell me if you cannot.`,
 
     intro: `Introduction
 - Lead the reader to the research question. Cut anything that is not needed to understand it.
