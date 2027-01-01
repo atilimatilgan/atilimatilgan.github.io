@@ -1,0 +1,100 @@
+/* YourSeed. Sayfa iskeleti styles.css içindeki .listing / .pub-year düzenini kullanır;
+   renkler sitenin renkleridir (#1a5fb4 bağlantı, #7cc4ea vurgu, #cceeff üst çubuk). */
+body { padding-bottom: 88px; }
+.ys-app [hidden], .ys-bar [hidden], .ys-dialog [hidden], .ys-toast[hidden] { display: none !important; }
+:where(.ys-app, .ys-bar, .ys-dialog) :where(button, input, textarea, select) { font: inherit; color: inherit; }
+.ys-app :focus-visible, .ys-bar :focus-visible, .ys-dialog :focus-visible { outline: 2px solid #1a5fb4; outline-offset: 2px; }
+
+.ys-head p { color: #666; font-size: 0.95rem; line-height: 1.55; }
+.ys-head .ys-lang {
+    padding: 5px 12px; border: 1px solid #ccc; border-radius: 20px; background: #fff;
+    color: #1a5fb4; font-size: 0.85rem; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.ys-head .ys-lang:hover, .ys-head .ys-lang:focus-visible { border-color: #1a5fb4; }
+.ys-head p { flex: 0 0 100%; }
+
+.listing .ys-app .pub-year__label { font-size: 1.15rem; letter-spacing: -0.01em; }
+.ys-app > .ys-chips { margin-bottom: 16px; }
+.ys-body { min-width: 0; max-width: 800px; padding: 22px 30px 28px; display: grid; gap: 26px; }
+
+.ys-q { scroll-margin: 90px; }
+.ys-q__text { display: block; font-size: 1.02rem; font-weight: 600; line-height: 1.45; color: #333; }
+.ys-help, .ys-field small, .ys-check small { font-size: 0.85rem; line-height: 1.5; color: #666; font-weight: 400; }
+.ys-answer { position: relative; margin: 10px 0; }
+.ys-answer textarea, .ys-field input {
+    display: block; width: 100%; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333;
+    font-size: 1rem; line-height: 1.55;
+}
+.ys-answer textarea { min-height: 88px; padding: 11px 58px 11px 13px; resize: vertical; }
+.ys-field input { min-height: 44px; padding: 8px 12px; }
+.ys-app ::placeholder { color: #767676; opacity: 1; }
+.ys-mic {
+    position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center;
+    border: 1px solid #ccc; border-radius: 50%; background: #fff; cursor: pointer;
+}
+.ys-app .ys-mic { color: #1a5fb4; }
+.ys-mic:hover { border-color: #1a5fb4; }
+.ys-app .ys-mic[aria-pressed=true], .ys-bar .ys-bar__mic[aria-pressed=true] { background: #b3261e; border-color: #b3261e; color: #fff; }
+.ys-q--live textarea { border-color: #1a5fb4; box-shadow: 0 0 0 1px #1a5fb4; }
+.ys-interim { margin: -2px 0 10px; color: #666; font-size: 0.95rem; line-height: 1.5; font-style: italic; }
+
+.ys-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ys-chip { font-weight: 500; min-height: 38px; padding: 7px 15px; border: 1px solid #ccc; border-radius: 20px; background: #fff; font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s ease; }
+.ys-chip:hover { border-color: #1a5fb4; }
+.ys-app .ys-chip[aria-pressed=true] { background: #000; border-color: #000; color: #fff; }
+
+.ys-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+.ys-field { display: grid; gap: 7px; align-content: start; font-size: 0.93rem; font-weight: 600; color: #333; }
+.ys-field input { font-weight: 400; }
+.ys-field--wide { grid-column: 1 / -1; }
+.ys-notice { margin-bottom: 16px; padding: 12px 16px; border-radius: 8px; background: #f0f8fd; font-size: 0.93rem; line-height: 1.55; color: #333; }
+
+.ys-progress { font-weight: 600; color: #333; }
+.ys-progress + .ys-help { margin-top: -18px; }
+.ys-progress[hidden] + .ys-help { margin-top: 0; }
+.ys-preview {
+    max-height: 420px; overflow: auto; padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: #f8f8f8;
+    color: #333; font: 0.85rem/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ys-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ys-actions + .ys-help { margin-top: -12px; }
+.ys-btn { min-height: 44px; padding: 8px 18px; border: 1px solid #ccc; border-radius: 22px; background: #fff; font-size: 0.93rem; cursor: pointer; white-space: nowrap; }
+.ys-app .ys-btn, .ys-bar .ys-btn, .ys-dialog .ys-btn { font-weight: 600; font-size: 0.93rem; }
+.ys-btn:hover { border-color: #1a5fb4; }
+.ys-btn:disabled { opacity: 0.6; cursor: default; }
+.ys-app .ys-btn--main, .ys-bar .ys-btn--main, .ys-dialog .ys-btn--main { background: #1a5fb4; border-color: #1a5fb4; color: #fff; }
+.ys-btn--main:hover { background: #0b3d7a; }
+
+.ys-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #fff; border-top: 1px solid #e0e0e0; color: #333; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.ys-bar__in { display: flex; align-items: center; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 10px 40px; }
+.ys-bar__mic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid #1a5fb4; border-radius: 50%; background: #fff; cursor: pointer; }
+.ys-bar .ys-bar__mic { color: #1a5fb4; }
+.ys-bar__info { flex: 1; min-width: 0; line-height: 1.35; font-size: 0.9rem; }
+.ys-bar__info strong { display: block; }
+.ys-bar[data-state=on] strong { color: #b3261e; }
+.ys-bar__text { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #666; }
+.ys-bar--message .ys-bar__text { white-space: normal; color: #333; }
+.ys-bar select { flex: none; width: 138px; min-height: 44px; padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 0.9rem; }
+
+.ys-dialog { margin: auto; width: min(560px, calc(100% - 24px)); max-height: calc(100% - 32px); overflow: auto; padding: 26px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fff; color: #333; }
+.ys-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.ys-dialog h2 { margin-bottom: 14px; font-size: 1.25rem; line-height: 1.3; color: #111; }
+.ys-dialog p { margin-bottom: 12px; font-size: 0.95rem; line-height: 1.6; }
+.ys-check { display: flex; gap: 12px; margin: 4px 0 18px; font-size: 0.95rem; font-weight: 600; line-height: 1.5; cursor: pointer; }
+.ys-check input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: #1a5fb4; }
+.ys-check small { display: block; }
+
+.ys-toast { position: fixed; z-index: 1000; left: 50%; bottom: 92px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 11px 18px; border-radius: 8px; background: #111; color: #fff; font-size: 0.93rem; }
+
+@media (max-width: 768px) {
+    body { padding-bottom: 128px; }
+    .listing:has(.ys-app) { padding: 24px 16px; }
+    .listing .ys-app .pub-year__label { font-size: 1.15rem; }
+    .ys-body { padding: 18px 4px 26px; }
+    .ys-fields { grid-template-columns: minmax(0, 1fr); }
+    .ys-bar__in { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+    .ys-bar__info { flex-basis: calc(100% - 60px); }
+    .ys-bar select { flex: 1 1 64px; width: auto; min-width: 0; }
+    .ys-bar .ys-btn { padding: 8px 13px; font-size: 0.87rem; }
+    .ys-toast { bottom: 134px; }
+}
