@@ -2,7 +2,7 @@
    Kalıp yazımı: sözcükler boşlukla ayrılır, sondaki * ekleri kabul eder, (a|b) seçenek, ? önceki grubu isteğe bağlı yapar.
    Her satır: [kalıp, gerekçe anahtarı, varsa kısa öneri]. Gerekçelerin metni app-styleseed-content.js içindedir. */
 window.SS_RULES = (() => {
-  const CATS = ['very', 'long', 'rhythm', 'punct', 'filler', 'claim', 'repeat', 'passive'];
+  const CATS = ['very', 'long', 'rhythm', 'punct', 'filler', 'claim', 'repeat', 'term', 'passive'];
   // Hedef okura göre uzun cümle sınırı (sözcük)
   const LIMITS = { paper: { tr: 25, en: 30 }, student: { tr: 20, en: 25 }, patient: { tr: 12, en: 15 } };
   // Uzun sözcüklerin yükünü sözcük sayısına çevirir; katsayılar ARI ve Ateşman formüllerindeki oranlardan, Türkçede yarıya indirilmiş
@@ -90,6 +90,159 @@ window.SS_RULES = (() => {
   };
   // İngilizce edilgen: to be / get + geçmiş ortaç. Sıfat gibi kullanılan ortaçlar dışarıda kalır.
   const PASSIVE = /\b(?:am|is|are|was|were|be|been|being|gets?|got)\b(?:\s+(?:not|also|then|now|often|always|never|only|first|further|\p{L}+ly)){0,2}\s+(?!(?:interested|limited|related|needed|need|hundred|indeed|aged|tired|advanced|detailed|complicated|supposed|used\s+to|unrelated|biased|skilled|pleased|red|sacred)\b)(?:\p{L}{2,}ed|(?:re|pre|over|under)?(?:done|made|given|taken|shown|seen|known|found|held|kept|left|lost|put|set|read|written|chosen|drawn|driven|grown|begun|broken|brought|built|bought|cut|fed|felt|hidden|hit|laid|led|lent|meant|met|paid|run|sent|sought|spent|split|spoken|taught|thought|told|understood|worn|withdrawn|undergone|proven|borne))\b/giu;
+  // Aynı kavrama verilen adlar: [görünen ad, kalıp]. Metinde birden çoğu geçerse işaretlenir.
+  const NAMES = {
+    en: [
+      [['hearing loss', 'hearing loss(es)?'], ['hearing impairment', 'hearing impairments?'], ['hearing deficit', 'hearing deficits?']],
+      [['participants', 'participants?'], ['subjects', 'subjects']],
+      [['hearing aid', 'hearing aids?'], ['hearing instrument', 'hearing instruments?']],
+      [['cochlear implant users', '(cochlear implant|CI) users?'], ['cochlear implant recipients', '(cochlear implant|CI) recipients?'], ['implantees', 'implantees?']],
+      [['normal hearing', 'normal[- ]hearing'], ['typical hearing', '(typical|typically)[- ]hearing'], ['normally hearing', 'normally[- ]hearing']],
+      [['speech perception in noise', 'speech perception in noise'], ['speech understanding in noise', 'speech understanding in noise'], ['speech recognition in noise', 'speech recognition in noise'], ['speech intelligibility in noise', 'speech intelligibility in noise']],
+      [['older adults', 'older adults?'], ['elderly', 'elderly'], ['seniors', 'seniors']],
+      [['newborn hearing screening', 'newborn hearing screening'], ['neonatal hearing screening', 'neonatal hearing screening'], ['infant hearing screening', 'infant hearing screening']],
+      [['auditory training', 'auditory training'], ['listening training', 'listening training'], ['hearing training', 'hearing training']],
+      [['quality of life', 'quality of life'], ['life quality', 'life quality']],
+      [['sex', 'sex'], ['gender', 'gender']]
+    ],
+    tr: [
+      [['işitme kaybı', 'işitme (kayb|kayıp)*'], ['işitme engeli', 'işitme engel*'], ['işitme yetersizliği', 'işitme yetersizli*'], ['işitme azlığı', 'işitme azlı*']],
+      [['katılımcı', 'katılımcı*'], ['denek', '(denek|deneğ)*']],
+      [['işitme cihazı', 'işitme cihaz*'], ['işitme aleti', 'işitme alet*']],
+      [['koklear implant', 'koklear implant*'], ['kohlear implant', 'kohlear implant*'], ['biyonik kulak', 'biyonik kula*'], ['koklear protez', 'koklear protez*']],
+      [['normal işiten', 'normal işiten*'], ['tipik işiten', 'tipik işiten*'], ['işitmesi normal', 'işitmesi normal*']],
+      [['gürültüde konuşmayı anlama', 'gürültüde konuşmayı anlama*'], ['gürültüde konuşmayı algılama', 'gürültüde konuşmayı algılama*'], ['gürültüde konuşmayı ayırt etme', 'gürültüde konuşmayı ayırt etme*']],
+      [['dinleme eforu', 'dinleme efor*'], ['dinleme çabası', 'dinleme çaba*']],
+      [['tinnitus', 'tinnitus*'], ['çınlama', '(kulak )?çınlama*']],
+      [['odyometri', 'odyometri*'], ['odiyometri', 'odiyometri*']],
+      [['yaşlı yetişkin', 'yaşlı yetişkin*'], ['yaşlı birey', 'yaşlı birey*']],
+      [['kontrol grubu', 'kontrol grub*'], ['karşılaştırma grubu', 'karşılaştırma grub*']],
+      [['yaşam kalitesi', 'yaşam kalite*'], ['hayat kalitesi', 'hayat kalite*']]
+    ]
+  };
+  // İngiliz ve Amerikan yazımı. -ise/-ize ayrı bakılır: -ize İngiliz yazımında da geçerlidir.
+  const SPELLING = [
+    [/\b(?:behaviour|colour|tumour|favour|labour|neighbour|humour|odour)\p{L}*|\b(?:centre|centres|centred|metre|metres|litre|litres|fibre|fibres)\b|\banalys(?:e|ed|ing)\b|\b(?:paediatric|haemorrhag|anaesthe|oedema|leukaemi|ageing)\p{L}*|\bmodell(?:ed|ing)\b/giu,
+      /\b(?:behavior|color|tumor|favor|labor|neighbor|humor|odor)\p{L}*|\b(?:center|centers|centered|meter|meters|liter|liters|fiber|fibers)\b|\banalyz(?:e|es|ed|ing)\b|\b(?:pediatric|hemorrhag|anesthe|edema|leukemi|aging)\p{L}*|\bmodel(?:ed|ing)\b/giu],
+    ...[['s', 'z']].map(pair => pair.map(c => new RegExp(`\\b(?:character|summar|standard|general|organ|recogn|minim|maxim|optim|normal|hospital|random|categor|util|emphas|hypothes|local|visual|stabil|prior|synchron|familiar|real|lateral)i${c}(?:e|es|ed|ing|ation|ations)\\b`, 'giu')))
+  ];
+  // Açıklanması beklenmeyen kısaltmalar
+  const KNOWN = new Set('PhD MSc LISREL CINAHL ULAKBİM AIDS HIV DNA RNA ANOVA ANCOVA MANOVA SPSS SAS IBM MATLAB USA US UK EU UN SD SE CD DVD PC TV USB LED IQ URL DOI ORCID GPS PDF ISO ANSI IEC IEEE FDA COVID HTTP HTML RAM CPU GPU ID AM PM OK AG LCD RMS KEMAR AuD dBA APA ABD AB SS TC TL TÜBİTAK TÜİK YÖK'.split(' '));
+  const SPLIT_OK = new Set('maybe cannot everyday sometimes sometime anyone everyone someone whatever however therefore anyway already altogether into onto upon within without nobody'.split(' '));
+  const fold = s => s.replace(/[İı]/g, 'i').toLowerCase();
+
+  /* Kısaltmalar ve adlandırma. Dönen: [gerekçe, aralıklar, ek bilgi] */
+  function termsOf(text, lang, end, blocks, sentences, inside) {
+    const out = [], body = text.slice(0, end), back = /^(?:#+\s*)?(?:author|yazar|acknowledg|teşekkür|funding|finans|conflict|çıkar|declaration|ethic|etik|credit|data avail)/iu;
+    // Özet ile ana metin ayrı okunur: kısaltma ikisinde de bir kez açıklanır
+    const lineAt = re => { const m = body.match(re); return m ? m.index : -1; };
+    const abs = lineAt(/^[#\s]*(?:abstract|summary|özet|öz)\s*:?\s*$/imu), intro = lineAt(/^[#\s\d.]*(?:introduction|background|giriş)\s*$/imu);
+    const split = abs >= 0 && intro > abs ? intro : 0, zone = i => (i < split ? 0 : 1);
+    const skipFrom = (blocks.find(b => b.heading && back.test(text.slice(b.s, b.e))) || { s: end }).s;
+    const use = sentences.filter(s => s.s < skipFrom && !back.test(text.slice(s.block.s, s.block.e)));
+
+    // 1) Kısaltmaların geçtiği yerler
+    const seen = new Map();
+    for (const s of use) {
+      const caps = s.words.filter(w => /^\p{Lu}{2,}$/u.test(w.t)).length;
+      if (s.words.length > 3 && caps > s.words.length / 2) continue; // büyük harfle yazılmış satır
+      s.words.forEach((w, n) => {
+        const parts = w.t.split(/[-–/]/), next = s.words[n + 1];
+        // Cihaz, ölçek ve şirket adları: SF-36, MED-EL, HD 25, SR Research
+        if (parts.length > 1 && (parts.some(p => /\d/.test(p)) || parts.every(p => /^\p{Lu}$|\p{Lu}.*\p{Lu}/u.test(p)))) return;
+        if (next && /^[ -]$/.test(text.slice(w.e, next.s)) && /^\p{Lu}+\d|^\p{Lu}\p{Ll}/u.test(next.t)) return;
+        for (const m of w.t.matchAll(/[\p{L}\p{N}]+/gu)) {
+        const t = m[0].replace(/(?<=\p{Lu}{2})s$/u, ''), at = w.s + m.index, up = (t.match(/\p{Lu}/gu) || []).length;
+        if (text[at - 1] === '/' && text[at + t.length] === '/' || t.length > 8 || up < 2 || up < t.length / 2 || /\d/.test(t) || /^X{0,3}(?:IX|IV|V?I{0,3})$/.test(t) || KNOWN.has(t)) continue;
+        if (/(?:%|dB)\s*$/.test(text.slice(at - 4, at)) || (t.length === 2 && /\p{Lu}\p{L}+,\s$/u.test(text.slice(Math.max(0, at - 20), at)))) continue; // %95 CI; "Armonk, NY"
+        seen.set(t, [...(seen.get(t) || []), [at, at + t.length]]);
+        }
+      });
+    }
+    // 2) Açık yazılış: kısaltmanın harfleri sondan başa aranır, ilk harf sözcük başında olmalı
+    const longBefore = (ab, at) => {
+      const from = Math.max(0, at - 120), t = text.slice(from, at), cut = Math.max(t.lastIndexOf('\n\n'), t.lastIndexOf('. '), t.lastIndexOf('('), t.lastIndexOf(';')) + 1;
+      const f = fold(t), a = fold(ab);
+      let i = t.length - 1, starts = 0;
+      for (let k = a.length - 1; k >= 0; k--) {
+        const isStart = j => j === 0 || !/[\p{L}\p{N}]/u.test(f[j - 1]);
+        while (i >= cut && !(f[i] === a[k] && (k > 0 || isStart(i)))) i--;
+        if (i < cut) return null;
+        if (isStart(i)) starts++;
+        i--;
+      }
+      const long = t.slice(i + 1).trim(), n = long.split(/\s+/).length;
+      return starts >= Math.ceil(a.length / 2) && n <= Math.max(a.length + 3, 4) && long.length > ab.length + 2 ? { s: from + i + 1, long } : null;
+    };
+    const initials = (ab, t) => { const a = fold(ab); let k = 0; for (const c of fold(t)) if (c === a[k]) k++; return k === a.length && fold(t.trim())[0] === a[0]; };
+    for (const [ab, uses] of seen) {
+      const defs = [];
+      for (const [s, e] of uses) {
+        const open = text.slice(Math.max(0, s - 90), s).match(/\(([^()]*)$/), after = text.slice(e, e + 140);
+        if (open && /^s?\s*[),;]/.test(after) && (!open[1].trim() || /[;,:]\s*$/.test(open[1]) || initials(ab, open[1]))) {
+          const at = s - open[0].length, l = open[1].trim().length > ab.length + 2 && initials(ab, open[1]) ? { s: at + 1, long: open[1].replace(/[;,:\s]+$/, '') } : longBefore(ab, at);
+          // Açık yazılış bulunamadıysa yalnızca küçük harfle biten bir adın ardındaysa açıklanmış sayılır
+          if (l || (!open[1].trim() && /\p{Ll}["”']?\s*$/u.test(text.slice(Math.max(0, at - 30), at)))) defs.push({ s, e, from: l ? l.s : s, long: l && l.long.replace(/\s+/g, ' ') });
+          continue;
+        }
+        const paren = after.match(/^s?\s*\(([^()\d=<>]{6,100})\)/);
+        if (paren && /\s|\p{L}{9}/u.test(paren[1].trim())) { defs.push({ s, e, from: s, to: e + paren[0].length, long: initials(ab, paren[1]) ? paren[1].trim().replace(/\s+/g, ' ') : null, list: !initials(ab, paren[1]) }); continue; }
+        const list = after.match(/^\s*[:=,]\s*([\p{L}][^.;:,()\n]{5,80})/u);
+        if (list && list[1].trim().split(/\s+/).length <= ab.length + 2 && list[1].trim().split(/[\s-]+/).filter(w => fold(ab).includes(fold(w)[0])).length >= Math.ceil(ab.length * 0.7) && initials(ab, list[1])) defs.push({ s, e, from: s, to: e + list[0].length, long: null, list: true });
+        else if (!defs.length && ab.length > 2 && longBefore(ab, s)) defs.push({ s, e, from: s, long: null, list: true }); // "transfer function tMTF"
+      }
+      const own = defs.filter(d => !d.list);
+      if (!defs.length) { out.push(['abbrNo', [uses[0]], { a: ab }]); continue; }
+      const longs = [...new Set(own.filter(d => d.long).map(d => fold(d.long).replace(/[-–]/g, ' ').replace(/s$/, '')))];
+      if (longs.length > 1 && longs.some(x => longs.some(y => x.split(' ')[0].slice(0, 4) !== y.split(' ')[0].slice(0, 4)))) { out.push(['abbrClash', own.filter(d => d.long).map(d => [d.from, d.e]), { a: ab }]); continue; }
+      for (const z of split ? [0, 1] : [1]) {
+        const here = own.filter(d => zone(d.s) === z), used = uses.filter(u => zone(u[0]) === z);
+        if (!here.length) continue;
+        const d = here[0];
+        if (here.length > 1) out.push(['abbrTwice', here.slice(1).map(x => [Math.min(x.from, x.s), Math.max(x.e, x.to || 0)]), { a: ab, n: here.length }]);
+        if (used[0][0] < d.s && used[0][0] < d.from) out.push(['abbrLate', [used[0]], { a: ab }]);
+        const total = body.match(new RegExp(`(?<![\\p{L}\\p{N}])${ab}s?(?![\\p{L}\\p{N}])`, 'gu')).length;
+        if (total === 1 && z === 1 && !/\s\p{Lu}.*\s\p{Lu}/u.test(d.long || '')) { out.push(['abbrOnce', [[d.s, d.e]], { a: ab }]); continue; }
+        if (!d.long || d.long.length < 6) continue;
+        const stem = d.long.replace(lang === 'en' ? /s$/ : /$^/, '').split(/[\s-]+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
+        const re = new RegExp(`(?<![\\p{L}\\p{N}-])${lang === 'tr' ? stem.replace(/[iİ]/g, '[iİ]').replace(/[ıI]/g, '[ıI]') : stem}${lang === 'tr' ? '\\p{L}{0,6}' : 's?'}(?![\\p{L}\\p{N}])`, 'giu');
+        const again = [];
+        for (const s of use) for (const m of text.slice(s.s, s.e).matchAll(re)) {
+          const a = s.s + m.index, b = a + m[0].length;
+          if (a > d.e && zone(a) === z && !here.some(x => a < Math.max(x.e, x.to || 0) && b > x.from) && !/^\s*\(/.test(text.slice(b, b + 3)) && !/\s\p{Lu}\p{Ll}/u.test(m[0])) again.push([a, b]);
+        }
+        if (again.length) out.push(['abbrLong', again, { a: ab, n: again.length, sug: ab }]);
+      }
+    }
+
+    // 3) Aynı kavrama iki ad. Parantez içinde verilen eş anlamlı sayılmaz.
+    const proper = (a, b) => /^\p{Lu}/u.test(text.slice(a, b)) && !use.some(s => s.words[0].s === a); // cümle ortasında büyük harf: özel ad
+    const find = re => use.flatMap(s => [...text.slice(s.s, s.e).matchAll(re)].map(m => [s.s + m.index, s.s + m.index + m[0].length])).filter(([a, b]) => !inside[a] && !/\s\p{Lu}\p{Ll}/u.test(text.slice(a, b)) && !/[-–]$/.test(text.slice(a - 1, a)));
+    const compare = (why, forms) => {
+      const hit = forms.filter(f => f.at.length).sort((x, y) => y.at.length - x.at.length);
+      if (hit.length < 2) return;
+      const rest = hit.slice(1);
+      out.push([why, rest.flatMap(f => f.at).sort((x, y) => x[0] - y[0]), { a: hit[0].name, n: hit[0].at.length, b: rest.map(f => `${f.name} (${f.at.length})`).join(', '), sug: hit[0].name }]);
+    };
+    for (const group of names[lang]) compare('names', group.map(([name, re]) => ({ name, at: find(re) })));
+    // 4) Aynı sözcüğün iki yazımı: bitişik, kısa çizgili veya ayrı
+    const forms = new Map(), joined = new Set();
+    for (const s of use) for (const w of s.words) { const k = lower(w.t, lang); if (/^\p{L}{7,}$/u.test(k) && !SPLIT_OK.has(k)) joined.add(k); }
+    const put = (k, name, r) => { if (!joined.has(k)) return; const g = forms.get(k) || new Map(); g.set(name, [...(g.get(name) || []), r]); forms.set(k, g); };
+    for (const s of use) s.words.forEach((w, i) => {
+      const k = lower(w.t, lang), next = s.words[i + 1];
+      if (joined.has(k)) put(k, k, [w.s, w.e]);
+      else if (/^\p{L}+[-–]\p{L}+$/u.test(k)) put(k.replace(/[-–]/, ''), k, [w.s, w.e]);
+      if (next && w.t.length >= 3 && next.t.length >= 3 && /^ $/.test(text.slice(w.e, next.s))) put(k + lower(next.t, lang), `${k} ${lower(next.t, lang)}`, [w.s, next.e]);
+    });
+    for (const g of forms.values()) compare('spell', [...g].map(([name, at]) => ({ name, at: at.filter(r => !proper(...r)) })));
+    if (lang === 'en') for (const [uk, us] of SPELLING) {
+      const a = find(uk).filter(r => !proper(...r)), b = find(us).filter(r => !proper(...r));
+      if (a.length && b.length) out.push(['english', a.length < b.length ? a : b, { a: a.length, b: b.length, sug: a.length < b.length ? 'US' : 'UK' }]);
+    }
+    return out;
+  }
+
   const LINKERS = {
     en: /^(?:additionally|furthermore|moreover|in addition|however|notably|importantly|consequently|therefore|thus|overall|similarly|in conclusion|interestingly)(?![\p{L}])/iu,
     tr: /^(?:ayrıca|bununla birlikte|bununla beraber|buna ek olarak|bunun yanı sıra|bunun yanında|öte yandan|dahası|üstelik|sonuç olarak|dolayısıyla|nitekim|bu nedenle|özellikle|benzer şekilde|ancak)(?![\p{L}])/iu
@@ -115,6 +268,9 @@ window.SS_RULES = (() => {
   }
   const compiled = {};
   for (const lang of ['en', 'tr']) compiled[lang] = PHRASES[lang].map(([src, why, sug]) => [compile(src, lang), ['filler', 'chat', 'plain', 'intens', 'soft'].includes(why) ? 'filler' : 'claim', why, sug]);
+
+  const names = {};
+  for (const lang of ['en', 'tr']) names[lang] = NAMES[lang].map(g => g.map(([name, src]) => [name, compile(src, lang)]));
 
   /* Paragraf ve başlıklar. PDF'den gelen satır sonları paragrafı bölmez. */
   function blocksOf(text) {
@@ -291,6 +447,8 @@ window.SS_RULES = (() => {
         add('repeat', 'phrase', list.map(ws => [ws[0].s, ws[n - 1].e]), { n: list.length });
       }
     }
+
+    for (const [why, ranges, extra] of termsOf(text, lang, end, blocks, sentences, inside)) add('term', why, ranges, extra);
 
     marks.sort((a, b) => a.ranges[0][0] - b.ranges[0][0] || b.ranges[0][1] - a.ranges[0][1]);
     const count = {};
