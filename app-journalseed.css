@@ -1,0 +1,26 @@
+/* JournalSeed. Ortak parçalar app-yourseed.css ve app-phraseseed.css içindedir. */
+.ps-pane textarea { min-height: 220px; font-size: 1rem; }
+.js-terms { display: grid; gap: 10px; min-width: 0; }
+.js-terms[hidden] { display: none; }
+.js-terms h3 { color: #333; font-size: 1.02rem; }
+.js-term { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid #cfe3f2; border-radius: 8px; background: #f0f8fd; color: #333; font-size: 0.93rem; }
+.js-term span { min-width: 0; padding: 6px 0 6px 13px; overflow-wrap: anywhere; }
+.js-term button { flex: none; width: 40px; min-height: 40px; border: 0; background: none; color: #555; font-size: 1.1rem; cursor: pointer; }
+.js-term button:hover { color: #b3261e; }
+.js-add { display: flex; gap: 8px; max-width: 420px; }
+.js-add input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1rem; }
+.js-list { counter-reset: j; display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid #e0e0e0; }
+.js-list > li { counter-increment: j; display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: 18px 0; border-bottom: 1px solid #e0e0e0; }
+.js-list > li::before { content: counter(j); color: #666; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.js-body { display: grid; gap: 6px; min-width: 0; }
+.js-name { color: #111; font-size: 1.1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.js-name a { color: #1a5fb4; }
+.js-pub { color: #666; font-size: 0.88rem; }
+.js-facts { color: #333; font-size: 0.95rem; line-height: 1.55; }
+.js-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.js-tags span { padding: 2px 9px; border: 1px solid #ccc; border-radius: 6px; color: #333; font-size: 0.8rem; font-weight: 600; }
+.js-body summary { width: fit-content; padding: 8px 0; color: #1a5fb4; font-size: 0.93rem; cursor: pointer; }
+.js-body details li { padding: 8px 0; border-top: 1px solid #eee; list-style: none; }
+.js-body details ul { margin: 0; padding: 0; }
+.js-body .ps-ref { margin: 0; }
+@media (max-width: 768px) { .js-list > li { grid-template-columns: 26px minmax(0, 1fr); } }
