@@ -5,7 +5,6 @@
   const L = document.documentElement.lang === 'tr' ? 'tr' : 'en';
   const C = window.YS_CONTENT[L], R = window.YS_RULES[L], U = C.ui, P = C.prompt;
   const KEY = 'yourseed:v1';
-  const TONE = 'tone.text';
   const SPEECH = [['tr-TR', 'Türkçe'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['de-DE', 'Deutsch'], ['fr-FR', 'Français'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-BR', 'Português (BR)'], ['nl-NL', 'Nederlands'], ['pl-PL', 'Polski'], ['ru-RU', 'Русский'], ['ar-SA', 'العربية'], ['hi-IN', 'हिन्दी'], ['zh-CN', '中文'], ['ja-JP', '日本語'], ['ko-KR', '한국어']];
   const LETTER = 'review.letter';
   const CHECK = 'check.text';
@@ -15,12 +14,16 @@
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ mode: 'article', task: 'rewrite', planTarget: 'project', promoOut: C.promoOut.map(o => o[0]), answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ mode: 'article', planTarget: 'project', promoOut: C.promoOut.map(o => o[0]), answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && typeof saved === 'object') S = { ...S, ...saved };
   } catch { /* bozuk kayıt: boş başla */ }
+  // Metin düzeltme sekmesi StyleSeed'e taşındı; orada kalan metni StyleSeed kendisi alır
+  const MODES = ['plan', 'article', 'check', 'review', 'promo'];
+  const moved = S.mode === 'tone' || Boolean((S.answers['tone.text'] || '').trim());
+  if (!MODES.includes(S.mode)) S.mode = 'article';
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); note.textContent = U.saved; }
@@ -54,8 +57,7 @@
     if (S.mode === 'plan') return PLAN;
     if (S.mode === 'promo') return PROMO;
     if (S.mode === 'review') return [...S.comments.map(c => ({ id: c.id, text: commentLabel(c) })), ...REVIEW];
-    if (S.mode === 'check') return [{ id: CHECK, text: U.checkQ }];
-    return [{ id: TONE, text: U.toneQ }];
+    return [{ id: CHECK, text: U.checkQ }];
   }
   const handled = q => Boolean(answer(q.id) || S.status[q.id]);
   const isAudiology = () => /odyolo|audiolog/i.test(val('field'));
@@ -161,20 +163,7 @@
     ]).replace(`${P.style}\n\n${P.answers}`, P.answers) + '\n';
   }
 
-  function tonePrompt() {
-    const text = answer(TONE), skills = val('skills');
-    const map = { dil: val('lang') || U.langDefault, tur: val('type') || U.typeDefault, kaynak: val('refs') || U.refsDefault };
-    const correct = S.task === 'correct';
-    return join([
-      P.toneHead, correct ? '' : fill(R.toneIntro, map), R[S.task],
-      skills ? fill(P.toneSkills, { b: skills }) : '',
-      P.fidelity, R.meaning,
-      skills || correct ? '' : join([P.style, fill(R.style, map)]),
-      termBlock(), skills || correct ? '' : turkishToEnglish(text), R.delivery, P.toneTalk,
-      P.toneText, P.toneNote, '=====', text || P.toneEmpty, '====='
-    ]) + '\n';
-  }
-  const buildPrompt = () => ({ tone: tonePrompt, plan: planPrompt, review: reviewPrompt, promo: promoPrompt }[S.mode] || articlePrompt)();
+  const buildPrompt = () => ({ plan: planPrompt, review: reviewPrompt, promo: promoPrompt }[S.mode] || articlePrompt)();
 
   /* ---------- Arayüz parçaları ---------- */
   const note = h('p', { className: 'ys-help' });
@@ -214,7 +203,7 @@
 
   function question({ id, text, hint }, statuses = ANSWER_STATUS) {
     const area = h('textarea', {
-      id: `q-${id}`, rows: id === TONE ? 10 : 3, placeholder: U.answerPh,
+      id: `q-${id}`, rows: 3, placeholder: U.answerPh,
       on: {
         input: e => { S.answers[id] = e.target.value; grow(area); changed(); },
         focus: () => choose(id)
@@ -469,7 +458,7 @@
   const bar = h('div', { className: 'ys-bar' }, h('div', { className: 'ys-bar__in' },
     barMic, h('div', { className: 'ys-bar__info' }, barState, barText), speech, nextBtn, copyBtn));
   if (!mic.supported) { barMic.hidden = speech.hidden = barState.hidden = true; }
-  syncers.push(() => { speech.value = S.speech; nextBtn.hidden = S.mode === 'tone'; bar.hidden = S.mode === 'check'; });
+  syncers.push(() => { speech.value = S.speech; bar.hidden = S.mode === 'check'; });
 
   async function copy(text, source) {
     let ok = true;
@@ -505,7 +494,7 @@
     if (S.mode !== 'check') previewTimer = setTimeout(() => { preview.textContent = buildPrompt(); }, 120);
     const review = S.mode === 'review', list = review ? S.comments : questions();
     progress.textContent = fill(review ? U.progressReview : U.progress, { n: String(list.filter(handled).length), t: String(list.length) });
-    progress.hidden = S.mode === 'tone' || !list.length;
+    progress.hidden = !list.length;
     promptHelp.textContent = S.mode === 'promo' ? U.promoPromptHelp : S.mode !== 'plan' ? U.promptHelp : S.planTarget === 'duet' ? U.duetPromptHelp : U.planPromptHelp;
   });
   function download() {
@@ -527,7 +516,7 @@
       mic.stop();
       // Yalnızca açık sekme silinir; alan, dil ve araç seçimi gibi ortak tercihler kalır
       for (const { id } of questions()) { delete S.answers[id]; delete S.status[id]; }
-      const own = { article: ['journal', 'abs'], tone: ['type'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], promo: ['promoRef', 'promoLang', 'promoSkills'], check: ['limitMain', 'limitAbs', 'limitItems'] };
+      const own = { article: ['journal', 'abs'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], promo: ['promoRef', 'promoLang', 'promoSkills'], check: ['limitMain', 'limitAbs', 'limitItems'] };
       for (const id of own[S.mode]) delete S.fields[id];
       if (S.mode === 'review') { delete S.answers[LETTER]; S.comments = []; S.split = ''; renderCards(); }
       if (S.mode === 'check') S.expect = EXPECT;
@@ -620,7 +609,8 @@
   syncers.push(() => { promptSection.hidden = S.mode === 'check'; });
   const app = document.getElementById('ys-app');
   app.replaceChildren(
-    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['tone', U.modeTone], ['check', U.modeCheck], ['review', U.modeReview], ['promo', U.modePromo]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
+    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['check', U.modeCheck], ['review', U.modeReview], ['promo', U.modePromo]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
+    moved ? h('p', { className: 'ys-notice' }, U.toneMoved, ' ', h('a', { href: `app-styleseed-${L}.html` }, U.toneLink)) : '',
     mic.supported ? '' : h('p', { className: 'ys-notice' }, U.unsupported),
     section('setup', U.setup, 'article',
       h('div', { className: 'ys-fields' },
@@ -660,13 +650,6 @@
         field('field', U.field, U.fieldPh, { mode: 'promo', help: U.audiologyOn, when: isAudiology }), field('promoLang', U.promoLang, U.langDefault),
         field('promoSkills', U.skills, U.optional, { wide: true, help: U.skillsOtherHelp }))),
     ...C.promo.map(s => section(s.id, s.label, 'promo', ...s.items.map(([id, text, hint]) => question({ id, text, hint }, id === 'promo.voice' ? null : PROMO_STATUS)))),
-    section('text', U.textLabel, 'tone',
-      question({ id: TONE, text: U.toneQ }, null),
-      h('div', { className: 'ys-field' }, h('span', {}, U.task), chips(U.task, [['rewrite', U.rewrite], ['correct', U.correct], ['shorten', U.shorten]], t => S.task === t, t => { S.task = t; })),
-      h('div', { className: 'ys-fields' },
-        field('lang', U.langTone, U.langDefault, { mode: 'tone' }), field('type', U.type, U.typeDefault, { mode: 'tone' }),
-        field('field', U.field, U.fieldPh, { mode: 'tone', help: U.audiologyOn, when: isAudiology }), field('terms', U.terms, U.termsPh, { mode: 'tone' }),
-        field('refs', U.refs, U.refsDefault, { mode: 'tone' }), field('skills', U.skills, U.skillsPh, { mode: 'tone', help: U.skillsHelp }))),
     section('check-text', U.textLabel, 'check',
       h('div', { className: 'ys-q' },
         h('label', { className: 'ys-q__text', htmlFor: checkArea.id }, U.checkQ), h('p', { className: 'ys-help', id: 'ys-check-help' }, U.checkHelp),

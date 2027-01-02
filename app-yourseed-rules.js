@@ -1,10 +1,9 @@
 /* YourSeed: üretilen prompta gömülen yazım kuralları (Türkçe ve İngilizce).
+   meaning, style, trEn ve audiology bloklarını StyleSeed de kullanır.
    Kural değiştirmek için yalnızca bu dosyayı düzenle; iki dili birlikte güncelle.
    {{...}} alanlarını app-yourseed.js doldurur. */
 window.YS_RULES = {
   tr: {
-    toneIntro: `Sana verdiğim metin not, dikte veya taslak olabilir ve herhangi bir dilde yazılmış olabilir. Metni {{dil}} dilinde, {{tur}} için uygun akademik üsluba getir. Sen editörsün, yazar değilsin.`,
-
     meaning: `Anlamı koru
 - Yeni bulgu, sayı, yöntem ayrıntısı, yorum veya kaynak ekleme.
 - Sayıları, birimleri, istatistikleri ve atıfları değiştirme.
@@ -19,16 +18,6 @@ window.YS_RULES = {
 - Etken çatıyı tercih et. Yapılan işlem yapandan önemliyse edilgen kullan.
 - Aynı kavrama metin boyunca aynı adı ver. Kısaltmayı ilk geçtiği yerde aç.
 - Yazım ve kaynak biçimi: {{kaynak}}.`,
-
-    delivery: `Teslim
-- Önce yalnızca düzenlenmiş metni ver.
-- Altına işaretlediğin yerleri ve uyarılarını kısa bir liste olarak ekle. İşaret yoksa liste ekleme.`,
-
-    rewrite: `Görev: Aktar. Metni akademik üslupla yeniden yaz. Hedef dil farklıysa çevir. Cümle yapısını değiştirebilirsin, anlamı değiştiremezsin.`,
-
-    correct: `Görev: Yalnızca düzelt. Dil bilgisi, yazım ve noktalama hatalarını düzelt. Çeviri yapma, doğru cümlelere dokunma.`,
-
-    shorten: `Görev: Kısalt. Metni %20-30 kısalt. Tekrarları ve gereksiz kelimeleri çıkar; bulgu, sayı veya atıf çıkarma.`,
 
     planSteps: `1. Önce yanıtlarımın tamamını ve projedeki dosyaları oku. Henüz belge yazma.
 2. Anladığın çalışmayı en çok beş cümleyle özetle. Dikte hatası olabilecek ad, terim ve sayıları listele.
@@ -246,8 +235,6 @@ Boşluklar
 - Cihazdan söz ederken "cochlear implant (CI)" yaz, "cochlear implantation" yazma.`,
   },
   en: {
-    toneIntro: `The text I give you may be notes, dictation or a draft, in any language. Put it into academic style in {{dil}}, suitable for {{tur}}. You are the editor, not the author.`,
-
     meaning: `Preserve the meaning
 - Do not add findings, numbers, method details, interpretations or references.
 - Do not change numbers, units, statistics or citations.
@@ -262,16 +249,6 @@ Boşluklar
 - Prefer the active voice. Use the passive when the action matters more than who did it.
 - Use one term for one concept throughout. Define each abbreviation at first use.
 - Spelling, punctuation and reference style: {{kaynak}}.`,
-
-    delivery: `Delivery
-- Give only the edited text first.
-- Below it, list the places you marked and any warnings. Leave the list out if there are none.`,
-
-    rewrite: `Task: Rewrite. Rewrite the text in academic style, translating it if the target language differs. You may change sentence structure but not meaning.`,
-
-    correct: `Task: Correct only. Fix grammar, spelling and punctuation. Do not translate, and leave correct sentences alone.`,
-
-    shorten: `Task: Shorten. Cut the text by 20-30%. Remove repetition and unnecessary words, but no findings, numbers or citations.`,
 
     planSteps: `1. First read all my answers and the files in the project. Do not write any documents yet.
 2. Summarise the study as you understand it in at most five sentences. List names, terms and numbers that may be speech recognition errors.

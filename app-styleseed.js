@@ -3,14 +3,36 @@
 (() => {
   const L = document.documentElement.lang === 'tr' ? 'tr' : 'en';
   const C = window.SS_CONTENT[L], U = C.ui, P = C.prompt, R = window.SS_RULES;
+  const W = C.whole, Y = window.YS_RULES[L];
   const KEY = 'styleseed:v1', UNDER = ['long', 'rhythm'];
 
-  const blank = () => ({ text: '', lang: 'auto', limit: 0, off: [], skip: [], mode: 'full', view: false });
+  const blank = () => ({ text: '', lang: 'auto', limit: 0, off: [], skip: [], mode: 'full', task: 'marks', fields: {}, view: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && typeof saved === 'object') S = { ...S, ...saved };
   } catch { /* bozuk kayıt: boş başla */ }
+  // YourSeed'in kaldırılan metin düzeltme sekmesinde kalan metin
+  const YS_KEY = 'yourseed:v1';
+  function leftover() {
+    try { const o = JSON.parse(localStorage.getItem(YS_KEY)); return o && o.answers && (o.answers['tone.text'] || '').trim() ? o : null; } catch { return null; }
+  }
+  function bring() {
+    const o = leftover();
+    if (!o) return false;
+    const f = o.fields || {}, pickField = k => (typeof f[k] === 'string' ? f[k] : '');
+    S.text = o.answers['tone.text'];
+    S.task = ['rewrite', 'correct', 'shorten'].includes(o.task) ? o.task : 'rewrite';
+    S.fields = { ...Object.fromEntries(['type', 'field', 'terms', 'refs', 'skills'].map(k => [k, pickField(k)])), target: pickField('lang') || C.langName.en };
+    S.view = true;
+    try { // yeni kayıt yazılmadan eskisini silme
+      localStorage.setItem(KEY, JSON.stringify(S));
+      delete o.answers['tone.text'];
+      localStorage.setItem(YS_KEY, JSON.stringify(o));
+    } catch { /* kaydedilemezse metin iki yerde de kalır */ }
+    return true;
+  }
+  const broughtNow = !S.text.trim() && bring();
   let saveOk = true;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); saveOk = true; } catch { saveOk = false; }
@@ -28,6 +50,11 @@
     return el;
   }
   const fill = (text, map) => text.replace(/{(\w+)}/g, (_, k) => map[k] ?? '');
+  const fillY = (text, map) => text.replace(/{{(\w+)}}/g, (_, k) => map[k] ?? '');
+  const val = id => (S.fields[id] || '').trim();
+  // Hazır odyoloji terimleri İngilizcedir; yalnızca çıkacak metin İngilizceyse eklenir
+  const toEnglish = () => (S.task !== 'correct' && val('target') ? /^(en|ing|İng)/i.test(val('target')) : result.lang === 'en');
+  const isAudiology = () => toEnglish() && /odyolo|audiolog/i.test(val('field'));
   const button = (text, click, main) => h('button', { type: 'button', className: 'ys-btn' + (main ? ' ys-btn--main' : ''), on: { click } }, text);
 
   /* ---------- Durum ---------- */
@@ -38,13 +65,40 @@
   function run() { result = R.analyze(S.text, { lang: S.lang, limit: S.limit }); current = null; }
 
   /* ---------- Prompt ---------- */
-  function buildPrompt() {
-    const marks = chosen();
-    if (!marks.length) return '';
+  function markList(marks) {
     marks.forEach((m, i) => { m.no = i + 1; });
     const byWhy = new Map();
     for (const m of marks) byWhy.set(m.why, [...(byWhy.get(m.why) || []), m]);
-    const list = [...byWhy].map(([why, ms]) => `- ${ms.map(m => m.no + (m.sug ? ` (${P.suggestion}: ${m.sug})` : '')).join(', ')}: ${C.why[why][1]}`);
+    return [...byWhy].map(([why, ms]) => `- ${ms.map(m => m.no + (m.sug ? ` (${P.suggestion}: ${m.sug})` : '')).join(', ')}: ${C.why[why][1]}`).join('\n');
+  }
+  function termBlock() {
+    const terms = val('terms');
+    if (isAudiology()) return Y.audiology + (terms ? '\n' + fillY(W.extraTerms, { t: terms }) : '');
+    if (!val('field') && !terms) return '';
+    return fillY(W.fieldTerms, { alan: val('field') || W.none, terimler: terms ? fillY(W.useTerms, { t: terms }) : '' });
+  }
+  // Metnin tamamı: baştan yaz, kısalt, yalnızca düzelt
+  function wholePrompt() {
+    const correct = S.task === 'correct', skills = val('skills'), target = val('target');
+    const marks = correct ? [] : chosen(), list = markList(marks);
+    const map = { dil: target || W.sameLang, tur: val('type') || U.typeDefault, kaynak: val('refs') || U.refsDefault };
+    const trEn = !correct && !skills && result.lang === 'tr' && toEnglish();
+    return [
+      W.head, correct ? '' : fillY(W.intro, map), W[S.task], skills ? fillY(W.skills, { b: skills }) : '',
+      W.content, Y.meaning,
+      skills || correct ? '' : W.style + '\n\n' + fillY(Y.style, map), termBlock(), trEn ? Y.trEn : '',
+      list ? [W.marks, W.marksText, list].join('\n\n') : '',
+      W.delivery, W.text, W.note, '=====', R.tagged(S.text, marks, 0, S.text.length).trim(), '====='
+    ].filter(Boolean).join('\n\n') + '\n';
+  }
+  function buildPrompt() {
+    if (!S.text.trim()) return '';
+    return S.task === 'marks' ? marksPrompt() : wholePrompt();
+  }
+  function marksPrompt() {
+    const marks = chosen();
+    if (!marks.length) return '';
+    const list = markList(marks);
     const part = S.mode === 'part';
     const body = part
       ? R.passages(result, marks).map(p => R.tagged(S.text, marks, p.s, p.e)).join('\n\n[...]\n\n')
@@ -53,7 +107,7 @@
     return [
       P.head, P.intro + (part ? ' ' + P.introPart : ''),
       P.rules, P.list.map(r => '- ' + fill(r, { dil: C.langName[result.lang] })).join('\n'),
-      P.marks, list.join('\n'),
+      P.marks, list,
       P.out, out.map((r, i) => `${i + 1}. ${r}`).join('\n'),
       P.text, P.textNote, body
     ].join('\n\n') + '\n';
@@ -156,7 +210,27 @@
   const rerun = () => { if (S.view) run(); };
   const langRow = choice(U.textLang, [['auto', U.auto], ['tr', 'Türkçe'], ['en', 'English']], () => S.lang, v => { S.lang = v; rerun(); });
   const limitRow = choice(`${U.limit} (${U.words})`, [[0, U.auto], [20, '20'], [25, '25'], [30, '30'], [35, '35'], [40, '40']], () => S.limit, v => { S.limit = v; rerun(); });
+  const taskRow = choice(U.task, Object.entries(U.tasks), () => S.task, v => { S.task = v; });
   const modeRow = choice(U.mode, [['full', U.full], ['part', U.part]], () => S.mode, v => { S.mode = v; });
+
+  const inputs = [];
+  function field(id, label, ph, opts = {}) {
+    const box = h('input', { type: 'text', id: `ss-f-${id}`, placeholder: ph, autocomplete: 'off', on: { input: e => { S.fields[id] = e.target.value; save(); drawFields(); drawPrompt(); } } });
+    const help = opts.help ? h('small', {}, opts.help) : null;
+    const el = h('label', { className: 'ys-field' + (opts.wide ? ' ys-field--wide' : '') }, h('span', {}, label), box, help);
+    inputs.push(() => {
+      if (box.value !== (S.fields[id] || '')) box.value = S.fields[id] || '';
+      el.hidden = S.task === 'correct' && !opts.always;
+      if (help && opts.when) help.hidden = !opts.when();
+    });
+    return el;
+  }
+  const fieldBox = h('div', { className: 'ys-fields' },
+    field('target', U.target, U.targetPh), field('type', U.type, U.typeDefault),
+    field('field', U.field, U.fieldPh, { always: true, help: U.audiologyOn, when: isAudiology }), field('terms', U.terms, U.termsPh, { always: true }),
+    field('refs', U.refs, U.refsDefault), field('skills', U.skills, U.skillsPh, { always: true, help: U.skillsHelp, when: () => S.task !== 'correct' }));
+  function drawFields() { fieldBox.hidden = S.task === 'marks'; inputs.forEach(f => f()); }
+  const ysBtn = button(U.fromYs, () => { if (bring()) { input.value = S.text; run(); all(); toast(U.moved); } });
 
   const checkBtn = button(U.check, check, true), editBtn = button(U.edit, edit);
   const sampleBtn = button(U.sample, () => { S.text = input.value = C.sample; check(); });
@@ -175,6 +249,7 @@
     input.hidden = checkBtn.hidden = S.view;
     view.hidden = filterBox.hidden = editBtn.hidden = info.hidden = !S.view;
     sampleBtn.hidden = S.view || Boolean(S.text.trim());
+    ysBtn.hidden = S.view || Boolean(S.text.trim()) || !leftover();
     clearBtn.hidden = !S.text;
     rhythm.hidden = !S.view || !result.sentences.length;
   }
@@ -233,7 +308,7 @@
     prev.hidden = next.hidden = !S.view || !ms.length;
     skipBtn.hidden = !m;
     barMain.textContent = S.view ? U.copy : U.check;
-    barMain.disabled = S.view ? !chosen().length : !S.text.trim();
+    barMain.disabled = S.view ? !buildPrompt() : !S.text.trim();
     if (!m) {
       barTitle.textContent = !S.view ? U.editing : ms.length ? U.idle : result.marks.length ? U.noneOn : U.none;
       barText.textContent = S.view && ms.length ? U.idleText : '';
@@ -251,7 +326,7 @@
     const text = S.view ? buildPrompt() : '';
     preview.textContent = text || U.nothing;
     count.textContent = S.view ? fill(U.selected, { n: chosen().length }) : '';
-    count.hidden = !S.view;
+    count.hidden = !S.view || S.task === 'correct';
     copyBtn.disabled = !text;
   }
   async function copy() {
@@ -285,7 +360,9 @@
   function all() {
     save();
     tools();
-    langRow.draw(); limitRow.draw(); modeRow.draw();
+    langRow.draw(); limitRow.draw(); modeRow.draw(); taskRow.draw();
+    modeRow.el.hidden = S.task !== 'marks';
+    drawFields();
     if (S.view) { drawFilters(); drawView(); drawRhythm(); info.textContent = result.cut ? U.cut : ''; info.hidden = !result.cut; }
     drawBar();
     drawPrompt();
@@ -294,11 +371,12 @@
   app.classList.add('ss-app');
   app.replaceChildren(
     h('p', { className: 'ys-notice' }, U.limits),
-    section('text', U.text, filterBox, input, view, info, h('div', { className: 'ys-actions' }, checkBtn, editBtn, sampleBtn, clearBtn), note, langRow.el, limitRow.el),
+    section('text', U.text, filterBox, input, view, info, h('div', { className: 'ys-actions' }, checkBtn, editBtn, sampleBtn, ysBtn, clearBtn), note, langRow.el, limitRow.el),
     rhythm,
-    section('prompt', U.prompt, modeRow.el, count, h('p', { className: 'ys-help' }, U.promptHelp), preview, h('div', { className: 'ys-actions' }, copyBtn))
+    section('prompt', U.prompt, taskRow.el, modeRow.el, fieldBox, count, h('p', { className: 'ys-help' }, U.promptHelp), preview, h('div', { className: 'ys-actions' }, copyBtn))
   );
   document.body.append(bar, toastBox);
   if (S.view && S.text.trim()) run(); else S.view = false;
   all();
+  if (broughtNow) toast(U.moved);
 })();
