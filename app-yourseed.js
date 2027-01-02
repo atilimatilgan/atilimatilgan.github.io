@@ -11,11 +11,11 @@
   const CHECK = 'check.text';
   const EXPECT = ['abstract', 'keywords', 'intro', 'methods', 'results', 'discussion', 'references', 'ethics', 'funding', 'conflict'];
   const flat = sections => sections.flatMap(s => s.items.map(([id, text, hint]) => ({ id, text, hint })));
-  const ARTICLE = flat(C.questions), PLAN = flat(C.plan), REVIEW = flat([{ items: C.review }]);
+  const ARTICLE = flat(C.questions), PLAN = flat(C.plan), PROMO = flat(C.promo), REVIEW = flat([{ items: C.review }]);
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ mode: 'article', task: 'rewrite', planTarget: 'project', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ mode: 'article', task: 'rewrite', planTarget: 'project', promoOut: C.promoOut.map(o => o[0]), answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -52,6 +52,7 @@
   function questions() {
     if (S.mode === 'article') return ARTICLE;
     if (S.mode === 'plan') return PLAN;
+    if (S.mode === 'promo') return PROMO;
     if (S.mode === 'review') return [...S.comments.map(c => ({ id: c.id, text: commentLabel(c) })), ...REVIEW];
     if (S.mode === 'check') return [{ id: CHECK, text: U.checkQ }];
     return [{ id: TONE, text: U.toneQ }];
@@ -66,9 +67,9 @@
     if (!val('field') && !terms) return '';
     return fill(P.fieldTerms, { alan: val('field') || P.none, terimler: terms ? fill(P.useTerms, { t: terms }) : '' });
   }
-  function turkishToEnglish(text) {
+  function turkishToEnglish(text, lang = val('lang')) {
     const source = L === 'tr' || /[ğışİ]/.test(text);
-    return source && /^(en|ing|İng)/i.test(val('lang') || U.langDefault) ? R.trEn : '';
+    return source && /^(en|ing|İng)/i.test(lang || U.langDefault) ? R.trEn : '';
   }
   const join = parts => parts.filter(Boolean).join('\n\n');
 
@@ -124,6 +125,19 @@
     ]) + '\n';
   }
 
+  function promoPrompt() {
+    const dil = val('promoLang') || U.langDefault, out = C.promoOut.filter(([id]) => S.promoOut.includes(id));
+    const info = [[P.lPromoRef, val('promoRef') || P.none], [P.lField, val('field') || P.none], [P.lPromoLang, dil], [P.lPromoOut, out.map(o => o[1]).join(', ') || P.none]];
+    return join([
+      P.head, P.promoRole, P.promoInfo, infoList(info),
+      P.how, R.promoSteps, fill(P.promoTalk, { dil }), otherSkills('promoSkills'),
+      P.fidelity, R.promoFidelity, R.meaning,
+      P.promoVoice, R.promoVoice, termBlock(), turkishToEnglish(PROMO.map(q => answer(q.id)).join(' '), dil),
+      out.length ? P.promoFormat : '', ...out.map(([id]) => ({ post: R.promoPost, longform: R.promoLongform }[id])),
+      P.answers, P.answersNote, ...answerSections(C.promo), '---', P.start
+    ]) + '\n';
+  }
+
   function articlePrompt() {
     const map = { dil: val('lang') || U.langDefault, kaynak: val('refs') || U.refsDefault, ozet: val('abs') || P.absNone };
     const skills = val('skills');
@@ -160,7 +174,7 @@
       P.toneText, P.toneNote, '=====', text || P.toneEmpty, '====='
     ]) + '\n';
   }
-  const buildPrompt = () => ({ tone: tonePrompt, plan: planPrompt, review: reviewPrompt }[S.mode] || articlePrompt)();
+  const buildPrompt = () => ({ tone: tonePrompt, plan: planPrompt, review: reviewPrompt, promo: promoPrompt }[S.mode] || articlePrompt)();
 
   /* ---------- Arayüz parçaları ---------- */
   const note = h('p', { className: 'ys-help' });
@@ -195,6 +209,7 @@
 
   const ANSWER_STATUS = [['unknown', U.unknown], ['notyet', U.notyet]];
   const PLAN_STATUS = [['unknown', U.unknown], ['undecided', U.undecided]];
+  const PROMO_STATUS = [['inpaper', U.inpaper], ['unknown', U.unknown]];
   const STANCES = ['agree', 'partly', 'disagree', 'unsure'].map(k => [k, U[k]]);
 
   function question({ id, text, hint }, statuses = ANSWER_STATUS) {
@@ -491,7 +506,7 @@
     const review = S.mode === 'review', list = review ? S.comments : questions();
     progress.textContent = fill(review ? U.progressReview : U.progress, { n: String(list.filter(handled).length), t: String(list.length) });
     progress.hidden = S.mode === 'tone' || !list.length;
-    promptHelp.textContent = S.mode !== 'plan' ? U.promptHelp : S.planTarget === 'duet' ? U.duetPromptHelp : U.planPromptHelp;
+    promptHelp.textContent = S.mode === 'promo' ? U.promoPromptHelp : S.mode !== 'plan' ? U.promptHelp : S.planTarget === 'duet' ? U.duetPromptHelp : U.planPromptHelp;
   });
   function download() {
     const url = URL.createObjectURL(new Blob([buildPrompt()], { type: 'text/markdown;charset=utf-8' }));
@@ -512,7 +527,7 @@
       mic.stop();
       // Yalnızca açık sekme silinir; alan, dil ve araç seçimi gibi ortak tercihler kalır
       for (const { id } of questions()) { delete S.answers[id]; delete S.status[id]; }
-      const own = { article: ['journal', 'abs'], tone: ['type'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], check: ['limitMain', 'limitAbs', 'limitItems'] };
+      const own = { article: ['journal', 'abs'], tone: ['type'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], promo: ['promoRef', 'promoLang', 'promoSkills'], check: ['limitMain', 'limitAbs', 'limitItems'] };
       for (const id of own[S.mode]) delete S.fields[id];
       if (S.mode === 'review') { delete S.answers[LETTER]; S.comments = []; S.split = ''; renderCards(); }
       if (S.mode === 'check') S.expect = EXPECT;
@@ -605,7 +620,7 @@
   syncers.push(() => { promptSection.hidden = S.mode === 'check'; });
   const app = document.getElementById('ys-app');
   app.replaceChildren(
-    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['tone', U.modeTone], ['check', U.modeCheck], ['review', U.modeReview]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
+    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['tone', U.modeTone], ['check', U.modeCheck], ['review', U.modeReview], ['promo', U.modePromo]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
     mic.supported ? '' : h('p', { className: 'ys-notice' }, U.unsupported),
     section('setup', U.setup, 'article',
       h('div', { className: 'ys-fields' },
@@ -638,6 +653,13 @@
       h('div', { className: 'ys-actions' }, h('button', { type: 'button', className: 'ys-btn', on: { click: addComment } }, U.addComment))),
     section('review-general', U.generalLabel, 'review', ...C.review.map(([id, text, hint]) => question({ id, text, hint }, null))),
     toolsSection('review', 'reviewSkills', U.skillsOtherPh, U.skillsOtherHelp),
+    section('promo-setup', U.setup, 'promo',
+      h('div', { className: 'ys-field' }, h('span', {}, U.promoOutLabel), chips(U.promoOutLabel, C.promoOut, id => S.promoOut.includes(id), toggleIn('promoOut'))),
+      h('div', { className: 'ys-fields' },
+        field('promoRef', U.promoRef, U.promoRefPh, { wide: true }),
+        field('field', U.field, U.fieldPh, { mode: 'promo', help: U.audiologyOn, when: isAudiology }), field('promoLang', U.promoLang, U.langDefault),
+        field('promoSkills', U.skills, U.optional, { wide: true, help: U.skillsOtherHelp }))),
+    ...C.promo.map(s => section(s.id, s.label, 'promo', ...s.items.map(([id, text, hint]) => question({ id, text, hint }, id === 'promo.voice' ? null : PROMO_STATUS)))),
     section('text', U.textLabel, 'tone',
       question({ id: TONE, text: U.toneQ }, null),
       h('div', { className: 'ys-field' }, h('span', {}, U.task), chips(U.task, [['rewrite', U.rewrite], ['correct', U.correct], ['shorten', U.shorten]], t => S.task === t, t => { S.task = t; })),

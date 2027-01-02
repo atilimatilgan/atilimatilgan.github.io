@@ -1,0 +1,44 @@
+/* StyleSeed. Ortak parçalar app-yourseed.css içindedir.
+   Cümle düzeyindeki işaretler alt çizgi, sözcük düzeyindekiler zemin rengidir; böylece üst üste gelince ikisi de görünür. */
+.ss-app {
+    --long: #257de0; --rhythm: #f47230; --punct: #00b894; --filler: #f2a600; --claim: #ee7fac; --repeat: #6a4ce2;
+}
+.ss-c-long { --c: var(--long); } .ss-c-rhythm { --c: var(--rhythm); } .ss-c-punct { --c: var(--punct); }
+.ss-c-filler { --c: var(--filler); } .ss-c-claim { --c: var(--claim); } .ss-c-repeat { --c: var(--repeat); }
+
+.ss-input { display: block; width: 100%; min-height: 300px; padding: 16px 18px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1rem; line-height: 1.7; resize: vertical; }
+.ss-view { padding: 4px 0; color: #333; font-size: 1.05rem; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ss-m { cursor: pointer; border-radius: 2px; }
+.ss-m--under { box-shadow: inset 0 -2px var(--u); }
+.ss-m--fill { background: color-mix(in srgb, var(--c) 30%, #fff); }
+.ss-m--off { background: none; box-shadow: none; text-decoration: underline dotted #767676; text-underline-offset: 4px; }
+.ss-m--now { outline: 2px solid #111; outline-offset: 1px; }
+.ss-cut { color: #767676; }
+
+.ss-key { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; background: var(--c); vertical-align: -1px; }
+.ss-key--under { height: 4px; border-radius: 2px; vertical-align: 3px; }
+.ss-filter { min-height: 44px; padding: 7px 14px; border: 1px solid #ccc; border-radius: 22px; background: #fff; font-size: 0.9rem; cursor: pointer; }
+.ss-filter:hover { border-color: #1a5fb4; }
+.ss-app .ss-filter[aria-pressed=false] { color: #666; background: #f4f4f4; text-decoration: line-through; }
+.ss-filter[aria-pressed=false] .ss-key { background: #bbb; }
+.ss-filter b { margin-left: 6px; }
+
+.ss-stats { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.ss-stats b { margin-right: 6px; font-size: 1.35rem; color: #111; }
+.ss-stats span { color: #666; font-size: 0.93rem; }
+.ss-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 120px; border-bottom: 1px solid #ccc; overflow-x: auto; overflow-y: hidden; }
+.ss-bar { flex: 1 0 6px; max-width: 24px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; }
+.ss-bar i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: #b3b3b3; }
+.ss-bar--long i { background: var(--long); }
+.ss-bar:hover i, .ss-bar:focus-visible i { background: #111; }
+.ss-caption { min-height: 3em; margin-top: -14px; color: #666; font-size: 0.88rem; line-height: 1.5; }
+.ss-nav { flex: none; width: 44px; height: 44px; border: 1px solid #ccc; border-radius: 50%; background: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.ss-nav:hover { border-color: #1a5fb4; }
+.ss-nav:disabled { opacity: 0.45; cursor: default; }
+.ss-bar-key { width: 12px; height: 12px; margin-right: 8px; display: inline-block; border-radius: 3px; background: var(--c); }
+@media (max-width: 768px) {
+    body { padding-bottom: 190px; }
+    .ss-bottom .ys-bar__info { order: -1; flex-basis: 100%; }
+    .ss-bottom .ys-btn--main { margin-left: auto; }
+    .ss-input { min-height: 240px; }
+}
