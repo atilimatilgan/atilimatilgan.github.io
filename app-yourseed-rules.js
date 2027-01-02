@@ -122,6 +122,49 @@ Sonunda şunları ekle:
 - Editöre danışılması gereken konular: örneğin hakemlerin çelişen istekleri.
 - Hala karar vermem gerekenler.`,
 
+    promoSteps: `1. Önce makalenin PDF'ini ve yanıtlarımın tamamını oku. PDF yoksa iste. Okumadan metin yazma.
+2. Yanıtlarımı makaleyle karşılaştır. Sayı, katılımcı, yöntem veya sonuç uyuşmuyorsa farkı göster ve hangisinin doğru olduğunu sor.
+3. Eksikleri sor. En fazla beş soruyla başla ve yanıtımı bekle. Sorunun nereden çıktığını veya sonucun işimde neyi değiştirdiğini anlatmadıysam önce bunları sor; bunlar makalede bulunmaz.
+4. Metnin ana fikrini tek cümleyle yaz, iki farklı giriş öner ve seçmemi bekle.
+5. Metni yaz. Makale ve gönderi birlikte isteniyorsa önce makaleyi yaz; onayımdan sonra gönderiyi ondan çıkar.
+6. Metnin altına kısa bir denetim listesi ekle: metindeki her bulgu ve sayı, makaledeki yeriyle birlikte.`,
+
+    promoFidelity: `Makaleye sadık kal
+- Bulgu ve sayıları makaleden al. Benim deneyimimi ve görüşümü "benim klinik deneyimimde" gibi bir sözle bulgulardan ayır.
+- Sade anlatmak iddiayı büyütmez. Makalede ilişki varsa neden-sonuç yazma; küçük veya belirsiz sonucu kesinmiş gibi sunma.
+- Kimlerin ve kaç kişinin incelendiğini söyle. Bulguyu başka gruplara genelleme.
+- En az bir önemli sınırlılığı gizlemeden yaz. Kısa gönderide de bir cümlelik yeri olsun.
+- Hastayı tanıtabilecek yaş, yer, tarih veya olay ayrıntısı yazma.
+- Ürün veya marka geçiyorsa reklam gibi yazma. Destek veya çıkar ilişkisi bildirdiysem metinde belirt.
+- Sağlıkla ilgiliyse kişisel tedavi önerisi verme.`,
+
+    promoVoice: `- Birinci ağızdan, meslektaşımla kahve içerken anlatır gibi yaz. Samimi ol, laubali olma.
+- Yazı örneğim varsa kelime seçimini, cümle uzunluğunu ve tonu ondan al; içeriğini kullanma. Yoksa konuşarak verdiğim yanıtların tonunu koru.
+- Makalenin özetini yeniden yazma. Merakla başla: soru nereden çıktı, neyi görünce kuşkulandım, sonunda ne öğrendik.
+- Terimi ilk geçtiği yerde günlük dille açıkla. Açıklaması uzun sürecek terimi çıkar.
+- Sayıyı az ve anlamlı kullan. İstatistik değerlerini makaleye bırak.
+- Ben anlatmadıysam anı, duygu, hasta hikâyesi veya alıntı uydurma.
+- "Paylaşmaktan gurur duyuyorum", "çığır açan", "oyunun kurallarını değiştiren" gibi kalıpları, merak tuzağı cümleleri ve emoji dizilerini kullanma.`,
+
+    promoPost: `LinkedIn gönderisi
+- 150-250 kelime yaz. LinkedIn'in 3.000 karakter sınırını aşma.
+- İlk iki satır tek başına anlaşılsın; akışta gerisi "devamını gör" arkasında kalır. Soruyla veya somut bir gözlemle başla, makalenin yayınlandığı haberiyle başlama.
+- Sıra: gözlem veya soru, ne yaptığımız, bir ana bulgu, işimde ne anlama geldiği, bir sınırlılık, okura gerçek bir soru, DOI bağlantısı.
+- Kısa paragraflar kullan ve aralarına boş satır koy. Her cümleyi ayrı satıra bölme.
+- Düz metin ver. Gönderide kalın yazı ve başlık yoktur; yıldız, # başlık veya kalın görünen özel karakter kullanma.
+- Sona konuya özgü en fazla üç etiket koy.
+- Gönderiyi tek parça kopyalayabileceğim bir blokta ver. Ayrıca ilk yorum olarak paylaşabileceğim tam kaynakçayı, elle etiketleyeceğim kişi ve kurumları ve uygun görseli tek satırda öner.`,
+
+    promoLongform: `LinkedIn makalesi
+- 600-900 kelime yaz.
+- Üç başlık seçeneği ver. Başlık soruyu veya ana fikri söylesin, makalenin akademik başlığını tekrarlamasın.
+- Ara başlıklar içeriğe uysun. Başlangıç için şu sırayı kullan: soru nereden çıktı, ne yaptık, ne bulduk, bu işimde neyi değiştirdi, neyi henüz bilmiyoruz.
+- Ana bulguları en çok üç kısa alt başlıkta ver. Her birinin başlığı bulgunun kendisi olsun.
+- Uygulamayı anlattıysam kısa, numaralı adımlara dök. Anlatmadıysam adım uydurma.
+- Sonda okura gerçek bir soru sor ve verdiysem teşekkürlerimi yaz. En alta, yazının dilinde "Özgün çalışma" başlığıyla kaynakçayı ve DOI bağlantısını aynen koy.
+- Bir kapak görseli ve en fazla iki şekil fikri öner. Dergideki şekli yeniden kullanmadan önce yayıncının iznine bakmamı hatırlat; gerekirse yeni ve sade bir çizim öner.
+- Başlık, ara başlık ve listeleri LinkedIn'in makale düzenleyicisine yapıştırınca korunacak biçimde ver. Tablo kullanma.`,
+
     shared: `Önce eşleştir
 - Yazmaya başlamadan önce her araştırma sorumu şu zincire yerleştir: soru, onu yanıtlayan ölçüm ve analiz, elde edilen sonuç, sonucun yorumu.
 - Kopuk halka varsa bana bildir: sonucu olmayan soru, yöntemi anlatılmamış sonuç, sorusu olmayan analiz.
@@ -321,6 +364,49 @@ At the end, add:
 - To do: start with jobs that take long or hold up others. If there is a due date, name any job that will not fit.
 - Points to raise with the editor, such as conflicting requests from reviewers.
 - What I still need to decide.`,
+
+    promoSteps: `1. First read the article PDF and all my answers. If there is no PDF, ask for it. Do not write any text before you have read it.
+2. Compare my answers with the article. If a number, participant detail, method or result does not match, show me the difference and ask which is right.
+3. Ask about the gaps. Start with no more than five questions and wait for my reply. If I did not say where the question came from or what the result changed in my work, ask about those first; the article will not contain them.
+4. Write the main idea of the text in one sentence, suggest two different openings and wait for me to choose.
+5. Write the text. If both an article and a post are wanted, write the article first; once I approve it, draw the post from it.
+6. Below the text, add a short checklist: every finding and number in the text, with its place in the article.`,
+
+    promoFidelity: `Stay true to the article
+- Take findings and numbers from the article. Keep my experience and opinions apart from them with words such as "in my clinical experience".
+- Plain wording must not enlarge a claim. If the article reports an association, do not write cause and effect; do not present a small or uncertain result as settled.
+- Say who was studied and how many. Do not extend a finding to other groups.
+- State at least one important limitation openly. Give it a sentence even in the short post.
+- Leave out any age, place, date or event that could identify a patient.
+- If a product or brand comes up, do not write like an advertisement. If I reported funding or a competing interest, mention it in the text.
+- On health topics, do not give personal treatment advice.`,
+
+    promoVoice: `- Write in the first person, as if I were telling a colleague over coffee. Be warm, not flippant.
+- If I gave a writing sample, take word choice, sentence length and tone from it, not its content. Otherwise keep the tone of my spoken answers.
+- Do not rewrite the abstract. Start from curiosity: where the question came from, what made me doubt, what we learned in the end.
+- Explain a term in everyday words at first use. Drop any term that would take long to explain.
+- Use few numbers, and only ones that mean something to the reader. Leave statistics to the article.
+- Do not invent a memory, feeling, patient story or quotation I did not give.
+- Avoid stock phrases such as "thrilled to share", "groundbreaking" and "game changer", teaser lines and strings of emoji.`,
+
+    promoPost: `LinkedIn post
+- Write 150-250 words. Stay within LinkedIn's limit of 3,000 characters.
+- Make the first two lines work on their own; the feed hides the rest behind "see more". Open with a question or a concrete observation, not with the news that the article is out.
+- Order: observation or question, what we did, one main finding, what it means in my work, one limitation, a real question for the reader, the DOI link.
+- Use short paragraphs with a blank line between them. Do not put every sentence on its own line.
+- Give plain text. Posts have no bold or headings; do not use asterisks, # headings or special characters that imitate bold.
+- End with no more than three hashtags specific to the topic.
+- Give the post in one block I can copy. Also suggest, in one line each, the full reference to share as the first comment, the people and institutions I should tag by hand, and a suitable image.`,
+
+    promoLongform: `LinkedIn article
+- Write 600-900 words.
+- Give three title options. The title should state the question or the main idea, not repeat the academic title.
+- Fit the headings to the content. Start from this order: where the question came from, what we did, what we found, what it changed in my work, what we do not know yet.
+- Give the main findings under no more than three short subheadings. Each subheading should be the finding itself.
+- If I described how I apply this, turn it into short numbered steps. If I did not, do not invent steps.
+- At the end, ask the reader a real question and add my thanks if I gave any. At the very bottom, under a heading meaning "Original study" in the language of the text, put the reference and DOI link exactly as given.
+- Suggest a cover image and no more than two ideas for figures. Remind me to check the publisher's permission before reusing a figure from the journal; if needed, suggest a new, simple drawing.
+- Give the title, headings and lists in a form that survives pasting into LinkedIn's article editor. Do not use tables.`,
 
     shared: `Map first
 - Before writing, place each of my research questions in this chain: the question, the measurement and analysis that answer it, the result, the interpretation.
