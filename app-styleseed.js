@@ -2,15 +2,15 @@
    Kurallar: app-styleseed-rules.js, metinler: app-styleseed-content.js, ortak stiller: app-yourseed.css */
 (() => {
   const L = document.documentElement.lang === 'tr' ? 'tr' : 'en';
-  const C = window.SS_CONTENT[L], U = C.ui, P = C.prompt, R = window.SS_RULES;
+  const C = window.SS_CONTENT[L], U = C.ui, P = C.prompt, R = window.SS_RULES, D = window.SS_READ;
   const W = C.whole, Y = window.YS_RULES[L];
-  const KEY = 'styleseed:v1', UNDER = ['long', 'rhythm'];
+  const KEY = 'styleseed:v1', UNDER = ['long', 'rhythm', 'hard'];
 
-  const blank = () => ({ text: '', lang: 'auto', limit: 0, off: [], skip: [], mode: 'full', task: 'marks', fields: {}, view: false });
+  const blank = () => ({ text: '', lang: 'auto', limit: 0, off: ['passive'], skip: [], hard: [], sort: 'text', metric: 'flesch', mode: 'full', task: 'marks', fields: {}, view: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && typeof saved === 'object') S = { ...S, ...saved };
+    if (saved && typeof saved === 'object') S = { ...S, ...saved, off: saved.hard ? saved.off : [...(saved.off || []), 'passive'] }; // edilgen türü eski kayıtlarda kapalı başlar
   } catch { /* bozuk kayıt: boş başla */ }
   // YourSeed'in kaldırılan metin düzeltme sekmesinde kalan metin
   const YS_KEY = 'yourseed:v1';
@@ -62,7 +62,31 @@
   const shown = () => result.marks.filter(m => !S.off.includes(m.cat));
   const skipped = m => S.skip.includes(m.key);
   const chosen = () => shown().filter(m => !skipped(m));
-  function run() { result = R.analyze(S.text, { lang: S.lang, limit: S.limit }); current = null; }
+  function run() { result = R.analyze(S.text, { lang: S.lang, limit: S.limit }); current = null; readParagraphs(); }
+
+  /* ---------- Paragraflar ---------- */
+  let pars = [];
+  function readParagraphs() {
+    const seen = {};
+    pars = result.blocks.filter(b => !b.heading).map(b => {
+      const ss = result.sentences.filter(s => s.block === b), sc = ss.length ? D.scores(ss, result.lang) : null;
+      const k = S.text.slice(b.s, b.e).replace(/\s+/g, ' ').slice(0, 80);
+      seen[k] = (seen[k] || 0) + 1;
+      return { s: b.s, e: b.e, sc, key: `${k}|${seen[k]}` };
+    }).filter(p => p.sc);
+    addHard();
+  }
+  // Listeden seçilen paragraflar da öteki işaretler gibi davranır
+  function addHard() {
+    result.marks = result.marks.filter(m => m.cat !== 'hard').concat(pars.filter(p => S.hard.includes(p.key)).map(p => ({ cat: 'hard', why: 'hard', ranges: [[p.s, p.e]], wps: Math.round(p.sc.wps), key: `hard|${p.key}`, par: p })));
+    result.marks.sort((a, b) => a.ranges[0][0] - b.ranges[0][0] || b.ranges[0][1] - a.ranges[0][1]);
+  }
+  function togglePar(p) {
+    S.hard = S.hard.includes(p.key) ? S.hard.filter(k => k !== p.key) : [...S.hard, p.key];
+    if (current && current.cat === 'hard') current = null;
+    addHard();
+    save(); drawView(); drawBar(); drawPars(); drawPrompt();
+  }
 
   /* ---------- Prompt ---------- */
   function markList(marks) {
@@ -130,11 +154,11 @@
       const text = S.text.slice(at[i], at[i + 1]);
       if (!live.length) { frag.append(result.cut && at[i] >= result.cut ? h('span', { className: 'ss-cut' }, text) : text); continue; }
       const on = live.filter(m => !skipped(m));
-      const under = on.find(m => m.cat === 'long') || on.find(m => m.cat === 'rhythm');
+      const under = on.find(m => m.cat === 'long') || on.find(m => m.cat === 'rhythm') || on.find(m => m.cat === 'hard');
       const size = m => Math.min(...m.ranges.map(([a, z]) => z - a));
       const fills = on.filter(m => !UNDER.includes(m.cat)).sort((a, b) => size(a) - size(b));
       const top = fills[0] || under || live[0];
-      const el = h('span', { className: 'ss-m' + (fills[0] ? ` ss-m--fill ss-c-${fills[0].cat}` : '') + (under ? ' ss-m--under' : '') + (on.length ? '' : ' ss-m--off') }, text);
+      const el = h('span', { className: 'ss-m' + (fills[0] ? ` ss-m--fill ss-c-${fills[0].cat}` : '') + (under ? ' ss-m--under' : '') + (on.length ? '' : ' ss-m--off') + (on.some(m => m.cat === 'hard') ? ' ss-m--hard' : '') }, text);
       if (under) el.style.setProperty('--u', `var(--${under.cat})`);
       el.marks = [...new Set([...fills, ...live])];
       if (!named.has(top)) {
@@ -187,13 +211,14 @@
   }
   const filters = h('div', { className: 'ys-chips', role: 'group', 'aria-label': U.filter });
   function drawFilters() {
-    filters.replaceChildren(...R.CATS.map(cat => h('button', {
+    const cats = R.CATS.filter(c => c !== 'passive' || result.lang === 'en');
+    filters.replaceChildren(...cats.map(cat => h('button', {
       type: 'button', className: `ss-filter ss-c-${cat}`, 'aria-pressed': String(!S.off.includes(cat)),
       on: { click: () => {
         S.off = S.off.includes(cat) ? S.off.filter(x => x !== cat) : [...S.off, cat];
         if (current && S.off.includes(current.cat)) current = null;
         all();
-        filters.children[R.CATS.indexOf(cat)].focus();
+        filters.children[cats.indexOf(cat)].focus();
       } }
     }, h('span', { className: 'ss-key' + (UNDER.includes(cat) ? ' ss-key--under' : '') }), C.cats[cat], h('b', {}, String(result.marks.filter(m => m.cat === cat).length)))));
   }
@@ -240,17 +265,55 @@
     clearTimeout(sure);
     sure = 0;
     clearBtn.textContent = U.clear;
-    S = { ...S, text: '', skip: [], view: false };
+    S = { ...S, text: '', skip: [], hard: [], view: false };
     run();
     edit();
     toast(U.cleared);
+  });
+  /* Dosya: .docx içinden yalnızca paragraf metni alınır, dosya tarayıcıdan çıkmaz */
+  const picker = h('input', { type: 'file', accept: '.docx,.txt,.md,text/plain', hidden: true, on: { change: async () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (!file) return;
+    try {
+      const text = /\.docx$/i.test(file.name) ? await readDocx(file) : /\.(txt|md|markdown)$/i.test(file.name) || file.type === 'text/plain' ? await file.text() : null;
+      if (text === null) return toast(U.fileBad);
+      if (!text.trim()) return toast(U.fileEmpty);
+      S.text = input.value = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      check();
+    } catch { toast(U.fileBad); }
+  } } });
+  async function readDocx(file) {
+    if (!window.JSZip) await new Promise((res, rej) => document.head.append(h('script', { src: 'app-okuyucu-jszip.min.js', on: { load: res, error: rej } })));
+    const zip = await window.JSZip.loadAsync(file);
+    const xml = new DOMParser().parseFromString(await zip.file('word/document.xml').async('string'), 'application/xml');
+    const NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    return [...xml.getElementsByTagNameNS(NS, 'p')].map(p => {
+      let out = '';
+      for (const el of p.getElementsByTagNameNS(NS, '*')) {
+        if (el.closest('Fallback') || el.parentNode.closest('p') !== p) continue;
+        if (el.localName === 't') out += el.textContent;
+        else if (el.localName === 'tab' && el.parentNode.localName === 'r') out += ' ';
+        else if (el.localName === 'br' || el.localName === 'cr') out += '\n';
+        else if (el.localName === 'noBreakHyphen') out += '-';
+      }
+      return out.trim();
+    }).filter(Boolean).join('\n\n');
+  }
+  const fileBtn = button(U.upload, () => picker.click());
+  const saveBtn = button(U.save, () => {
+    const url = URL.createObjectURL(new Blob([S.text], { type: 'text/plain;charset=utf-8' }));
+    h('a', { href: url, download: 'styleseed.txt' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   function tools() {
     input.hidden = checkBtn.hidden = S.view;
     view.hidden = filterBox.hidden = editBtn.hidden = info.hidden = !S.view;
     sampleBtn.hidden = S.view || Boolean(S.text.trim());
     ysBtn.hidden = S.view || Boolean(S.text.trim()) || !leftover();
-    clearBtn.hidden = !S.text;
+    fileBtn.hidden = S.view;
+    saveBtn.hidden = clearBtn.hidden = !S.text;
+    reading.hidden = !S.view || !pars.length;
     rhythm.hidden = !S.view || !result.sentences.length;
   }
 
@@ -275,6 +338,39 @@
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (step) { e.preventDefault(); bars.children[[...bars.children].indexOf(document.activeElement) + step]?.focus(); }
   });
+  /* ---------- Okunabilirlik ---------- */
+  const num = (v, d = 0) => v.toLocaleString(L, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const scoreTable = h('table', { className: 'ys-counts ss-scores' }), parList = h('div', { className: 'ss-pars' });
+  const metricId = () => (result.lang === 'tr' ? 'atesman' : S.metric);
+  function drawReading() {
+    const r = D.scores(result.sentences, result.lang);
+    if (!r) return;
+    const ease = k => [U.scores[k], num(r[k]), fill(U.ease, { l: U.levels[D.LEVEL[k](r[k])] })], rows = [];
+    if (result.lang === 'tr') rows.push(ease('atesman'), [U.spw, num(r.spw, 1), '']);
+    else {
+      const passive = result.sentences.filter(s => result.marks.some(m => m.cat === 'passive' && m.ranges[0][0] >= s.s && m.ranges[0][0] < s.e)).length;
+      rows.push(ease('flesch'), [U.scores.fk, num(r.fk, 1), U.grade], [U.scores.fog, num(r.fog, 1), U.grade], [U.scores.smog, r.smog ? num(r.smog, 1) : '–', r.smog ? U.grade : U.smogMin], [U.scores.dc, num(r.dc, 1), U.dcHelp],
+        [U.hardWords, `%${num(r.hard)}`, U.hardWordsHelp], [U.passiveShare, `%${num(100 * passive / r.sents)}`, S.off.includes('passive') ? U.passiveHelp : '']);
+    }
+    rows.push([U.cpw, num(r.cpw, 1), '']);
+    scoreTable.replaceChildren(h('tbody', {}, ...rows.map(([a, b, c]) => h('tr', {}, h('th', { scope: 'row' }, a), h('td', {}, L === 'en' ? b.replace(/^%(.*)/, '$1%') : b), h('td', {}, c)))));
+    drawPars();
+  }
+  function drawPars() {
+    const k = metricId(), up = D.HARDER_UP[k] ? -1 : 1;
+    metricRow.el.hidden = result.lang === 'tr';
+    const list = S.sort === 'hard' ? [...pars].sort((a, b) => up * (a.sc[k] - b.sc[k])) : pars;
+    parList.replaceChildren(...list.map(p => {
+      const text = S.text.slice(p.s, p.e).replace(/\s+/g, ' '), on = S.hard.includes(p.key);
+      const short = text.length > 110 ? text.slice(0, 110).replace(/\s\S*$/, '') + '…' : text;
+      const add = h('button', { type: 'button', className: 'ys-chip', 'aria-pressed': String(on), on: { click: () => { togglePar(p); [...parList.children].find(x => x.par === p)?.querySelector('.ys-chip').focus(); } } }, on ? U.hasPar : U.addPar);
+      const row = h('div', { className: 'ss-par' },
+        h('button', { type: 'button', className: 'ss-par__text', on: { click: () => goSentence(p) } }, short, h('small', {}, fill(U.parMeta, { s: p.sc.sents, w: p.sc.words }))),
+        h('strong', { className: 'ss-par__score', title: U.scores[k] }, num(p.sc[k], D.HARDER_UP[k] ? 1 : 0)), add);
+      row.par = p;
+      return row;
+    }));
+  }
   function goSentence(s) {
     const range = document.createRange(), walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
     let pos = 0, node, open = false;
@@ -297,6 +393,7 @@
   const prev = h('button', { type: 'button', className: 'ss-nav', 'aria-label': U.prev, title: U.prev, on: { click: () => move(-1) } }, '‹');
   const next = h('button', { type: 'button', className: 'ss-nav', 'aria-label': U.next, title: U.next, on: { click: () => move(1) } }, '›');
   const skipBtn = button('', () => {
+    if (current.cat === 'hard') return togglePar(current.par);
     const k = current.key;
     S.skip = skipped(current) ? S.skip.filter(x => x !== k) : [...S.skip, k];
     save(); drawView(); drawBar(); drawPrompt();
@@ -356,6 +453,10 @@
       h('header', { className: 'pub-year__header' }, h('h2', { className: 'pub-year__label', id: `ss-${id}` }, label)),
       h('div', { className: 'ys-body' }, ...kids));
   }
+  const sortRow = choice(U.sortBy, Object.entries(U.sorts), () => S.sort, v => { S.sort = v; });
+  const metricRow = choice(U.metric, ['flesch', 'fk', 'fog', 'dc'].map(k => [k, U.scores[k]]), () => S.metric, v => { S.metric = v; });
+  const reading = section('read', U.read, h('p', { className: 'ys-help' }, U.readHelp), scoreTable,
+    h('div', { className: 'ys-field' }, h('span', {}, U.pars), h('small', {}, U.parsHelp)), sortRow.el, metricRow.el, parList);
   const rhythm = section('rhythm', U.rhythm, stats, bars, caption);
   function all() {
     save();
@@ -363,7 +464,7 @@
     langRow.draw(); limitRow.draw(); modeRow.draw(); taskRow.draw();
     modeRow.el.hidden = S.task !== 'marks';
     drawFields();
-    if (S.view) { drawFilters(); drawView(); drawRhythm(); info.textContent = result.cut ? U.cut : ''; info.hidden = !result.cut; }
+    if (S.view) { drawFilters(); drawView(); drawRhythm(); sortRow.draw(); metricRow.draw(); drawReading(); info.textContent = result.cut ? U.cut : ''; info.hidden = !result.cut; }
     drawBar();
     drawPrompt();
   }
@@ -371,8 +472,9 @@
   app.classList.add('ss-app');
   app.replaceChildren(
     h('p', { className: 'ys-notice' }, U.limits),
-    section('text', U.text, filterBox, input, view, info, h('div', { className: 'ys-actions' }, checkBtn, editBtn, sampleBtn, ysBtn, clearBtn), note, langRow.el, limitRow.el),
+    section('text', U.text, filterBox, input, view, info, h('div', { className: 'ys-actions' }, checkBtn, editBtn, fileBtn, sampleBtn, ysBtn, saveBtn, clearBtn), picker, note, langRow.el, limitRow.el),
     rhythm,
+    reading,
     section('prompt', U.prompt, taskRow.el, modeRow.el, fieldBox, count, h('p', { className: 'ys-help' }, U.promptHelp), preview, h('div', { className: 'ys-actions' }, copyBtn))
   );
   document.body.append(bar, toastBox);

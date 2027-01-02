@@ -2,7 +2,7 @@
    Kalıp yazımı: sözcükler boşlukla ayrılır, sondaki * ekleri kabul eder, (a|b) seçenek, ? önceki grubu isteğe bağlı yapar.
    Her satır: [kalıp, gerekçe anahtarı, varsa kısa öneri]. Gerekçelerin metni app-styleseed-content.js içindedir. */
 window.SS_RULES = (() => {
-  const CATS = ['long', 'rhythm', 'punct', 'filler', 'claim', 'repeat'];
+  const CATS = ['long', 'rhythm', 'punct', 'filler', 'claim', 'repeat', 'passive'];
   const LIMITS = { tr: 25, en: 30 };
 
   const PHRASES = {
@@ -17,6 +17,12 @@ window.SS_RULES = (() => {
       ['as (previously )?mentioned (above|earlier|before)', 'filler'], ['at its core', 'filler'], ['needless to say', 'filler'],
       ['(carried|carry) out an? (analysis|assessment|evaluation|comparison) of', 'filler', 'analysed / assessed / compared'],
       ['let us (now )?(explore|look at|examine|consider)', 'filler'], ['let\'s (dive|explore|look|break)*', 'filler'],
+      ['utili[sz](e|es|ed|ing)', 'plain', 'use'], ['commenc(e|es|ed|ing)', 'plain', 'begin'], ['facilitat(e|es|ed|ing)', 'plain', 'help'], ['prior to', 'plain', 'before'],
+      ['subsequent to', 'plain', 'after'], ['subsequently', 'plain', 'then / later'], ['numerous', 'plain', 'many'], ['demonstrat(e|es|ed|ing)', 'plain', 'show'],
+      ['ascertain(s|ed|ing)?', 'plain', 'find out'], ['endeavou?r(s|ed|ing)?', 'plain', 'try'], ['elucidat(e|es|ed|ing)', 'plain', 'explain'], ['necessitat(e|es|ed|ing)', 'plain', 'require'],
+      ['aforementioned', 'plain', 'this / these'], ['whilst', 'plain', 'while'], ['in conjunction with', 'plain', 'with'], ['a (wide )?variety of', 'plain', 'many'], ['approximately', 'plain', 'about'],
+      ['exhibit(s|ed|ing)?', 'plain', 'show'], ['possess(es|ed|ing)?', 'plain', 'have'], ['attain(s|ed|ing)?', 'plain', 'reach'], ['initiat(e|es|ed|ing)', 'plain', 'start'], ['methodolog(y|ies)', 'plain', 'method'],
+      ['(very|extremely|really|quite|truly|totally|absolutely)', 'intens'], ['highly (relevant|important|significant|effective|beneficial)', 'intens'],
       ['pivotal', 'inflated'], ['crucial(ly)?', 'inflated'], ['delv(e|es|ed|ing)', 'inflated', 'examine'], ['leverag(e|es|ed|ing)', 'inflated', 'use'],
       ['showcas(e|es|ed|ing)', 'inflated', 'show'], ['foster(s|ed|ing)?', 'inflated', 'support'], ['garner(s|ed|ing)?', 'inflated', 'receive'],
       ['intricate(ly)?', 'inflated', 'complex'], ['intricac(y|ies)', 'inflated'], ['interplay', 'inflated', 'interaction'], ['tapestry', 'inflated'],
@@ -41,6 +47,10 @@ window.SS_RULES = (() => {
       ['(ele alındığında|değerlendirildiğinde|bakıldığında|göz önüne alındığında|göz önünde bulundurulduğunda)', 'filler'],
       ['(etkili|kapsamlı|detaylı|ayrıntılı|başarılı|sistematik|hızlı|net|açık|doğru|belirgin|önemli) bir (şekilde|biçimde)', 'filler', 'tek bir zarf'],
       ['günümüzde', 'filler'], ['her geçen gün', 'filler', 'giderek'], ['özünde', 'filler'],
+      ['mevcuttur', 'plain', 'vardır'], ['akabinde', 'plain', 'ardından'], ['müteakip*', 'plain', 'sonraki / sonra'], ['ihtiva et*', 'plain', 'içer-'], ['haiz', 'plain', 'sahip'], ['istinaden', 'plain', 'dayanarak'],
+      ['tatbik et*', 'plain', 'uygula-'], ['(vasıtasıyla|vasıtası ile)', 'plain', 'ile / aracılığıyla'], ['mütalaa et*', 'plain', 'değerlendir-'], ['nazaran', 'plain', 'göre'], ['muhtelif', 'plain', 'çeşitli'], ['icra et*', 'plain', 'yap-'],
+      ['binaenaleyh', 'plain', 'bu nedenle'], ['teşkil et*', 'plain', 'oluştur-'], ['(tespit|müşahede) edilmiştir', 'plain', 'bulundu / görüldü'], ['husus(u|lar|ları|unda|larda|larında)?', 'plain', 'konu'],
+      ['(son derece|oldukça|gayet|fazlasıyla)', 'intens'],
       ['(çok |oldukça )?(önemli|kritik|hayati|kilit|merkezi|temel) (bir )?rol oyna*', 'inflated'], ['(büyük |kritik |hayati )?önem (taşı|arz et)*', 'inflated'],
       ['hayati', 'inflated'], ['dönüm noktası*', 'inflated'], ['çığır aç*', 'inflated'], ['(eşsiz|benzersiz)', 'inflated'], ['gözler önüne ser*', 'inflated', 'göster-'],
       ['ışık tut*', 'inflated', 'açıkla-'], ['(yeni )?ufuklar? aç*', 'inflated'], ['kapı(sını|ları)? (arala|aç)*', 'inflated'], ['zemin hazırla*', 'inflated'],
@@ -67,6 +77,8 @@ window.SS_RULES = (() => {
       [/[ae]bileceği (?:düşünülebilir|söylenebilir|öne sürülebilir)/giu, 'claim', 'hedge']
     ]
   };
+  // İngilizce edilgen: to be / get + geçmiş ortaç. Sıfat gibi kullanılan ortaçlar dışarıda kalır.
+  const PASSIVE = /\b(?:am|is|are|was|were|be|been|being|gets?|got)\b(?:\s+(?:not|also|then|now|often|always|never|only|first|further|\p{L}+ly)){0,2}\s+(?!(?:interested|limited|related|needed|need|hundred|indeed|aged|tired|advanced|detailed|complicated|supposed|used\s+to|unrelated|biased|skilled|pleased|red|sacred)\b)(?:\p{L}{2,}ed|(?:re|pre|over|under)?(?:done|made|given|taken|shown|seen|known|found|held|kept|left|lost|put|set|read|written|chosen|drawn|driven|grown|begun|broken|brought|built|bought|cut|fed|felt|hidden|hit|laid|led|lent|meant|met|paid|run|sent|sought|spent|split|spoken|taught|thought|told|understood|worn|withdrawn|undergone|proven|borne))\b/giu;
   const LINKERS = {
     en: /^(?:additionally|furthermore|moreover|in addition|however|notably|importantly|consequently|therefore|thus|overall|similarly|in conclusion|interestingly)(?![\p{L}])/iu,
     tr: /^(?:ayrıca|bununla birlikte|bununla beraber|buna ek olarak|bunun yanı sıra|bunun yanında|öte yandan|dahası|üstelik|sonuç olarak|dolayısıyla|nitekim|bu nedenle|özellikle|benzer şekilde|ancak)(?![\p{L}])/iu
@@ -91,7 +103,7 @@ window.SS_RULES = (() => {
     return new RegExp(`(?<![\\p{L}\\p{N}])(?:${p})(?![\\p{L}\\p{N}])`, 'giu');
   }
   const compiled = {};
-  for (const lang of ['en', 'tr']) compiled[lang] = PHRASES[lang].map(([src, why, sug]) => [compile(src, lang), why === 'filler' || why === 'chat' ? 'filler' : 'claim', why, sug]);
+  for (const lang of ['en', 'tr']) compiled[lang] = PHRASES[lang].map(([src, why, sug]) => [compile(src, lang), ['filler', 'chat', 'plain', 'intens'].includes(why) ? 'filler' : 'claim', why, sug]);
 
   /* Paragraf ve başlıklar. PDF'den gelen satır sonları paragrafı bölmez. */
   function blocksOf(text) {
@@ -225,6 +237,8 @@ window.SS_RULES = (() => {
         add(f.cat, f.why, [[f.s, f.e]], f.sug ? { sug: f.sug } : {});
       }
     }
+
+    if (lang === 'en') for (const s of sentences) for (const m of text.slice(s.s, s.e).matchAll(PASSIVE)) add('passive', 'passive', [[s.s + m.index, s.s + m.index + m[0].length]]);
 
     // Yinelemeler: cümle başı, bağlaç, sözcük, söz öbeği
     for (let i = 0; i < sentences.length;) {

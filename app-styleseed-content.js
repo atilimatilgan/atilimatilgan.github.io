@@ -1,7 +1,7 @@
 /* StyleSeed: arayüz metni, işaret açıklamaları ve prompt parçaları. Kurallar: app-styleseed-rules.js */
 window.SS_CONTENT = {
   tr: {
-    cats: { long: 'Uzun cümle', rhythm: 'Tekdüze ritim', punct: 'Noktalama', filler: 'Dolgu söz', claim: 'Kalıp ve abartı', repeat: 'Yineleme' },
+    cats: { long: 'Uzun cümle', rhythm: 'Tekdüze ritim', punct: 'Noktalama', filler: 'Dolgu ve ağır söz', claim: 'Kalıp ve abartı', repeat: 'Yineleme', passive: 'Edilgen çatı', hard: 'Seçtiğin paragraf' },
     // [açıklama, prompttaki yönerge]
     why: {
       long: ['{n} sözcük. Birden çok fikir taşıyorsa bölmeyi dene.', 'Cümleyi, her biri tek ana fikir taşıyan cümlelere böl. Tek fikir taşıyorsa fazlalığı at.'],
@@ -18,6 +18,10 @@ window.SS_CONTENT = {
       paren: ['Parantez içinde {n} sözcük var, ana cümleden koparabilir.', 'Parantez içindeki bilgiyi ayrı cümle yap veya kısalt.'],
       commas: ['Bu cümlede {n} virgül var.', 'Virgül zincirini azalt: cümleyi böl veya sıralamayı sadeleştir.'],
       filler: ['Çıkarıldığında ya da kısaltıldığında anlam değişmeyebilir.', 'Dolgu sözü çıkar veya kısa karşılığını kullan.'],
+      plain: ['Daha kısa ve sık kullanılan bir karşılığı var.', 'Daha sade karşılığı aynı anlamı veriyorsa onu kullan. Yerleşik terimse değiştirme.'],
+      intens: ['Pekiştirme sözü. Ne kadar olduğunu sayı daha iyi söyler.', 'Pekiştirme sözünü çıkar. Derece önemliyse metindeki sayıyı kullan, sayı uydurma.'],
+      passive: ['Edilgen çatı. Yöntem bölümünde olağandır, yapanın önemli olduğu yerde etken daha açık olur.', 'Yapan önemliyse ve metinden belliyse etken çatıya çevir. Yöntemde işlem öne çıkıyorsa edilgen kalsın.'],
+      hard: ['Bu paragrafı okunabilirlik listesinden sen ekledin. Yaklaşık {wps} sözcüklük cümleler.', 'Paragrafı sadeleştir: uzun cümleleri böl, üst üste binen adları çöz, ana fikri başa al. Alan terimlerini koru. Yalnızca kısaltmak için cümleleri birbirinden koparma.'],
       chat: ['Yapay zekâ sohbetinden kalmış bir söz olabilir.', 'Sohbetten kalan bu sözü sil.'],
       inflated: ['Önemi söylüyor, göstermiyor. Somut bilgi daha güçlü olur.', 'Abartılı sözü düz karşılığıyla değiştir. Somut bilgi metinde varsa onu kullan, yoksa ekleme.'],
       copula: ['"is / has" gibi düz bir fiil yeterli olabilir.', 'Düz fiil kullan: is, are, was, has.'],
@@ -41,6 +45,12 @@ window.SS_CONTENT = {
       skip: 'Dokunma', keep: 'Prompta ekle', skipped: 'Prompta girmeyecek', prev: 'Önceki işaret', next: 'Sonraki işaret', sug: 'Öneri',
       rhythm: 'Ritim', rhythmHelp: 'Her çubuk bir cümle, yüksekliği sözcük sayısı. Çubuğa dokununca cümleye gidersin.', sentences: 'cümle', mean: 'ortalama sözcük', range: 'en kısa ve en uzun', sentence: 'Cümle',
       over: 'sınırın üstünde',
+      upload: 'Dosya aç', save: 'Metni indir (.txt)', fileBad: 'Bu dosya açılamadı. Word (.docx), .txt veya .md dosyası seç.', fileEmpty: 'Dosyada metin bulunamadı.',
+      read: 'Okunabilirlik', readHelp: 'Skorlar yalnızca cümle uzunluğuna ve sözcüklere bakar, yazının niteliğini ölçmez. Bilimsel metin çoğunlukla "zor" çıkar. Hedef puan tutturmaya çalışma; paragrafları birbiriyle karşılaştırmak daha yararlıdır.',
+      scores: { flesch: 'Flesch okuma kolaylığı', fk: 'Flesch-Kincaid', fog: 'Gunning Fog', smog: 'SMOG', dc: 'Dale-Chall', atesman: 'Ateşman okunabilirlik' },
+      levels: ['çok kolay', 'kolay', 'orta güçlükte', 'zor', 'çok zor'], ease: '{l}. 100\'e yakın olan daha kolay.', grade: 'Anlamak için gereken yaklaşık öğrenim yılı', smogMin: 'En az 30 cümle gerekir', dcHelp: '10 ve üstü üniversite sonrası düzey',
+      hardWords: 'Çok heceli sözcükler', hardWordsHelp: 'Üç ve daha çok heceli, kısaltma ve özel adlar dışında', cpw: 'Sözcük başına harf', spw: 'Sözcük başına hece', passiveShare: 'Edilgen cümleler', passiveHelp: 'Görmek için yukarıdan "Edilgen çatı"yı aç',
+      pars: 'Paragraflar', parsHelp: 'Zor bulduğun paragrafı prompta ekle, sadeleştirmeyi yapay zekân yapsın. Çok kısa paragraflarda skor yanıltabilir.', sortBy: 'Sıra', sorts: { text: 'Metindeki sıra', hard: 'En zor önce' }, metric: 'Ölçüt', parMeta: '{s} cümle, {w} sözcük', addPar: 'Prompta ekle', hasPar: 'Promptta',
       task: 'Ne yapılsın?', tasks: { marks: 'İşaretli yerleri düzelt', rewrite: 'Baştan yaz veya çevir', shorten: 'Kısalt', correct: 'Yalnızca dil hatalarını düzelt' },
       target: 'Hedef dil', targetPh: 'Boşsa metnin dilinde kalır', type: 'Metin türü', typeDefault: 'hakemli dergi makalesi',
       field: 'Alanın', fieldPh: 'Örneğin odyoloji', audiologyOn: 'Odyoloji terimleri prompta eklendi.', terms: 'Aynen kullanılacak terimler', termsPh: 'İsteğe bağlı, virgülle ayır',
@@ -76,7 +86,7 @@ window.SS_CONTENT = {
     sample: 'Giriş\n\nİşitme kaybı, iletişimde önemli bir rol oynamaktadır. Yapılan çalışmalar göstermektedir ki bu durum yalnızca duyusal bir sorun değil, aynı zamanda sosyal bir sorundur. Bu bağlamda gürültüde konuşmayı anlama — özellikle de yaşlı yetişkinlerde — klinik değerlendirmenin temel parçalarından biri olarak kabul edilmekte, buna rağmen birçok merkezde süre kısıtı, araç eksikliği ve standart bir protokolün bulunmaması gibi nedenlerle düzenli olarak uygulanamamaktadır.\n\nYöntem\n\nKatılımcılar sessiz bir odada test edildi. Katılımcılar önce saf ses odyometrisini tamamladı. Katılımcılar sonra gürültüde cümle testini aldı. Katılımcılar testler arasında beş dakika dinlendi. Ölçümler iki kulakta da gerçekleştirilmiştir; sonuçlar bir forma kaydedildi.\n\nSonuç\n\nBulgular klinik uygulamaya ışık tutmaktadır. Bu alanda daha fazla çalışmaya ihtiyaç vardır.'
   },
   en: {
-    cats: { long: 'Long sentence', rhythm: 'Even rhythm', punct: 'Punctuation', filler: 'Filler', claim: 'Stock or inflated', repeat: 'Repetition' },
+    cats: { long: 'Long sentence', rhythm: 'Even rhythm', punct: 'Punctuation', filler: 'Filler or heavy word', claim: 'Stock or inflated', repeat: 'Repetition', passive: 'Passive voice', hard: 'Paragraph you chose' },
     why: {
       long: ['{n} words. If it carries more than one idea, try splitting it.', 'Split into sentences with one main idea each. If there is only one idea, cut the excess.'],
       rhythm: ['{n} sentences in a row are almost the same length ({lo}-{hi} words).', 'Vary sentence length: join two closely related sentences or shorten one. Do not pad.'],
@@ -92,6 +102,10 @@ window.SS_CONTENT = {
       paren: ['{n} words in parentheses can pull readers away from the sentence.', 'Move the content of the parentheses into its own sentence or shorten it.'],
       commas: ['This sentence has {n} commas.', 'Reduce the chain of commas: split the sentence or simplify the list.'],
       filler: ['Cutting or shortening this may not change the meaning.', 'Cut the filler or use the short form.'],
+      plain: ['There is a shorter, more common word for this.', 'Use the plainer word if it means the same. Keep established technical terms.'],
+      intens: ['An intensifier. A number says how much more clearly.', 'Remove the intensifier. If the degree matters, use the number in the text; do not invent one.'],
+      passive: ['Passive voice. It is normal in Methods; the active is clearer where the doer matters.', 'Change to the active voice if the doer matters and is clear from the text. Keep the passive in Methods where the action matters more.'],
+      hard: ['You added this paragraph from the readability list. Its sentences have about {wps} words.', 'Simplify the paragraph: split long sentences, unpack stacked nouns and put the main idea first. Keep technical terms. Do not chop sentences apart just to make them shorter.'],
       chat: ['This may be left over from an AI chat.', 'Delete this leftover from the chat.'],
       inflated: ['It states importance without showing it. A concrete fact is stronger.', 'Replace the inflated wording with a plain one. Use a concrete fact if the text has one; do not add one.'],
       copula: ['A plain "is" or "has" may be enough.', 'Use a plain verb: is, are, was, has.'],
@@ -115,6 +129,12 @@ window.SS_CONTENT = {
       skip: 'Leave as is', keep: 'Add to prompt', skipped: 'Not in the prompt', prev: 'Previous mark', next: 'Next mark', sug: 'Suggestion',
       rhythm: 'Rhythm', rhythmHelp: 'Each bar is a sentence and its height is the word count. Select a bar to go to the sentence.', sentences: 'sentences', mean: 'words on average', range: 'shortest and longest', sentence: 'Sentence',
       over: 'over the limit',
+      upload: 'Open a file', save: 'Download text (.txt)', fileBad: 'Could not open this file. Choose a Word (.docx), .txt or .md file.', fileEmpty: 'No text was found in the file.',
+      read: 'Readability', readHelp: 'The scores look only at sentence length and words; they do not measure the quality of the writing. Scientific text usually comes out as "difficult". Do not write to reach a score; comparing paragraphs with each other is more useful.',
+      scores: { flesch: 'Flesch Reading Ease', fk: 'Flesch-Kincaid', fog: 'Gunning Fog', smog: 'SMOG', dc: 'Dale-Chall', atesman: 'Ateşman (Turkish)' },
+      levels: ['very easy', 'easy', 'medium', 'difficult', 'very difficult'], ease: '{l}. Closer to 100 is easier.', grade: 'Approximate years of schooling needed', smogMin: 'Needs at least 30 sentences', dcHelp: '10 or more is graduate level',
+      hardWords: 'Words with many syllables', hardWordsHelp: 'Three or more syllables, without abbreviations and names', cpw: 'Letters per word', spw: 'Syllables per word', passiveShare: 'Passive sentences', passiveHelp: 'Turn on "Passive voice" above to see them',
+      pars: 'Paragraphs', parsHelp: 'Add a paragraph you find difficult to the prompt and let your AI simplify it. Scores of very short paragraphs can mislead.', sortBy: 'Order', sorts: { text: 'As in the text', hard: 'Most difficult first' }, metric: 'Measure', parMeta: '{s} sentences, {w} words', addPar: 'Add to prompt', hasPar: 'In the prompt',
       task: 'What should be done?', tasks: { marks: 'Fix the marked spots', rewrite: 'Rewrite or translate', shorten: 'Shorten', correct: 'Only correct language errors' },
       target: 'Target language', targetPh: 'If empty, the language stays the same', type: 'Type of text', typeDefault: 'a peer-reviewed journal article',
       field: 'Your field', fieldPh: 'For example audiology', audiologyOn: 'Audiology terms were added to the prompt.', terms: 'Terms to use exactly', termsPh: 'Optional, separated by commas',
