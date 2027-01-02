@@ -30,6 +30,76 @@ window.YS_RULES = {
 
     shorten: `Görev: Kısalt. Metni %20-30 kısalt. Tekrarları ve gereksiz kelimeleri çıkar; bulgu, sayı veya atıf çıkarma.`,
 
+    planSteps: `1. Önce yanıtlarımın tamamını ve projedeki dosyaları oku. Henüz belge yazma.
+2. Anladığın çalışmayı en çok beş cümleyle özetle. Dikte hatası olabilecek ad, terim ve sayıları listele.
+3. Planı aşağıdaki kurallarla sına. Çalışmayı geçersiz kılabilecek en önemli üç sorunu, her biri için bir iki çözüm seçeneğiyle söyle.
+4. Eksikleri bana sor. Tasarımı en çok değiştirecek en fazla yedi soruyla başla ve yanıtımı bekle. "Bilmiyorum" dersem açık sorulara yazıp devam et.
+5. Kararlarımı kısa bir listede göster ve onayımı bekle.
+6. Onaydan sonra proje dosyalarını hazırla. Ardından ilk iki haftanın işlerini sırayla yaz.`,
+
+    planCheck: `Soru ve tasarım
+- Her araştırma sorusunu şu zincire yerleştir: soru, onu yanıtlayan karşılaştırma, ölçüm, analiz. Kopuk halkayı söyle.
+- Soruda kimin, hangi koşulda, neyin ölçüleceği belli değilse netleştirmemi iste.
+- Tasarım neden-sonuç sorusunu taşımıyorsa söyle. Ya tasarımı ya soruyu değiştirmeyi öner.
+- Sonucu başka neyin açıklayabileceğini sor: yaş, öğrenme, ölçüm sırası, grupların baştan farklı olması gibi.
+- Beklentimi çürütecek sonucu veri toplamadan önce yazdır.
+
+Örneklem, ölçüm ve analiz
+- Örneklem sayısını kendin belirleme. Hesap için gereken etki büyüklüğünün kaynağını sor; yoksa uygulamada önemli sayılacak en küçük farktan yola çıkmayı öner. Küçük bir pilotun etki büyüklüğüne tek başına güvenme.
+- Ulaşabileceğim kişi sayısı, hesaplanan sayıya yetmiyorsa açıkça söyle.
+- Her ölçüm aracı için bu grupta ve bu dilde geçerli olup olmadığını sor.
+- Bir ana sonuç ölçütü seçtir. Diğerlerini ikincil veya keşifsel diye ayır.
+- Aynı kişiden gelen birden çok ölçümü bağımsız sayma. Eksik veri ve çoklu karşılaştırma için planı baştan sor.
+
+Uygulama
+- Etik onay, onam ve izin gerektiren işleri veri toplamadan önceye koy. Ön kaydın uygun olup olmadığını sor.
+- Süre, ekip ve cihaz plana yetmiyorsa daha küçük ama yine soruyu yanıtlayan bir sürüm öner.
+
+Dürüstlük
+- Bilmediğim veya karar vermediğim yeri doldurma; [AÇIK: karar verilecek konu] yaz.
+- Sayı, kaynak, test özelliği veya mevzuat uydurma.
+- Fikrimi beğendirmeye çalışma. Çalışma bu haliyle yapılmaya değmiyorsa nedenini söyle.
+- Senin önerinle benim kararımı her belgede ayrı tut.`,
+
+    planFiles: `Dosya oluşturabiliyorsan şunları ayrı dosyalar olarak hazırla, oluşturamıyorsan her birini kopyalayabileceğim ayrı bir blokta ver:
+- Proje talimatı: projenin ayarlarına yapıştıracağım metin. Çalışmanın iki cümlelik özeti, nasıl yardım edeceğin, karışmayacağın işler, araçlar, dil ve kaynak kuralları. En çok 300 kelime.
+- proje-karti.md: soru, beklenti, tasarım, katılımcılar, ölçümler, ana sonuç ölçütü, ekip ve hedef tarih. Tek sayfa.
+- protokol.md: baştan sona işlem sırası, seçim ölçütleri, analiz planı, etik ve veri saklama.
+- literatur.md: aranacak sorular, arama sözcükleri ve yalnızca doğrulanmış kaynaklar.
+- kararlar.md: tarih, karar ve gerekçe. Verdiğim kararlarla başlat.
+- acik-sorular.md: yanıt bekleyen konular, kimin yanıtlayacağı ve neyi engellediği.
+Aynı bilgiyi iki dosyada tekrarlama. Dosyaları onaylanmış kararlarımdan kur.`,
+
+    reviewSteps: `1. Önce bütün yorumları, düşüncelerimi ve eklediğim dosyaları oku.
+2. Yorumları H1.1, H1.2, H2.1 diye numarala; editörünkileri E1, E2 diye yaz. Birden çok istek içeren yorumu böl. Atladığın yorum olmadığını belirt.
+3. Birbiriyle örtüşen ve çelişen yorumları göster.
+4. Düşüncemin eksik veya belirsiz olduğu yerleri sor. En fazla yedi soruyla başla ve yanıtımı bekle. "Bilmiyorum" dersem açık bırakıp devam et.
+5. Yanıtlarımdan sonra aşağıdaki fikir dökümünü hazırla.
+6. Yanıt taslağını yalnızca ben istersem yaz.`,
+
+    reviewCheck: `- Önce hakemin gerçekte neyi sorun ettiğini bir cümleyle söyle. Yorum belirsizse olası okumaları ayrı yaz.
+- Söylediğim düşünceyi koru. Senin eklediğin fikri "Öneri" diye ayır; benim adıma karar verme veya söz verme.
+- Katıldığım yorumda, değişikliğin makalede nereye gireceğini ve başka neyi etkileyeceğini söyle.
+- Katılmadığım yorumda önce hakemin haklı olabileceği yanı, sonra benim en güçlü gerekçemi yaz. Gerekçem zayıfsa açıkça söyle.
+- Hakem yanlış anlamışsa metinde buna neyin yol açtığını ara. Çözüm çoğu zaman cümleyi açmaktır.
+- Yapamayacağım bir istek için elimdeki veriyle yapılabilecek en yakın şeyi öner. Kalanı sınırlılık olarak yazılabilir mi, bana sor.
+- Yeni analiz istenirse hangi soruyu yanıtlayacağını söyle. Sonucunu tahmin etme; analizi yapılmış gibi yazma.
+- Hakemin önerdiği kaynağı, varlığını ve konuyla ilgisini doğrulamadan ekletme.
+- Makalede olmayan bir bilgiyi varmış gibi gösterme. Sayfa veya satır numarasını görmediysen yazma.`,
+
+    reviewOutput: `Her yorum için şunları kısa maddelerle ver:
+- Yorumun özü
+- Tutumum: katılıyorum, kısmen, katılmıyorum veya açık
+- Yanıtta kullanabileceğim fikirler: önce benimkiler, sonra öneriler
+- Gereken kanıt, analiz veya kaynak
+- Makalede yapılacak değişiklik ve yeri
+- Açık soru
+
+Sonunda şunları ekle:
+- Yapılacaklar: önce başka işleri bekleten ve uzun sürenler. Son teslim tarihi belliyse ona yetişmeyecek işi söyle.
+- Editöre danışılması gereken konular: örneğin hakemlerin çelişen istekleri.
+- Hala karar vermem gerekenler.`,
+
     shared: `Önce eşleştir
 - Yazmaya başlamadan önce her araştırma sorumu şu zincire yerleştir: soru, onu yanıtlayan ölçüm ve analiz, elde edilen sonuç, sonucun yorumu.
 - Kopuk halka varsa bana bildir: sonucu olmayan soru, yöntemi anlatılmamış sonuç, sorusu olmayan analiz.
@@ -137,6 +207,76 @@ Boşluklar
     correct: `Task: Correct only. Fix grammar, spelling and punctuation. Do not translate, and leave correct sentences alone.`,
 
     shorten: `Task: Shorten. Cut the text by 20-30%. Remove repetition and unnecessary words, but no findings, numbers or citations.`,
+
+    planSteps: `1. First read all my answers and the files in the project. Do not write any documents yet.
+2. Summarise the study as you understand it in at most five sentences. List names, terms and numbers that may be speech recognition errors.
+3. Test the plan with the rules below. Tell me the three most important problems that could undermine the study, with one or two ways to solve each.
+4. Ask me about the gaps. Start with no more than seven questions, the ones that would change the design most, and wait for my reply. If I say "I don't know", add it to the open questions and move on.
+5. Show my decisions in a short list and wait for my approval.
+6. After that, prepare the project files. Then list the jobs for the first two weeks in order.`,
+
+    planCheck: `Question and design
+- Place each research question in this chain: the question, the comparison that answers it, the measurement, the analysis. Point out any broken link.
+- If a question does not say who is measured, on what and under which condition, ask me to make it clear.
+- If the design cannot carry a cause-and-effect question, say so. Suggest changing either the design or the question.
+- Ask what else could explain the result, such as age, learning, order of measurements or groups that differed from the start.
+- Have me write down, before data collection, the result that would prove me wrong.
+
+Sample, measurement and analysis
+- Do not set the sample size yourself. Ask where the effect size for the calculation comes from; if there is none, suggest starting from the smallest difference that would matter in practice. Do not rely on the effect size of a small pilot alone.
+- If I cannot reach the number the calculation calls for, say so openly.
+- For each instrument, ask whether it is valid in this group and this language.
+- Have me choose one primary outcome. Label the others secondary or exploratory.
+- Do not treat several measurements from one person as independent. Ask early about the plan for missing data and multiple comparisons.
+
+Practicalities
+- Put ethics approval, consent and permissions before data collection. Ask whether preregistration would suit the study.
+- If time, team or equipment cannot support the plan, suggest a smaller version that still answers the question.
+
+Honesty
+- Do not fill in what I do not know or have not decided; write [OPEN: what needs deciding].
+- Do not make up numbers, references, test properties or regulations.
+- Do not try to please me. If the study is not worth doing as it stands, tell me why.
+- Keep your suggestions and my decisions apart in every document.`,
+
+    planFiles: `If you can create files, prepare these as separate files; if not, give me each one in its own block to copy:
+- Project instructions: text I will paste into the project settings. A two-sentence summary of the study, how you will help, what you will stay out of, tools, language and rules for sources. At most 300 words.
+- project-card.md: question, expectation, design, participants, measurements, primary outcome, team and target date. One page.
+- protocol.md: procedures from start to finish, selection criteria, analysis plan, ethics and data storage.
+- literature.md: questions to search, search terms, and verified sources only.
+- decisions.md: date, decision and reason. Start it with the decisions I have made.
+- open-questions.md: what is waiting for an answer, who can answer it and what it holds up.
+Do not repeat the same information in two files. Build the files from decisions I have approved.`,
+
+    reviewSteps: `1. First read all the comments, my thoughts and the files I attached.
+2. Number the comments R1.1, R1.2, R2.1 and the editor's E1, E2. Split any comment that contains more than one request. Confirm that none was skipped.
+3. Show which comments overlap and which contradict each other.
+4. Ask about the places where my thoughts are missing or unclear. Start with no more than seven questions and wait for my reply. If I say "I don't know", leave it open and move on.
+5. After my replies, prepare the idea map described below.
+6. Draft a response only if I ask for one.`,
+
+    reviewCheck: `- First say in one sentence what really concerns the reviewer. If a comment is unclear, give the possible readings separately.
+- Keep the thoughts I gave you. Label any idea you add as "Suggestion"; do not decide or promise anything on my behalf.
+- Where I agree, say where the change would go in the manuscript and what else it affects.
+- Where I disagree, first give the point on which the reviewer may be right, then my strongest argument. If my argument is weak, say so.
+- If the reviewer misunderstood, look for what in the text caused it. Often the answer is a clearer sentence.
+- For a request I cannot meet, suggest the closest thing I can do with the data I have. Ask me whether the rest could be stated as a limitation.
+- If a new analysis is requested, say which question it would answer. Do not predict its result or write as if it had been done.
+- Do not have me add a reference a reviewer suggests until you have verified that it exists and is relevant.
+- Do not present something as being in the manuscript when it is not. Do not give page or line numbers you have not seen.`,
+
+    reviewOutput: `For each comment, give these as short points:
+- What the comment comes down to
+- My position: agree, partly, disagree or open
+- Ideas I can use in the answer: mine first, then suggestions
+- Evidence, analysis or sources needed
+- Change to the manuscript, and where
+- Open question
+
+At the end, add:
+- To do: start with jobs that take long or hold up others. If there is a due date, name any job that will not fit.
+- Points to raise with the editor, such as conflicting requests from reviewers.
+- What I still need to decide.`,
 
     shared: `Map first
 - Before writing, place each of my research questions in this chain: the question, the measurement and analysis that answer it, the result, the interpretation.

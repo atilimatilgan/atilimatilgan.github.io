@@ -6,11 +6,13 @@
   const KEY = 'yourseed:v1';
   const TONE = 'tone.text';
   const SPEECH = [['tr-TR', 'Türkçe'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['de-DE', 'Deutsch'], ['fr-FR', 'Français'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-BR', 'Português (BR)'], ['nl-NL', 'Nederlands'], ['pl-PL', 'Polski'], ['ru-RU', 'Русский'], ['ar-SA', 'العربية'], ['hi-IN', 'हिन्दी'], ['zh-CN', '中文'], ['ja-JP', '日本語'], ['ko-KR', '한국어']];
-  const QUESTIONS = C.questions.flatMap(s => s.items.map(([id, text, hint]) => ({ id, text, hint, section: s.label })));
+  const LETTER = 'review.letter';
+  const flat = sections => sections.flatMap(s => s.items.map(([id, text, hint]) => ({ id, text, hint })));
+  const ARTICLE = flat(C.questions), PLAN = flat(C.plan), REVIEW = flat([{ items: C.review }]);
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ mode: 'article', task: 'rewrite', answers: {}, status: {}, fields: {}, tools: [], write: C.write.map(w => w[0]), speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ mode: 'article', task: 'rewrite', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -38,6 +40,19 @@
   const val = id => (S.fields[id] || '').trim();
   const answer = id => (S.answers[id] || '').trim();
   const press = (btn, on) => btn.setAttribute('aria-pressed', String(on));
+  // Hakem yorumları: S.comments = [{ id, who, text }]; düşünce S.answers[id], tutum S.status[id] içindedir
+  const commentLabel = c => {
+    const same = S.comments.filter(x => x.who.trim() === c.who.trim());
+    return `${c.who.trim() || U.who + ' ?'}, ${U.comment} ${same.indexOf(c) + 1}`;
+  };
+  // Mikrofonun gezdiği sorular, açık sekmeye göre
+  function questions() {
+    if (S.mode === 'article') return ARTICLE;
+    if (S.mode === 'plan') return PLAN;
+    if (S.mode === 'review') return [...S.comments.map(c => ({ id: c.id, text: commentLabel(c) })), ...REVIEW];
+    return [{ id: TONE, text: U.toneQ }];
+  }
+  const handled = q => Boolean(answer(q.id) || S.status[q.id]);
   const isAudiology = () => /odyolo|audiolog/i.test(val('field'));
 
   /* ---------- Prompt ---------- */
@@ -53,36 +68,76 @@
   }
   const join = parts => parts.filter(Boolean).join('\n\n');
 
+  function toolBlock() {
+    const tools = C.tools.filter(([id]) => S.tools.includes(id)), other = val('otherTools');
+    return join([
+      P.tools,
+      tools.length || other ? join([
+        tools.length ? P.toolsIntro + '\n' + tools.map(t => `- ${t[1]}: ${t[2]}`).join('\n') : '',
+        other ? `${P.toolsOther}: ${other}.` : '', P.toolsRule
+      ]) : P.noTools
+    ]);
+  }
+  const otherSkills = id => (val(id) ? join([P.skills, fill(P.skillsOther, { b: val(id) })]) : '');
+  const infoList = info => info.map(([k, v]) => `- ${k}: ${v}`).join('\n');
+  function answerBlock([id, q]) {
+    const text = answer(id), status = S.status[id] ? U[S.status[id]] : '';
+    const body = text ? text + (status ? `\n${P.state}: ${status}` : '') : status || P.blank;
+    return `${P.q}: ${q}\n${P.a}: ${body}`;
+  }
+  const answerSections = sections => sections.map(s => join([`### ${s.label}`, ...s.items.map(answerBlock)]));
+
+  function planPrompt() {
+    const info = [[P.lProject, val('projectName') || P.none], [P.lField, val('field') || P.none], [P.lDocLang, val('docLang') || U.docLangDefault], [P.lDeadline, val('deadline') || P.none]];
+    if (val('terms')) info.push([P.lTerms, val('terms')]);
+    return join([
+      P.head, P.planRole, P.planInfo, infoList(info),
+      P.how, R.planSteps, fill(P.planTalk, { dil: val('docLang') || U.docLangDefault }),
+      toolBlock(), otherSkills('planSkills'),
+      P.planRules, R.planCheck, P.planFiles, R.planFiles,
+      P.answers, P.answersNote, ...answerSections(C.plan), '---', P.start
+    ]) + '\n';
+  }
+
+  function reviewPrompt() {
+    const info = [[P.lMs, val('msTitle')], [P.lRevJournal, val('revJournal')], [P.lField, val('field')], [P.lDecision, val('decision')], [P.lRevDeadline, val('revDeadline')]];
+    const letter = answer(LETTER), comments = S.comments.filter(c => c.text.trim() || handled(c));
+    const blocks = comments.map(c => join([
+      `### ${commentLabel(c)}`, `${P.revComment}:\n${c.text.trim() || P.blank}`,
+      `${P.revStance}: ${S.status[c.id] ? U[S.status[c.id]] : P.revNone}\n${P.revThought}: ${answer(c.id) || P.revBlank}`
+    ]));
+    // Ayrılmış liste mektubun güncel halini karşılıyorsa mektubu yineleme
+    const full = !comments.length || (letter && letter !== S.split);
+    return join([
+      P.head, P.revRole, P.revInfo, infoList(info.map(([k, v]) => [k, v || P.revNone])),
+      P.how, R.reviewSteps, P.revTalk,
+      toolBlock(), otherSkills('reviewSkills'),
+      P.revRules, R.reviewCheck, P.revOutput, R.reviewOutput,
+      P.revComments, P.revNote, '=====', ...blocks,
+      full ? join([P.revLetter, comments.length ? P.revStale : '', letter || P.revLetterEmpty]) : '',
+      P.revGeneral, ...C.review.map(answerBlock), '=====', P.start
+    ]) + '\n';
+  }
+
   function articlePrompt() {
     const map = { dil: val('lang') || U.langDefault, kaynak: val('refs') || U.refsDefault, ozet: val('abs') || P.absNone };
     const skills = val('skills');
     const write = C.write.filter(([id]) => S.write.includes(id));
     const info = [[P.lField, val('field') || P.none], [P.lJournal, val('journal') || P.none], [P.lLang, map.dil], [P.lRefs, map.kaynak], [P.lAbs, map.ozet], [P.lWrite, write.map(w => w[1]).join(', ') || P.none]];
-    const tools = C.tools.filter(([id]) => S.tools.includes(id));
-    const other = val('otherTools');
     const gaps = R.shared.split('\n\n');
-    const answers = C.questions.map(s => join([`### ${s.label}`, ...s.items.map(([id, q]) => {
-      const text = answer(id), status = S.status[id] ? U[S.status[id]] : '';
-      const body = text ? text + (status ? `\n${P.state}: ${status}` : '') : status || P.blank;
-      return `${P.q}: ${q}\n${P.a}: ${body}`;
-    })]));
-    const all = Object.values(S.answers).join(' ');
+    const all = ARTICLE.map(q => answer(q.id)).join(' ');
 
     return join([
       P.head, P.role,
-      P.info, info.map(([k, v]) => `- ${k}: ${v}`).join('\n'),
+      P.info, infoList(info),
       P.how, P.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'), fill(P.talk, map),
-      P.tools,
-      tools.length || other ? join([
-        tools.length ? P.toolsIntro + '\n' + tools.map(t => `- ${t[1]}: ${t[2]}`).join('\n') : '',
-        other ? `${P.toolsOther}: ${other}.` : '', P.toolsRule
-      ]) : P.noTools,
+      toolBlock(),
       skills ? join([P.skills, fill(P.skillsText, { b: skills })]) : '',
       P.fidelity, R.meaning, gaps[1],
       P.structure, P.structureIntro, gaps[0],
       skills ? '' : join(write.map(([id]) => fill(R[id], map))),
       P.style, skills ? '' : fill(R.style, map), termBlock(), skills ? '' : turkishToEnglish(all),
-      P.answers, P.answersNote, ...answers,
+      P.answers, P.answersNote, ...answerSections(C.questions),
       '---', P.start
     ]).replace(`${P.style}\n\n${P.answers}`, P.answers) + '\n';
   }
@@ -100,12 +155,14 @@
       P.toneText, P.toneNote, '=====', text || P.toneEmpty, '====='
     ]) + '\n';
   }
-  const buildPrompt = () => (S.mode === 'tone' ? tonePrompt() : articlePrompt());
+  const buildPrompt = () => ({ tone: tonePrompt, plan: planPrompt, review: reviewPrompt }[S.mode] || articlePrompt)();
 
   /* ---------- Arayüz parçaları ---------- */
   const note = h('p', { className: 'ys-help' });
   const boxes = {}, syncers = [];
-  const sync = () => syncers.forEach(f => f());
+  let cardSyncers = [], building = syncers; // yorum kutuları yeniden kurulunca yalnızca onlarınki yenilenir
+  const onSync = f => building.push(f);
+  const sync = () => [...syncers, ...cardSyncers].forEach(f => f());
   function changed() { save(); sync(); }
 
   function section(id, label, mode, ...kids) {
@@ -125,13 +182,17 @@
   function chips(label, options, isOn, toggle) {
     return h('div', { className: 'ys-chips', role: 'group', 'aria-label': label }, ...options.map(([id, text]) => {
       const btn = h('button', { type: 'button', className: 'ys-chip', on: { click: () => { toggle(id); changed(); } } }, text);
-      syncers.push(() => press(btn, isOn(id)));
+      onSync(() => press(btn, isOn(id)));
       return btn;
     }));
   }
   const toggleIn = key => id => { S[key] = S[key].includes(id) ? S[key].filter(x => x !== id) : [...S[key], id]; };
 
-  function question({ id, text, hint }, withStatus = true) {
+  const ANSWER_STATUS = [['unknown', U.unknown], ['notyet', U.notyet]];
+  const PLAN_STATUS = [['unknown', U.unknown], ['undecided', U.undecided]];
+  const STANCES = ['agree', 'partly', 'disagree', 'unsure'].map(k => [k, U[k]]);
+
+  function question({ id, text, hint }, statuses = ANSWER_STATUS) {
     const area = h('textarea', {
       id: `q-${id}`, rows: id === TONE ? 10 : 3, placeholder: U.answerPh,
       on: {
@@ -146,9 +207,9 @@
       h('label', { className: 'ys-q__text', htmlFor: area.id }, text),
       hint ? h('p', { className: 'ys-help' }, hint) : null,
       h('div', { className: 'ys-answer' }, area, micBtn), interim,
-      withStatus ? chips(text, [['unknown', U.unknown], ['notyet', U.notyet]], s => S.status[id] === s, s => { S.status[id] = S.status[id] === s ? '' : s; }) : null);
+      statuses ? chips(text, statuses, s => S.status[id] === s, s => { S.status[id] = S.status[id] === s ? '' : s; }) : null);
     boxes[id] = { box, area, interim, micBtn };
-    syncers.push(() => { if (area.value !== (S.answers[id] || '')) { area.value = S.answers[id] || ''; grow(area); } });
+    onSync(() => { if (area.value !== (S.answers[id] || '')) { area.value = S.answers[id] || ''; grow(area); } });
     return box;
   }
   function grow(area) {
@@ -158,6 +219,114 @@
     area.style.height = `${area.scrollHeight + 2}px`;
     if (window.scrollY !== y) window.scrollTo(0, y);
   }
+
+  /* ---------- Hakem yorumları ---------- */
+  /* Mektubu yorumlara ayırır. Hakem başlıkları ve numaralı maddeler sınırdır; numara yoksa her paragraf bir yorumdur.
+     Yalnızca "Major comments" gibi ara başlıklar atılır, başka metin kaybolmaz. */
+  function splitLetter(text) {
+    const HEAD = /^[\s*#=_-]*(?:(?:comments?|remarks|report)\s+(?:from|of|by)\s+(?:the\s+)?)?((?:(?:associate|academic|handling|section|guest)\s+)?editor|(?:\d+\s*\.\s*)?(?:reviewer|referee|hakem)|edit[öo]r)(?![\p{L}'’])\s*[:#.]*\s*(?:no\.?\s*)?(\d{1,2}|[A-D](?![\p{L}]))?([^.?!]{0,40})[\s*#=_:.-]*$/iu;
+    const LABEL = /^[\s*#=_-]*(?:(?:major|minor|general|specific|other|additional|genel|özel|majör|minör|büyük|küçük|diğer)\s+(?:comments?|points?|issues?|concerns?|remarks|revisions?|yorumlar|noktalar|düzeltmeler|konular)|comments?\s+(?:to|for)\s+(?:the\s+)?authors?|yazar(?:lar)?a\s+(?:yorumlar|notlar))[\s*#=_:.-]*$/iu;
+    const NUMBER = /^\s*(?:(?:comment|point|yorum|madde|q|c)\s*#?\s*)?\(?\d{1,2}(?:\.\d{1,2})*\s?[.):-]\s*(?=[^\d\s])/iu;
+    const PLACE = /^\s*(?:Page|Pages|Line|Lines|Sayfa|Satır)\s*\d+/u;
+    const BULLET = /^\s*[•●▪*–-]\s+/u;
+    const blocks = [{ who: '', lines: [] }];
+    for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
+      const m = line.trim().length < 90 && !LABEL.test(line) && line.match(HEAD);
+      if (m) {
+        const lead = m[1].match(/^\d+/), n = m[2] || (lead && lead[0]);
+        const isEditor = /edit/i.test(m[1]);
+        const base = isEditor ? U.whoEditor : U.whoDefault.replace(/\s*\d+$/, '');
+        blocks.push({ who: n ? `${base} ${n.toUpperCase()}` : base, lines: [] });
+      } else blocks[blocks.length - 1].lines.push(LABEL.test(line) ? null : line);
+    }
+    const out = [];
+    blocks.forEach((b, i) => {
+      if (i === 0 && blocks.length > 1) { // ilk hakemden önceki metin editörün mektubudur
+        const body = b.lines.filter(l => l !== null).join('\n').trim();
+        if (body) out.push({ who: U.whoEditor, text: body });
+        return;
+      }
+      const numbered = b.lines.some(l => l && NUMBER.test(l));
+      const bullets = !numbered && b.lines.some(l => l && BULLET.test(l));
+      let item = null, gap = true, open = false; // open: numaralı maddenin içindeyiz
+      for (const line of b.lines) {
+        if (line === null) { item = null; open = false; gap = true; continue; }
+        if (!line.trim()) { gap = true; if (item) item.text += '\n'; continue; }
+        const starts = numbered ? NUMBER.test(line) || PLACE.test(line) : bullets && BULLET.test(line);
+        if (starts || !item || (gap && !open)) {
+          item = { who: b.who || U.whoDefault, text: line.trim() };
+          open = starts;
+          out.push(item);
+        } else item.text += '\n' + line.trimEnd();
+        gap = false;
+      }
+    });
+    return out.map(c => ({ who: c.who, text: c.text.replace(/\n{3,}/g, '\n\n').trim() }));
+  }
+  const newComment = c => ({ id: `comment.${S.nextComment++}`, who: c.who, text: c.text });
+  function splitNow() {
+    const found = splitLetter(answer(LETTER));
+    if (!found.length) return toast(U.splitNone);
+    mic.stop();
+    const old = [...S.comments];
+    const next = found.map(c => {
+      const i = old.findIndex(o => o.text.trim() === c.text);
+      return i < 0 ? newComment(c) : old.splice(i, 1)[0];
+    });
+    // Üzerine düşünce yazılmış yorum mektupta bulunamasa da silinmez
+    S.comments = [...next, ...old.filter(handled)];
+    S.split = answer(LETTER);
+    renderCards();
+    toast(fill(U.splitDone, { n: String(S.comments.length) }));
+  }
+  const cards = h('div', { className: 'ys-cards' });
+  function card(c) {
+    const title = h('strong', {});
+    onSync(() => { title.textContent = commentLabel(c); });
+    const who = h('input', { type: 'text', value: c.who, 'aria-label': U.who, title: U.who, autocomplete: 'off', on: { input: e => { c.who = e.target.value; changed(); } } });
+    const text = h('textarea', { rows: 2, value: c.text, 'aria-label': U.commentText, placeholder: U.commentText, on: { input: e => { c.text = e.target.value; grow(text); changed(); } } });
+    let timer = 0;
+    const remove = h('button', { type: 'button', className: 'ys-link', on: { click: () => {
+      if (handled(c) && !timer) {
+        remove.textContent = U.removeSure;
+        timer = setTimeout(() => { timer = 0; remove.textContent = U.remove; }, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      if (mic.on) mic.stop();
+      S.comments = S.comments.filter(x => x !== c);
+      delete S.answers[c.id];
+      delete S.status[c.id];
+      renderCards();
+    } } }, U.remove);
+    const ask = question({ id: c.id, text: U.thought }, STANCES);
+    boxes[c.id].extra = text;
+    return h('div', { className: 'ys-card' }, h('div', { className: 'ys-card__top' }, title, who, remove), text, ask);
+  }
+  function renderCards() {
+    for (const id of Object.keys(boxes)) if (id.startsWith('comment.')) delete boxes[id];
+    building = cardSyncers = [];
+    cards.replaceChildren(...S.comments.map(card));
+    building = syncers;
+    changed();
+    growAll();
+    paintMic();
+  }
+  function addComment() {
+    const last = S.comments[S.comments.length - 1];
+    S.comments.push(newComment({ who: last ? last.who : U.whoDefault, text: '' }));
+    renderCards();
+    boxes[S.comments[S.comments.length - 1].id].extra.focus();
+  }
+  const letterArea = h('textarea', { id: 'q-letter', rows: 8, on: { input: e => { S.answers[LETTER] = e.target.value; grow(letterArea); changed(); } } });
+  onSync(() => { if (letterArea.value !== (S.answers[LETTER] || '')) { letterArea.value = S.answers[LETTER] || ''; grow(letterArea); } });
+  const stale = h('p', { className: 'ys-help', role: 'status' }, U.splitStale);
+  const noCards = h('p', { className: 'ys-help' }, U.commentsEmpty);
+  onSync(() => {
+    stale.hidden = !S.comments.length || !answer(LETTER) || answer(LETTER) === S.split;
+    noCards.hidden = S.comments.length > 0;
+  });
+  const growAll = () => { grow(letterArea); Object.values(boxes).forEach(b => { grow(b.area); if (b.extra) grow(b.extra); }); };
 
   /* ---------- Mikrofon ---------- */
   let current = '';
@@ -186,13 +355,13 @@
   const pageTitle = document.title;
 
   function questionLabel() {
-    const q = QUESTIONS.find(x => x.id === (mic.on ? mic.target : current));
+    const q = questions().find(x => x.id === (mic.on ? mic.target : current));
     return q ? q.text : '';
   }
   function defaultTarget() {
-    if (S.mode === 'tone') return TONE;
-    if (QUESTIONS.some(q => q.id === current)) return current;
-    return (QUESTIONS.find(q => !answer(q.id) && !S.status[q.id]) || QUESTIONS[0]).id;
+    const list = questions();
+    if (list.some(q => q.id === current)) return current;
+    return (list.find(q => !handled(q)) || list[0]).id;
   }
   function choose(id) {
     current = id;
@@ -273,8 +442,8 @@
     mic.setLang(S.speech);
   } } }, ...SPEECH.map(([code, name]) => h('option', { value: code }, name)));
   const nextBtn = h('button', { type: 'button', className: 'ys-btn ys-bar__next', on: { click: () => {
-    const i = QUESTIONS.findIndex(q => q.id === (mic.on ? mic.target : current));
-    goTo(QUESTIONS[(i + 1) % QUESTIONS.length].id);
+    const list = questions(), i = list.findIndex(q => q.id === (mic.on ? mic.target : current));
+    goTo(list[(i + 1) % list.length].id);
   } } }, U.next);
   const copyBtn = h('button', { type: 'button', className: 'ys-btn ys-btn--main ys-bar__copy' }, U.copy);
   const bar = h('div', { className: 'ys-bar' }, h('div', { className: 'ys-bar__in' },
@@ -309,13 +478,15 @@
   /* ---------- Prompt bölümü ---------- */
   const preview = h('pre', { className: 'ys-preview', tabIndex: 0, 'aria-label': U.promptLabel });
   const progress = h('p', { className: 'ys-progress' });
+  const promptHelp = h('p', { className: 'ys-help' });
   let previewTimer = 0;
   syncers.push(() => {
     clearTimeout(previewTimer);
     previewTimer = setTimeout(() => { preview.textContent = buildPrompt(); }, 120);
-    const done = QUESTIONS.filter(q => answer(q.id) || S.status[q.id]).length;
-    progress.textContent = fill(U.progress, { n: String(done), t: String(QUESTIONS.length) });
-    progress.hidden = S.mode === 'tone';
+    const review = S.mode === 'review', list = review ? S.comments : questions();
+    progress.textContent = fill(review ? U.progressReview : U.progress, { n: String(list.filter(handled).length), t: String(list.length) });
+    progress.hidden = S.mode === 'tone' || !list.length;
+    promptHelp.textContent = S.mode === 'plan' ? U.planPromptHelp : U.promptHelp;
   });
   function download() {
     const url = URL.createObjectURL(new Blob([buildPrompt()], { type: 'text/markdown;charset=utf-8' }));
@@ -333,15 +504,25 @@
     sure = 0;
     clearBtn.textContent = U.clear;
     mic.stop();
-    S = { ...blank(), mode: S.mode, speech: S.speech, consent: S.consent, local: S.local };
+    // Yalnızca açık sekme silinir; alan, dil ve araç seçimi gibi ortak tercihler kalır
+    for (const { id } of questions()) { delete S.answers[id]; delete S.status[id]; }
+    const own = { article: ['journal', 'abs'], tone: ['type'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'] };
+    for (const id of own[S.mode]) delete S.fields[id];
+    if (S.mode === 'review') { delete S.answers[LETTER]; S.comments = []; S.split = ''; renderCards(); }
     changed();
     toast(U.cleared);
   } } }, U.clear);
 
+  function toolsSection(mode, skillsId, placeholder, help) {
+    return section(`${mode}-tools`, U.toolsLabel, mode,
+      h('div', { className: 'ys-field' }, h('small', {}, U.toolsHelp), chips(U.toolsLabel, C.tools, id => S.tools.includes(id), toggleIn('tools'))),
+      h('div', { className: 'ys-fields' }, field('otherTools', U.otherTools, U.otherToolsPh, { wide: true, mode }), field(skillsId, U.skills, placeholder, { wide: true, help, mode })));
+  }
+
   /* ---------- Sayfa ---------- */
   const app = document.getElementById('ys-app');
   app.replaceChildren(
-    chips('YourSeed', [['article', U.modeArticle], ['tone', U.modeTone]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
+    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['tone', U.modeTone], ['review', U.modeReview]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
     mic.supported ? '' : h('p', { className: 'ys-notice' }, U.unsupported),
     section('setup', U.setup, 'article',
       h('div', { className: 'ys-fields' },
@@ -350,18 +531,38 @@
         field('lang', U.lang, U.langDefault), field('refs', U.refs, U.refsDefault)),
       h('div', { className: 'ys-field' }, h('span', {}, U.writeLabel), chips(U.writeLabel, C.write, id => S.write.includes(id), toggleIn('write')))),
     ...C.questions.map(s => section(s.id, s.label, 'article', ...s.items.map(([id, text, hint]) => question({ id, text, hint })))),
-    section('tools', U.toolsLabel, 'article',
-      h('div', { className: 'ys-field' }, h('small', {}, U.toolsHelp), chips(U.toolsLabel, C.tools, id => S.tools.includes(id), toggleIn('tools'))),
-      h('div', { className: 'ys-fields' }, field('otherTools', U.otherTools, U.otherToolsPh, { wide: true }), field('skills', U.skills, U.skillsPh, { wide: true, help: U.skillsHelp }))),
+    toolsSection('article', 'skills', U.skillsPh, U.skillsHelp),
+    section('plan-setup', U.setup, 'plan',
+      h('div', { className: 'ys-fields' },
+        field('projectName', U.projectName, U.projectNamePh), field('deadline', U.deadline, U.deadlinePh),
+        field('field', U.field, U.fieldPh, { mode: 'plan' }), field('terms', U.terms, U.termsPh, { mode: 'plan' }),
+        field('docLang', U.docLang, U.docLangDefault))),
+    ...C.plan.map(s => section(s.id, s.label, 'plan', ...s.items.map(([id, text, hint]) => question({ id, text, hint }, PLAN_STATUS)))),
+    toolsSection('plan', 'planSkills', U.skillsOtherPh, U.skillsOtherHelp),
+    section('review-setup', U.setup, 'review',
+      h('div', { className: 'ys-fields' },
+        field('msTitle', U.msTitle, U.optional), field('revJournal', U.revJournal, U.optional),
+        field('decision', U.decision, U.decisionPh), field('revDeadline', U.revDeadline, U.revDeadlinePh),
+        field('field', U.field, U.fieldPh, { mode: 'review' }))),
+    section('letter', U.letterLabel, 'review',
+      h('div', { className: 'ys-q' },
+        h('label', { className: 'ys-q__text', htmlFor: letterArea.id }, U.letterQ), h('p', { className: 'ys-help' }, U.letterHelp),
+        h('div', { className: 'ys-answer ys-answer--plain' }, letterArea),
+        h('div', { className: 'ys-actions' },
+          h('button', { type: 'button', className: 'ys-btn ys-btn--main', on: { click: splitNow } }, U.split)), stale)),
+    section('comments', U.commentsLabel, 'review', noCards, cards,
+      h('div', { className: 'ys-actions' }, h('button', { type: 'button', className: 'ys-btn', on: { click: addComment } }, U.addComment))),
+    section('review-general', U.generalLabel, 'review', ...C.review.map(([id, text, hint]) => question({ id, text, hint }, null))),
+    toolsSection('review', 'reviewSkills', U.skillsOtherPh, U.skillsOtherHelp),
     section('text', U.textLabel, 'tone',
-      question({ id: TONE, text: U.toneQ }, false),
+      question({ id: TONE, text: U.toneQ }, null),
       h('div', { className: 'ys-field' }, h('span', {}, U.task), chips(U.task, [['rewrite', U.rewrite], ['correct', U.correct], ['shorten', U.shorten]], t => S.task === t, t => { S.task = t; })),
       h('div', { className: 'ys-fields' },
         field('lang', U.langTone, U.langDefault, { mode: 'tone' }), field('type', U.type, U.typeDefault, { mode: 'tone' }),
         field('field', U.field, U.fieldPh, { mode: 'tone', help: U.audiologyOn, when: isAudiology }), field('terms', U.terms, U.termsPh, { mode: 'tone' }),
         field('refs', U.refs, U.refsDefault, { mode: 'tone' }), field('skills', U.skills, U.skillsPh, { mode: 'tone', help: U.skillsHelp }))),
     section('prompt', U.promptLabel, '',
-      progress, h('p', { className: 'ys-help' }, U.promptHelp), preview,
+      progress, promptHelp, preview,
       h('div', { className: 'ys-actions' },
         h('button', { type: 'button', className: 'ys-btn ys-btn--main', on: { click: copy } }, U.copy),
         h('button', { type: 'button', className: 'ys-btn', on: { click: download } }, U.download), clearBtn),
@@ -370,9 +571,8 @@
   document.body.append(bar, dialog, toastBox);
 
   mic.setLang(S.speech);
+  renderCards();
   note.textContent = U.saved;
-  sync();
-  const growAll = () => Object.values(boxes).forEach(b => grow(b.area));
   syncers.push(() => { if (growAll.mode !== S.mode) { growAll.mode = S.mode; growAll(); } });
   growAll();
   window.addEventListener('resize', growAll);

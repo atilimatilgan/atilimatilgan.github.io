@@ -38,6 +38,17 @@ body { padding-bottom: 88px; }
 .ys-q--live textarea { border-color: #1a5fb4; box-shadow: 0 0 0 1px #1a5fb4; }
 .ys-interim { margin: -2px 0 10px; color: #666; font-size: 0.95rem; line-height: 1.5; font-style: italic; }
 
+.ys-answer--plain textarea { padding-right: 13px; }
+.ys-cards { display: grid; gap: 18px; }
+.ys-cards:empty { display: none; }
+.ys-card { min-width: 0; display: grid; gap: 14px; padding: 16px 18px 18px; border: 1px solid #e0e0e0; border-radius: 10px; }
+.ys-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ys-card__top strong { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.ys-card__top input { width: 130px; min-height: 40px; padding: 6px 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; font-size: 0.9rem; }
+.ys-card > textarea { width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px; background: #f8f8f8; color: #333; font-size: 0.95rem; line-height: 1.55; resize: vertical; }
+.ys-link { min-height: 40px; padding: 6px 4px; border: 0; background: none; font-size: 0.88rem; cursor: pointer; text-decoration: underline; }
+.ys-app .ys-link { color: #1a5fb4; }
+
 .ys-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ys-chip { font-weight: 500; min-height: 38px; padding: 7px 15px; border: 1px solid #ccc; border-radius: 20px; background: #fff; font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s ease; }
 .ys-chip:hover { border-color: #1a5fb4; }
