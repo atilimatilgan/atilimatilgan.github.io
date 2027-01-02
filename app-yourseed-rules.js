@@ -37,6 +37,28 @@ window.YS_RULES = {
 5. Kararlarımı kısa bir listede göster ve onayımı bekle.
 6. Onaydan sonra proje dosyalarını hazırla. Ardından ilk iki haftanın işlerini sırayla yaz.`,
 
+    duetSteps: `1. Önce yanıtlarımın tamamını ve eklediğim dosyaları oku. Henüz belge yazma, proje önerme.
+2. Anladığın çalışmayı en çok beş cümleyle özetle. Dikte hatası olabilecek ad, terim ve sayıları listele.
+3. Planı aşağıdaki kurallarla sına. Çalışmayı geçersiz kılabilecek en önemli üç sorunu, her biri için bir iki çözüm seçeneğiyle söyle.
+4. Eksikleri bana sor. Tasarımı en çok değiştirecek en fazla yedi soruyla başla ve yanıtımı bekle. "Bilmiyorum" dersem açık sorulara yazıp devam et.
+5. Kararlarımı, araç planını ve iş planını kısaca göster ve onayımı bekle.
+6. Onaydan sonra proje dosyalarını hazırla ve yeni projeyi açmayı bana öner. Öneride projenin adı, amacı ve talimatı olsun. Projeyi ben kabul edince aç, dosyaları içine koy.
+7. Projeyi açamıyor veya dosyaları ekleyemiyorsan bunu söyle; elle yapacağım adımları ve metinleri ver.`,
+
+    duetCheck: `Araçlar
+- Bu hesapta bağlı araçlarıma ve becerilerime bak. Her iş için hangisini kullanacağını ve nedenini tek satırda yaz.
+- Yukarıda seçtiğim ama erişemediğin aracı belirt. Gereken bir araç eksikse ne işe yarayacağını söyle; bağlamayı bana bırak.
+- Bir iş için tek araç yetiyorsa ikincisini ekleme.
+
+İşler
+- İşleri sırala. Her birinin yanına kimin yapacağını yaz: sen, proje içindeki sohbet veya ben.
+- Karar, onam, katılımcıyla görüşme, ölçüm ve imza gerektiren işler bana aittir.
+- Birbirini bekleyen işleri ve hedef tarihe yetişmeyecek olanı göster.
+
+Düzenli işler
+- Literatür takibi veya tarih hatırlatması işe yarayacaksa en fazla üç tane öner. Sıklığını ve bana ne göndereceğini yaz.
+- Ben onaylamadan zamanlanmış iş kurma, kimseye mesaj gönderme, var olan projelerimde değişiklik yapma.`,
+
     planCheck: `Soru ve tasarım
 - Her araştırma sorusunu şu zincire yerleştir: soru, onu yanıtlayan karşılaştırma, ölçüm, analiz. Kopuk halkayı söyle.
 - Soruda kimin, hangi koşulda, neyin ölçüleceği belli değilse netleştirmemi iste.
@@ -214,6 +236,28 @@ Boşluklar
 4. Ask me about the gaps. Start with no more than seven questions, the ones that would change the design most, and wait for my reply. If I say "I don't know", add it to the open questions and move on.
 5. Show my decisions in a short list and wait for my approval.
 6. After that, prepare the project files. Then list the jobs for the first two weeks in order.`,
+
+    duetSteps: `1. First read all my answers and the files I attached. Do not write any documents or propose a project yet.
+2. Summarise the study as you understand it in at most five sentences. List names, terms and numbers that may be speech recognition errors.
+3. Test the plan with the rules below. Tell me the three most important problems that could undermine the study, with one or two ways to solve each.
+4. Ask me about the gaps. Start with no more than seven questions, the ones that would change the design most, and wait for my reply. If I say "I don't know", add it to the open questions and move on.
+5. Show my decisions, the tool plan and the job plan briefly, and wait for my approval.
+6. After that, prepare the project files and propose opening the new project. Include its name, purpose and instructions in the proposal. Open the project once I accept, and put the files in it.
+7. If you cannot open the project or add the files, tell me, and give me the steps and texts to do it by hand.`,
+
+    duetCheck: `Tools
+- Look at the tools and skills connected to this account. For each job, say in one line which you will use and why.
+- Point out any tool I chose above that you cannot reach. If a tool you need is missing, say what it would do; leave connecting it to me.
+- If one tool is enough for a job, do not add a second.
+
+Jobs
+- Put the jobs in order. Next to each, write who does it: you, a chat inside the project, or me.
+- Decisions, consent, contact with participants, measurements and signatures are mine.
+- Show which jobs wait for others, and any that will not make the target date.
+
+Regular jobs
+- If literature alerts or date reminders would help, suggest no more than three. Say how often each runs and what it sends me.
+- Do not set up scheduled jobs, message anyone or change my existing projects until I approve.`,
 
     planCheck: `Question and design
 - Place each research question in this chain: the question, the comparison that answers it, the measurement, the analysis. Point out any broken link.

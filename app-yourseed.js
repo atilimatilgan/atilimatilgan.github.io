@@ -12,7 +12,7 @@
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ mode: 'article', task: 'rewrite', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ mode: 'article', task: 'rewrite', planTarget: 'project', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -88,13 +88,14 @@
   const answerSections = sections => sections.map(s => join([`### ${s.label}`, ...s.items.map(answerBlock)]));
 
   function planPrompt() {
+    const duet = S.planTarget === 'duet';
     const info = [[P.lProject, val('projectName') || P.none], [P.lField, val('field') || P.none], [P.lDocLang, val('docLang') || U.docLangDefault], [P.lDeadline, val('deadline') || P.none]];
     if (val('terms')) info.push([P.lTerms, val('terms')]);
     return join([
-      P.head, P.planRole, P.planInfo, infoList(info),
-      P.how, R.planSteps, fill(P.planTalk, { dil: val('docLang') || U.docLangDefault }),
+      P.head, duet ? P.duetRole : P.planRole, P.planInfo, infoList(info),
+      P.how, duet ? R.duetSteps : R.planSteps, fill(P.planTalk, { dil: val('docLang') || U.docLangDefault }),
       toolBlock(), otherSkills('planSkills'),
-      P.planRules, R.planCheck, P.planFiles, R.planFiles,
+      P.planRules, R.planCheck, ...(duet ? [P.duetRules, R.duetCheck] : []), P.planFiles, R.planFiles,
       P.answers, P.answersNote, ...answerSections(C.plan), '---', P.start
     ]) + '\n';
   }
@@ -486,7 +487,7 @@
     const review = S.mode === 'review', list = review ? S.comments : questions();
     progress.textContent = fill(review ? U.progressReview : U.progress, { n: String(list.filter(handled).length), t: String(list.length) });
     progress.hidden = S.mode === 'tone' || !list.length;
-    promptHelp.textContent = S.mode === 'plan' ? U.planPromptHelp : U.promptHelp;
+    promptHelp.textContent = S.mode !== 'plan' ? U.promptHelp : S.planTarget === 'duet' ? U.duetPromptHelp : U.planPromptHelp;
   });
   function download() {
     const url = URL.createObjectURL(new Blob([buildPrompt()], { type: 'text/markdown;charset=utf-8' }));
@@ -533,6 +534,7 @@
     ...C.questions.map(s => section(s.id, s.label, 'article', ...s.items.map(([id, text, hint]) => question({ id, text, hint })))),
     toolsSection('article', 'skills', U.skillsPh, U.skillsHelp),
     section('plan-setup', U.setup, 'plan',
+      h('div', { className: 'ys-field' }, h('span', {}, U.planTarget), chips(U.planTarget, [['project', U.targetProject], ['duet', U.targetDuet]], t => S.planTarget === t, t => { S.planTarget = t; })),
       h('div', { className: 'ys-fields' },
         field('projectName', U.projectName, U.projectNamePh), field('deadline', U.deadline, U.deadlinePh),
         field('field', U.field, U.fieldPh, { mode: 'plan' }), field('terms', U.terms, U.termsPh, { mode: 'plan' }),
