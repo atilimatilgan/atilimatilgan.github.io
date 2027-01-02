@@ -1,9 +1,9 @@
 /* StyleSeed. Ortak parçalar app-yourseed.css içindedir.
    Cümle düzeyindeki işaretler alt çizgi, sözcük düzeyindekiler zemin rengidir; böylece üst üste gelince ikisi de görünür. */
 .ss-app {
-    --long: #257de0; --rhythm: #f47230; --punct: #00b894; --filler: #f2a600; --claim: #ee7fac; --repeat: #6a4ce2; --passive: #767676; --hard: #444;
+    --very: #ec4647; --long: #257de0; --rhythm: #f47230; --punct: #00b894; --filler: #f2a600; --claim: #ee7fac; --repeat: #6a4ce2; --passive: #767676; --hard: #444;
 }
-.ss-c-long { --c: var(--long); } .ss-c-rhythm { --c: var(--rhythm); } .ss-c-punct { --c: var(--punct); }
+.ss-c-very { --c: var(--very); } .ss-c-long { --c: var(--long); } .ss-c-rhythm { --c: var(--rhythm); } .ss-c-punct { --c: var(--punct); }
 .ss-c-filler { --c: var(--filler); } .ss-c-claim { --c: var(--claim); } .ss-c-repeat { --c: var(--repeat); } .ss-c-passive { --c: var(--passive); } .ss-c-hard { --c: var(--hard); }
 
 .ss-input { display: block; width: 100%; min-height: 300px; padding: 16px 18px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1rem; line-height: 1.7; resize: vertical; }
@@ -31,6 +31,7 @@
 .ss-bar { flex: 1 0 6px; max-width: 24px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; }
 .ss-bar i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: #b3b3b3; }
 .ss-bar--long i { background: var(--long); }
+.ss-bar--very i { background: var(--very); }
 .ss-bar:hover i, .ss-bar:focus-visible i { background: #111; }
 .ss-caption { min-height: 3em; margin-top: -14px; color: #666; font-size: 0.88rem; line-height: 1.5; }
 .ss-scores th { width: 34%; }

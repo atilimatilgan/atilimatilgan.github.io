@@ -2,8 +2,17 @@
    Kalıp yazımı: sözcükler boşlukla ayrılır, sondaki * ekleri kabul eder, (a|b) seçenek, ? önceki grubu isteğe bağlı yapar.
    Her satır: [kalıp, gerekçe anahtarı, varsa kısa öneri]. Gerekçelerin metni app-styleseed-content.js içindedir. */
 window.SS_RULES = (() => {
-  const CATS = ['long', 'rhythm', 'punct', 'filler', 'claim', 'repeat', 'passive'];
-  const LIMITS = { tr: 25, en: 30 };
+  const CATS = ['very', 'long', 'rhythm', 'punct', 'filler', 'claim', 'repeat', 'passive'];
+  // Hedef okura göre uzun cümle sınırı (sözcük)
+  const LIMITS = { paper: { tr: 25, en: 30 }, student: { tr: 20, en: 25 }, patient: { tr: 12, en: 15 } };
+  // Uzun sözcüklerin yükünü sözcük sayısına çevirir; katsayılar ARI ve Ateşman formüllerindeki oranlardan, Türkçede yarıya indirilmiş
+  const USUAL = { en: 5.5, tr: 2.9 };
+  function loadOf(s, lang) {
+    const ws = s.words.filter(w => /\p{L}/u.test(w.t) && !/^\p{Lu}{2,}/u.test(w.t)), n = s.words.length;
+    if (!ws.length) return n;
+    if (lang === 'en') return n + 9.4 * (ws.reduce((a, w) => a + w.t.length, 0) / ws.length - USUAL.en);
+    return n + 7.7 * (ws.reduce((a, w) => a + (w.t.match(/[aeıioöuüâîû]/giu) || []).length, 0) / ws.length - USUAL.tr);
+  }
 
   const PHRASES = {
     en: [
@@ -22,6 +31,7 @@ window.SS_RULES = (() => {
       ['ascertain(s|ed|ing)?', 'plain', 'find out'], ['endeavou?r(s|ed|ing)?', 'plain', 'try'], ['elucidat(e|es|ed|ing)', 'plain', 'explain'], ['necessitat(e|es|ed|ing)', 'plain', 'require'],
       ['aforementioned', 'plain', 'this / these'], ['whilst', 'plain', 'while'], ['in conjunction with', 'plain', 'with'], ['a (wide )?variety of', 'plain', 'many'], ['approximately', 'plain', 'about'],
       ['exhibit(s|ed|ing)?', 'plain', 'show'], ['possess(es|ed|ing)?', 'plain', 'have'], ['attain(s|ed|ing)?', 'plain', 'reach'], ['initiat(e|es|ed|ing)', 'plain', 'start'], ['methodolog(y|ies)', 'plain', 'method'],
+      ['(actually|basically|clearly|obviously|simply put|essentially|of course)', 'filler'], ['(i|we) (believe|think|feel)( that)?', 'soft'], ['in (my|our) opinion', 'soft'], ['(somewhat|sort of|kind of|a bit|maybe)', 'soft'],
       ['(very|extremely|really|quite|truly|totally|absolutely)', 'intens'], ['highly (relevant|important|significant|effective|beneficial)', 'intens'],
       ['pivotal', 'inflated'], ['crucial(ly)?', 'inflated'], ['delv(e|es|ed|ing)', 'inflated', 'examine'], ['leverag(e|es|ed|ing)', 'inflated', 'use'],
       ['showcas(e|es|ed|ing)', 'inflated', 'show'], ['foster(s|ed|ing)?', 'inflated', 'support'], ['garner(s|ed|ing)?', 'inflated', 'receive'],
@@ -50,6 +60,7 @@ window.SS_RULES = (() => {
       ['mevcuttur', 'plain', 'vardır'], ['akabinde', 'plain', 'ardından'], ['müteakip*', 'plain', 'sonraki / sonra'], ['ihtiva et*', 'plain', 'içer-'], ['haiz', 'plain', 'sahip'], ['istinaden', 'plain', 'dayanarak'],
       ['tatbik et*', 'plain', 'uygula-'], ['(vasıtasıyla|vasıtası ile)', 'plain', 'ile / aracılığıyla'], ['mütalaa et*', 'plain', 'değerlendir-'], ['nazaran', 'plain', 'göre'], ['muhtelif', 'plain', 'çeşitli'], ['icra et*', 'plain', 'yap-'],
       ['binaenaleyh', 'plain', 'bu nedenle'], ['teşkil et*', 'plain', 'oluştur-'], ['(tespit|müşahede) edilmiştir', 'plain', 'bulundu / görüldü'], ['husus(u|lar|ları|unda|larda|larında)?', 'plain', 'konu'],
+      ['(aslında|açıkçası|elbette|tabii ki|basitçe)', 'filler'], ['(bize göre|bizce|kanımızca|kanaatimizce|bana göre|bence|sanırım)', 'soft'], ['(adeta|sanki|bir nevi|bir bakıma|biraz)', 'soft'],
       ['(son derece|oldukça|gayet|fazlasıyla)', 'intens'],
       ['(çok |oldukça )?(önemli|kritik|hayati|kilit|merkezi|temel) (bir )?rol oyna*', 'inflated'], ['(büyük |kritik |hayati )?önem (taşı|arz et)*', 'inflated'],
       ['hayati', 'inflated'], ['dönüm noktası*', 'inflated'], ['çığır aç*', 'inflated'], ['(eşsiz|benzersiz)', 'inflated'], ['gözler önüne ser*', 'inflated', 'göster-'],
@@ -103,7 +114,7 @@ window.SS_RULES = (() => {
     return new RegExp(`(?<![\\p{L}\\p{N}])(?:${p})(?![\\p{L}\\p{N}])`, 'giu');
   }
   const compiled = {};
-  for (const lang of ['en', 'tr']) compiled[lang] = PHRASES[lang].map(([src, why, sug]) => [compile(src, lang), ['filler', 'chat', 'plain', 'intens'].includes(why) ? 'filler' : 'claim', why, sug]);
+  for (const lang of ['en', 'tr']) compiled[lang] = PHRASES[lang].map(([src, why, sug]) => [compile(src, lang), ['filler', 'chat', 'plain', 'intens', 'soft'].includes(why) ? 'filler' : 'claim', why, sug]);
 
   /* Paragraf ve başlıklar. PDF'den gelen satır sonları paragrafı bölmez. */
   function blocksOf(text) {
@@ -157,7 +168,7 @@ window.SS_RULES = (() => {
   }
 
   function analyze(text, opts = {}) {
-    const lang = opts.lang && opts.lang !== 'auto' ? opts.lang : detect(text), limit = opts.limit || LIMITS[lang];
+    const lang = opts.lang && opts.lang !== 'auto' ? opts.lang : detect(text), limit = opts.limit || (LIMITS[opts.reader] || LIMITS.paper)[lang];
     const blocks = blocksOf(text), sentences = blocks.filter(b => !b.heading).flatMap(b => sentencesOf(text, b));
     const marks = [];
     const add = (cat, why, ranges, extra = {}) => marks.push({ cat, why, ranges, ...extra });
@@ -177,7 +188,11 @@ window.SS_RULES = (() => {
     };
 
     // Cümle uzunluğu
-    for (const s of sentences) if (s.words.length > limit) add('long', 'long', [[s.s, s.e]], { n: s.words.length });
+    for (const s of sentences) {
+      const n = s.words.length, load = loadOf(s, lang);
+      s.hard = n > limit && Math.max(n, load) >= 1.5 * limit ? 2 : n > limit ? 1 : n >= 0.6 * limit && n >= 8 && load > 1.2 * limit ? 1 : 0;
+      if (s.hard) add(s.hard === 2 ? 'very' : 'long', s.hard === 2 ? 'very' : n > limit ? 'long' : 'dense', [[s.s, s.e]], { n });
+    }
 
     // Tekdüze ritim: art arda en az dört cümle, aralarında en çok dört sözcük fark
     for (let i = 0; i < sentences.length;) {
@@ -284,7 +299,7 @@ window.SS_RULES = (() => {
       count[k] = (count[k] || 0) + 1;
       m.key = `${k}|${count[k]}`;
     }
-    return { lang, limit, blocks, sentences, marks, cut: blocks.cut };
+    return { lang, limit, end, blocks, sentences, marks, cut: blocks.cut };
   }
 
   // Seçilen işaretleri ⟦1⟧…⟦/1⟧ etiketleriyle metne yerleştirir

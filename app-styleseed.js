@@ -4,9 +4,9 @@
   const L = document.documentElement.lang === 'tr' ? 'tr' : 'en';
   const C = window.SS_CONTENT[L], U = C.ui, P = C.prompt, R = window.SS_RULES, D = window.SS_READ;
   const W = C.whole, Y = window.YS_RULES[L];
-  const KEY = 'styleseed:v1', UNDER = ['long', 'rhythm', 'hard'];
+  const KEY = 'styleseed:v1', UNDER = ['very', 'long', 'rhythm', 'hard'];
 
-  const blank = () => ({ text: '', lang: 'auto', limit: 0, off: ['passive'], skip: [], hard: [], sort: 'text', metric: 'flesch', mode: 'full', task: 'marks', fields: {}, view: false });
+  const blank = () => ({ text: '', lang: 'auto', limit: 0, off: ['passive'], skip: [], hard: [], sort: 'text', metric: 'flesch', reader: 'paper', before: null, mode: 'full', task: 'marks', fields: {}, view: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -62,7 +62,7 @@
   const shown = () => result.marks.filter(m => !S.off.includes(m.cat));
   const skipped = m => S.skip.includes(m.key);
   const chosen = () => shown().filter(m => !skipped(m));
-  function run() { result = R.analyze(S.text, { lang: S.lang, limit: S.limit }); current = null; readParagraphs(); }
+  function run() { result = R.analyze(S.text, { lang: S.lang, limit: S.limit, reader: S.reader }); current = null; readParagraphs(); }
 
   /* ---------- Paragraflar ---------- */
   let pars = [];
@@ -103,14 +103,14 @@
   }
   // Metnin tamamı: baştan yaz, kısalt, yalnızca düzelt
   function wholePrompt() {
-    const correct = S.task === 'correct', skills = val('skills'), target = val('target');
+    const correct = S.task === 'correct', plain = S.reader === 'patient', skills = val('skills'), target = val('target');
     const marks = correct ? [] : chosen(), list = markList(marks);
-    const map = { dil: target || W.sameLang, tur: val('type') || U.typeDefault, kaynak: val('refs') || U.refsDefault };
+    const map = { dil: target || W.sameLang, tur: val('type') || U.types[S.reader] || U.typeDefault, kaynak: val('refs') || U.refsDefault };
     const trEn = !correct && !skills && result.lang === 'tr' && toEnglish();
     return [
-      W.head, correct ? '' : fillY(W.intro, map), W[S.task], skills ? fillY(W.skills, { b: skills }) : '',
+      W.head, correct ? '' : fillY(plain ? W.plainIntro : W.intro, map), plain && S.task === 'rewrite' ? W.plainRewrite : W[S.task], correct ? '' : P.reader[S.reader], skills ? fillY(W.skills, { b: skills }) : '',
       W.content, Y.meaning,
-      skills || correct ? '' : W.style + '\n\n' + fillY(Y.style, map), termBlock(), trEn ? Y.trEn : '',
+      skills || correct ? '' : W.style + '\n\n' + (plain ? W.plainStyle : fillY(Y.style, map)), termBlock(), trEn ? Y.trEn : '',
       list ? [W.marks, W.marksText, list].join('\n\n') : '',
       W.delivery, W.text, W.note, '=====', R.tagged(S.text, marks, 0, S.text.length).trim(), '====='
     ].filter(Boolean).join('\n\n') + '\n';
@@ -130,7 +130,7 @@
     const out = part ? [P.outPart, ...P.outList.slice(1)] : P.outList;
     return [
       P.head, P.intro + (part ? ' ' + P.introPart : ''),
-      P.rules, P.list.map(r => '- ' + fill(r, { dil: C.langName[result.lang] })).join('\n'),
+      P.rules, [...P.list, ...(P.reader[S.reader] ? [P.reader[S.reader]] : [])].map(r => '- ' + fill(r, { dil: C.langName[result.lang] })).join('\n'),
       P.marks, list,
       P.out, out.map((r, i) => `${i + 1}. ${r}`).join('\n'),
       P.text, P.textNote, body
@@ -154,7 +154,7 @@
       const text = S.text.slice(at[i], at[i + 1]);
       if (!live.length) { frag.append(result.cut && at[i] >= result.cut ? h('span', { className: 'ss-cut' }, text) : text); continue; }
       const on = live.filter(m => !skipped(m));
-      const under = on.find(m => m.cat === 'long') || on.find(m => m.cat === 'rhythm') || on.find(m => m.cat === 'hard');
+      const under = on.find(m => m.cat === 'very') || on.find(m => m.cat === 'long') || on.find(m => m.cat === 'rhythm') || on.find(m => m.cat === 'hard');
       const size = m => Math.min(...m.ranges.map(([a, z]) => z - a));
       const fills = on.filter(m => !UNDER.includes(m.cat)).sort((a, b) => size(a) - size(b));
       const top = fills[0] || under || live[0];
@@ -196,8 +196,30 @@
     paste: () => { const fresh = !input.value.trim(); setTimeout(() => { S.text = input.value; if (fresh && S.text.trim()) check(); }, 0); }
   } });
   input.value = S.text;
+  /* Yapay zekâdan dönen metin yapıştırılınca önceki sürümle karşılaştırılır */
+  const vocab = t => new Set(t.toLowerCase().match(/\p{L}{4,}/gu) || []);
+  function related(a, b) {
+    const x = vocab(a), y = vocab(b), small = Math.min(x.size, y.size);
+    return small > 4 && [...x].filter(w => y.has(w)).length / small >= 0.5 && Math.max(x.size, y.size) < 2.5 * small;
+  }
+  function measure(text) {
+    const r = R.analyze(text, { lang: S.lang, limit: S.limit, reader: S.reader }), sc = D.scores(r.sentences, r.lang);
+    return { lang: r.lang, marks: r.marks.filter(m => !S.off.includes(m.cat)).length, hard: r.sentences.filter(s => s.hard).length, score: sc ? (r.lang === 'tr' ? sc.atesman : sc.flesch) : null };
+  }
+  const change = h('p', { className: 'ys-notice', role: 'status' });
+  function drawChange() {
+    const a = S.before ? measure(S.before) : null, b = a && measure(S.text);
+    change.hidden = !a || a.lang !== b.lang;
+    if (change.hidden) return;
+    const pair = (t, k) => fill(t, { a: a[k], b: b[k] }), parts = [pair(U.changeMarks, 'marks'), pair(U.changeHard, 'hard')];
+    if (a.score !== null && b.score !== null) parts.push(fill(U.changeScore, { s: U.scores[a.lang === 'tr' ? 'atesman' : 'flesch'], a: num(a.score), b: num(b.score) }));
+    change.replaceChildren(h('strong', {}, U.change), ' ' + parts.join(', ') + '.');
+  }
+  let opened = S.text; // düzenlemeye başlarkenki metin
   function check() {
     if (!S.text.trim()) { toast(U.empty); input.focus(); return; }
+    if (opened.trim() && opened !== S.text) S.before = related(opened, S.text) ? opened : null;
+    opened = S.text;
     S.view = true;
     run();
     all();
@@ -223,6 +245,7 @@
     }, h('span', { className: 'ss-key' + (UNDER.includes(cat) ? ' ss-key--under' : '') }), C.cats[cat], h('b', {}, String(result.marks.filter(m => m.cat === cat).length)))));
   }
   const filterBox = h('div', { className: 'ys-field' }, h('small', {}, U.filterHelp), filters);
+  const summary = h('p', { className: 'ys-progress' });
   const info = h('p', { className: 'ys-help', role: 'status' });
   const note = h('p', { className: 'ys-help' }, U.privacy);
 
@@ -234,6 +257,7 @@
   };
   const rerun = () => { if (S.view) run(); };
   const langRow = choice(U.textLang, [['auto', U.auto], ['tr', 'Türkçe'], ['en', 'English']], () => S.lang, v => { S.lang = v; rerun(); });
+  const readerRow = choice(U.reader, Object.entries(U.readers), () => S.reader, v => { S.reader = v; rerun(); });
   const limitRow = choice(`${U.limit} (${U.words})`, [[0, U.auto], [20, '20'], [25, '25'], [30, '30'], [35, '35'], [40, '40']], () => S.limit, v => { S.limit = v; rerun(); });
   const taskRow = choice(U.task, Object.entries(U.tasks), () => S.task, v => { S.task = v; });
   const modeRow = choice(U.mode, [['full', U.full], ['part', U.part]], () => S.mode, v => { S.mode = v; });
@@ -254,7 +278,10 @@
     field('target', U.target, U.targetPh), field('type', U.type, U.typeDefault),
     field('field', U.field, U.fieldPh, { always: true, help: U.audiologyOn, when: isAudiology }), field('terms', U.terms, U.termsPh, { always: true }),
     field('refs', U.refs, U.refsDefault), field('skills', U.skills, U.skillsPh, { always: true, help: U.skillsHelp, when: () => S.task !== 'correct' }));
-  function drawFields() { fieldBox.hidden = S.task === 'marks'; inputs.forEach(f => f()); }
+  const typeBox = fieldBox.querySelector('#ss-f-type');
+  function drawFields() {
+    typeBox.placeholder = U.types[S.reader] || U.typeDefault;
+    fieldBox.hidden = S.task === 'marks'; inputs.forEach(f => f()); }
   const ysBtn = button(U.fromYs, () => { if (bring()) { input.value = S.text; run(); all(); toast(U.moved); } });
 
   const checkBtn = button(U.check, check, true), editBtn = button(U.edit, edit);
@@ -265,7 +292,8 @@
     clearTimeout(sure);
     sure = 0;
     clearBtn.textContent = U.clear;
-    S = { ...S, text: '', skip: [], hard: [], view: false };
+    S = { ...S, text: '', skip: [], hard: [], before: null, view: false };
+    opened = '';
     run();
     edit();
     toast(U.cleared);
@@ -308,6 +336,8 @@
   });
   function tools() {
     input.hidden = checkBtn.hidden = S.view;
+    summary.hidden = !S.view || !result.sentences.length;
+    if (!S.view) change.hidden = true;
     view.hidden = filterBox.hidden = editBtn.hidden = info.hidden = !S.view;
     sampleBtn.hidden = S.view || Boolean(S.text.trim());
     ysBtn.hidden = S.view || Boolean(S.text.trim()) || !leftover();
@@ -326,12 +356,12 @@
     stats.replaceChildren(stat(String(ns.length), U.sentences), stat(String(Math.round(ns.reduce((a, b) => a + b, 0) / ns.length)), U.mean), stat(`${Math.min(...ns)}-${Math.max(...ns)}`, U.range));
     caption.textContent = U.rhythmHelp;
     bars.replaceChildren(...result.sentences.map((s, i) => {
-      const long = ns[i] > result.limit, text = S.text.slice(s.s, s.e).replace(/\s+/g, ' ');
-      const label = `${U.sentence} ${i + 1}: ${ns[i]} ${U.words}${long ? ` (${U.over})` : ''}`;
+      const long = s.hard, text = S.text.slice(s.s, s.e).replace(/\s+/g, ' ');
+      const label = `${U.sentence} ${i + 1}: ${ns[i]} ${U.words}${long ? ` (${C.cats[long === 2 ? 'very' : 'long'].toLocaleLowerCase(L)})` : ''}`;
       const say = () => { caption.textContent = `${label}. ${text.length > 90 ? text.slice(0, 90) + '…' : text}`; };
       const bar = h('i');
       bar.style.height = `${(ns[i] / top) * 100}%`;
-      return h('button', { type: 'button', className: 'ss-bar' + (long ? ' ss-bar--long' : ''), 'aria-label': label, tabIndex: i ? -1 : 0, on: { pointerenter: say, focus: say, click: () => goSentence(s) } }, bar);
+      return h('button', { type: 'button', className: 'ss-bar' + (long ? ` ss-bar--${long === 2 ? 'very' : 'long'}` : ''), 'aria-label': label, tabIndex: i ? -1 : 0, on: { pointerenter: say, focus: say, click: () => goSentence(s) } }, bar);
     }));
   }
   bars.addEventListener('keydown', e => {
@@ -352,6 +382,8 @@
       rows.push(ease('flesch'), [U.scores.fk, num(r.fk, 1), U.grade], [U.scores.fog, num(r.fog, 1), U.grade], [U.scores.smog, r.smog ? num(r.smog, 1) : '–', r.smog ? U.grade : U.smogMin], [U.scores.dc, num(r.dc, 1), U.dcHelp],
         [U.hardWords, `%${num(r.hard)}`, U.hardWordsHelp], [U.passiveShare, `%${num(100 * passive / r.sents)}`, S.off.includes('passive') ? U.passiveHelp : '']);
     }
+    const time = rate => (r.words < rate ? U.under : fill(U.minutes, { n: num(r.words / rate) }));
+    rows.push([U.silent, time(200), fill(U.rate, { n: 200 })], [U.aloud, time(130), fill(U.rate, { n: 130 })]);
     rows.push([U.cpw, num(r.cpw, 1), '']);
     scoreTable.replaceChildren(h('tbody', {}, ...rows.map(([a, b, c]) => h('tr', {}, h('th', { scope: 'row' }, a), h('td', {}, L === 'en' ? b.replace(/^%(.*)/, '$1%') : b), h('td', {}, c)))));
     drawPars();
@@ -421,7 +453,7 @@
   const copyBtn = button(U.copy, copy, true);
   function drawPrompt() {
     const text = S.view ? buildPrompt() : '';
-    preview.textContent = text || U.nothing;
+    preview.textContent = text || (S.view ? U.none : U.nothing);
     count.textContent = S.view ? fill(U.selected, { n: chosen().length }) : '';
     count.hidden = !S.view || S.task === 'correct';
     copyBtn.disabled = !text;
@@ -461,10 +493,10 @@
   function all() {
     save();
     tools();
-    langRow.draw(); limitRow.draw(); modeRow.draw(); taskRow.draw();
+    langRow.draw(); readerRow.draw(); limitRow.draw(); modeRow.draw(); taskRow.draw();
     modeRow.el.hidden = S.task !== 'marks';
     drawFields();
-    if (S.view) { drawFilters(); drawView(); drawRhythm(); sortRow.draw(); metricRow.draw(); drawReading(); info.textContent = result.cut ? U.cut : ''; info.hidden = !result.cut; }
+    if (S.view) { drawFilters(); drawView(); drawRhythm(); drawChange(); summary.textContent = fill(U.summary, { t: result.sentences.length, v: result.sentences.filter(s => s.hard === 2).length, h: result.sentences.filter(s => s.hard === 1).length }); sortRow.draw(); metricRow.draw(); drawReading(); info.textContent = result.cut ? U.cut : ''; info.hidden = !result.cut; }
     drawBar();
     drawPrompt();
   }
@@ -472,7 +504,7 @@
   app.classList.add('ss-app');
   app.replaceChildren(
     h('p', { className: 'ys-notice' }, U.limits),
-    section('text', U.text, filterBox, input, view, info, h('div', { className: 'ys-actions' }, checkBtn, editBtn, fileBtn, sampleBtn, ysBtn, saveBtn, clearBtn), picker, note, langRow.el, limitRow.el),
+    section('text', U.text, change, summary, filterBox, input, view, info, h('div', { className: 'ys-actions' }, checkBtn, editBtn, fileBtn, sampleBtn, ysBtn, saveBtn, clearBtn), picker, note, readerRow.el, langRow.el, limitRow.el),
     rhythm,
     reading,
     section('prompt', U.prompt, taskRow.el, modeRow.el, fieldBox, count, h('p', { className: 'ys-help' }, U.promptHelp), preview, h('div', { className: 'ys-actions' }, copyBtn))
