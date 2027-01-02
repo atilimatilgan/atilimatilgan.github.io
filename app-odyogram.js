@@ -38,6 +38,7 @@
       priv: 'Girdiğin değerler hiçbir yere gönderilmez, sekmeyi kapatınca silinir. Hasta adı ya da kimlik bilgisi istenmez.',
       about: 'Kullanılan kurallar', rules: [
         'Eksenler ve semboller ASHA’nın 1990 tarihli odyometrik sembol kılavuzuna dayanır: bir oktav 20 dB’ye eşittir, 0 dB çizgisi belirgindir, yanıt yok sembolleri çizgiyle birleştirilmez.',
+        'Maskeli hava yolu sağda kare içinde O, solda kare içinde X ile gösterilir. ISO 8253-1’de bunun yerine sağda üçgen, solda boş kare kullanılır.',
         'Kemik yolu sembolleri mastoid yerleşimi içindir (sağ &lt; ve [, sol &gt; ve ]). ASHA 1990, maskesiz kemik yolunda kulak belirtmeyen ters V sembolünü önerir; burada klinikte yaygın olan &lt; ve &gt; kullanıldı.',
         'Birleşik Krallık kılavuzunun (BSA 2018) kendi sembol şeması vardır; burada uygulanmadı. Dergin ya da kurumun ayrı bir kural istiyorsa onu esas al.',
         'Bu bir çizim aracıdır, tanı koymaz. Kaybın tipini yorumlamaz.'],
@@ -77,6 +78,7 @@
       priv: 'Your values are not sent anywhere and are erased when you close the tab. No patient name or identifier is asked for.',
       about: 'Rules used', rules: [
         'Axes and symbols are based on ASHA’s 1990 guidelines for audiometric symbols: one octave equals 20 dB, the 0 dB line stands out, and no-response symbols are not joined by lines.',
+        'Masked air conduction is shown as an O inside a square (right) and an X inside a square (left). ISO 8253-1 uses a triangle (right) and an empty square (left) instead.',
         'Bone-conduction symbols are for mastoid placement (right &lt; and [, left &gt; and ]). For unmasked bone conduction ASHA 1990 recommends an upside-down V that does not name an ear; this tool uses the clinically common &lt; and &gt;.',
         'The UK procedure (BSA 2018) has its own symbol chart, which is not used here. If your journal or institution has its own rule, follow that.',
         'This is a drawing tool. It does not diagnose or interpret the type of loss.'],

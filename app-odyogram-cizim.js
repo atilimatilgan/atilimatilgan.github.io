@@ -1,7 +1,7 @@
 /* Odyogram Çizici: odyogramın çizimi ve hesaplar (arayüzden bağımsız).
    Biçim ve semboller ASHA (1990) Guidelines for Audiometric Symbols'a dayanır:
    1 oktav = 20 dB, hava yolu düz çizgiyle birleşir, yanıt yok sembolleri birleşmez,
-   ara frekans çizgileri kesiklidir. Kemik yolu sembolleri mastoid yerleşimi içindir.
+   ara frekans çizgileri kesiklidir. Maskeli hava yolu: sağ kare içinde O, sol kare içinde X. Kemik yolu sembolleri mastoid yerleşimi içindir.
    Veri: data[R|L][ac|acm|bc|bcm][frekans] = { db, nr } */
 (function (global) {
   'use strict';
@@ -77,7 +77,7 @@
     const d = ear === 'R' ? -1 : 1, b = d * out;
     let p, a;
     if (kind === 'ac') { p = ear === 'R' ? 'M-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0Z' : 'M-8 -8L8 8M8 -8L-8 8'; a = ear === 'R' ? [d * 6, 6] : [8, 8]; }
-    else if (kind === 'acm') { p = ear === 'R' ? 'M0 -9.5L10 8L-10 8Z' : 'M-8 -8H8V8H-8Z'; a = ear === 'R' ? [-10, 8] : [8, 8]; }
+    else if (kind === 'acm') { p = 'M-10 -10H10V10H-10Z' + (ear === 'R' ? 'M-5.5 0a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0Z' : 'M-5 -5L5 5M5 -5L-5 5'); a = [d * 10, 10]; } // kare içinde O / X: site sahibinin tercihi
     else if (kind === 'bc') { p = `M${b - d * 4.5} -8L${b + d * 4.5} 0L${b - d * 4.5} 8`; a = [b - d * 4.5, 8]; }
     else { p = `M${b - d * 4} -9H${b + d * 4}V9H${b - d * 4}`; a = [b + d * 4, 9]; }
     // ASHA: kulak sembollerinde 45° dışa, maskesiz kemik yolunda düz aşağı ok
@@ -93,7 +93,7 @@
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
       if (a.nr || b.nr) continue;        // yanıt yok hiçbir sembole bağlanmaz
-      const len = Math.hypot(b.x - a.x, b.y - a.y), gap = dashed ? 11 : 12.5; // çizgi sembole değmez
+      const len = Math.hypot(b.x - a.x, b.y - a.y), gap = dashed ? 11 : 14; // çizgi sembole değmez
       if (len <= gap * 2) continue;
       const ux = (b.x - a.x) / len * gap, uy = (b.y - a.y) / len * gap;
       out += `<line x1="${n(a.x + ux)}" y1="${n(a.y + uy)}" x2="${n(b.x - ux)}" y2="${n(b.y - uy)}"/>`;
