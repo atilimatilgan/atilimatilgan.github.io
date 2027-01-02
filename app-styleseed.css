@@ -1,10 +1,10 @@
 /* StyleSeed. Ortak parçalar app-yourseed.css içindedir.
    Cümle düzeyindeki işaretler alt çizgi, sözcük düzeyindekiler zemin rengidir; böylece üst üste gelince ikisi de görünür. */
 .ss-app {
-    --very: #ec4647; --long: #257de0; --rhythm: #f47230; --punct: #00b894; --filler: #f2a600; --claim: #ee7fac; --repeat: #6a4ce2; --passive: #767676; --hard: #444;
+    --very: #ec4647; --long: #257de0; --rhythm: #f47230; --punct: #00b894; --filler: #f2a600; --claim: #ee7fac; --repeat: #6a4ce2; --term: #8d5a2b; --passive: #767676; --hard: #444;
 }
 .ss-c-very { --c: var(--very); } .ss-c-long { --c: var(--long); } .ss-c-rhythm { --c: var(--rhythm); } .ss-c-punct { --c: var(--punct); }
-.ss-c-filler { --c: var(--filler); } .ss-c-claim { --c: var(--claim); } .ss-c-repeat { --c: var(--repeat); } .ss-c-passive { --c: var(--passive); } .ss-c-hard { --c: var(--hard); }
+.ss-c-filler { --c: var(--filler); } .ss-c-claim { --c: var(--claim); } .ss-c-repeat { --c: var(--repeat); } .ss-c-term { --c: var(--term); } .ss-c-passive { --c: var(--passive); } .ss-c-hard { --c: var(--hard); }
 
 .ss-input { display: block; width: 100%; min-height: 300px; padding: 16px 18px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1rem; line-height: 1.7; resize: vertical; }
 .ss-view { padding: 4px 0; color: #333; font-size: 1.05rem; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
