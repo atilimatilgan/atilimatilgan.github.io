@@ -131,7 +131,7 @@ window.YSCheck = (() => {
     own.forEach((k, i) => { if (k && k[0] === 'sonuclar') own[i] = hasBulgular ? ['conclusion'] : ['results']; });
     const laterSame = (i, kinds) => own.slice(i + 1).some(k => k && kinds.some(x => k.includes(x)));
 
-    const segs = [], items = new Map(), body = [], found = new Set();
+    const segs = [], items = new Map(), body = [], found = new Set(), marks = new Set();
     let seg, started = false, afterTable = false, abstractLimit = -1;
     const open = (kinds, title) => { seg = { kinds, title, words: 0 }; segs.push(seg); kinds.forEach(k => found.add(k)); if (MAIN.includes(kinds[0])) started = true; };
     open(['front'], '');
@@ -166,7 +166,7 @@ window.YSCheck = (() => {
           if (rest) kinds = now === 'front' && !started && !found.has('abstract') && r.sep === ':' ? ['abstract'] : null;
           else if (now === 'abstract' && (i < abstractLimit || laterSame(i, kinds))) kinds = null;
         } else if (DECL.includes(k) && (now === 'abstract' || now === 'methods')) {
-          if (now === 'methods' || rest) found.add(k); // yöntemin alt başlığı: bölüm değişmez
+          if (now === 'methods' || rest) marks.add(k); // yöntemin alt başlığı: bölüm değişmez
           kinds = null;
         } else if (rest && ['captions', 'appendix', 'other', 'references'].includes(k)) kinds = null;
         if (kinds && (kinds !== own[i] || rest) && r && (MAIN.includes(k) || k === 'label')) { rest = line; title = ''; } // başlıksız yapılandırılmış özet
@@ -203,10 +203,28 @@ window.YSCheck = (() => {
     const joined = body.join(' ');
     for (const m of mentions(joined)) { const o = keep(m, 'mention'); if (m.sure) o.sure = true; }
 
+    // Girişten önceki Methods, Results, Conclusion başlıkları özetin ara başlıklarıdır
+    const introAt = segs.map(s => s.kinds.includes('intro')).lastIndexOf(true);
+    let abs = null;
+    for (const s of segs.slice(0, Math.max(0, introAt))) {
+      if (s.kinds[0] === 'abstract') abs = s;
+      else if (MAIN.includes(s.kinds[0])) {
+        s.words += words(s.title);
+        if (abs) { abs.words += s.words; s.kinds = ['merged']; } else { s.kinds = ['abstract']; s.title = ''; abs = s; }
+      }
+    }
+    for (let i = segs.length; i--;) if (segs[i].kinds[0] === 'merged') segs.splice(i, 1);
+    found.clear();
+    started = false;
+    for (const s of segs) { s.kinds.forEach(k => found.add(k)); if (MAIN.includes(s.kinds[0])) started = true; }
+    marks.forEach(k => found.add(k));
+
     const posts = segs.filter(s => s.kinds[0] === 'post'), last = posts[posts.length - 1];
     const untitledIntro = !found.has('intro') && Boolean(last) && last.words >= 100;
     if (untitledIntro) last.kinds = ['intro'];
     const noHeads = !started && !untitledIntro;
+    // Giriş başlığı da anahtar kelimeler de yoksa özetin nerede bittiği anlaşılamaz
+    const longAbstract = !found.has('intro') && !untitledIntro && segs.some(s => s.kinds[0] === 'abstract' && s.words > 500);
     const isMain = s => MAIN.includes(s.kinds[0]) || (noHeads && ['front', 'post'].includes(s.kinds[0]));
 
     const folded = fold(joined);
@@ -221,7 +239,7 @@ window.YSCheck = (() => {
       abstracts: segs.filter(s => s.kinds[0] === 'abstract').map(s => ({ title: s.title, words: s.words })),
       segments: segs.filter(s => s.title || (s.kinds[0] === 'intro' && s.words)),
       empty: segs.filter(s => [...MAIN, 'abstract'].includes(s.kinds[0]) && s.title && !s.words).map(s => s.title),
-      noHeads, untitledIntro, has,
+      noHeads, untitledIntro, longAbstract, has,
       tables: real.filter(o => o.kind === 'table' && !o.extra).length,
       figures: real.filter(o => o.kind !== 'table' && !o.extra).length,
       unmentioned: real.filter(o => o.caption && !o.mention).map(o => o.text),

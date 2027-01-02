@@ -536,7 +536,8 @@
     const limits = { main: limit('limitMain'), abs: limit('limitAbs'), items: limit('limitItems') };
     const count = (label, n, max) => rows.push([label, fill(U.nWords, { n: num(n) }), max ? fill(U.ofLimit, { n: num(max) }) : max === 0 ? U.noLimit : '', max > 0 && n > max]);
     const list = a => a.join(', ');
-    if (r.noHeads) add(U.iNoHeads);
+    if (r.longAbstract) add(U.iLongAbstract);
+    else if (r.noHeads) add(U.iNoHeads);
     if (limits.main && r.main > limits.main) add(fill(U.iMain, { n: num(r.main - limits.main) }));
     const abstracts = r.abstracts.map(a => ({ words: a.words, title: a.title || U.cAbs }));
     for (const a of abstracts) if (limits.abs && a.words > limits.abs) add(fill(U.iAbs, { t: a.title, n: num(a.words - limits.abs) }));
