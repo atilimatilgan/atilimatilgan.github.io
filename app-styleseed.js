@@ -127,7 +127,7 @@
     const body = part
       ? R.passages(result, marks).map(p => R.tagged(S.text, marks, p.s, p.e)).join('\n\n[...]\n\n')
       : R.tagged(S.text, marks, 0, S.text.length).trim();
-    const out = part ? [P.outPart, ...P.outList.slice(1)] : P.outList;
+    const out = [part ? P.outPart : P.outList[0], P.editor, ...P.outList.slice(1)];
     return [
       P.head, P.intro + (part ? ' ' + P.introPart : ''),
       P.rules, [...P.list, ...(P.reader[S.reader] ? [P.reader[S.reader]] : [])].map(r => '- ' + fill(r, { dil: C.langName[result.lang] })).join('\n'),
