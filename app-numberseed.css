@@ -1,0 +1,33 @@
+/* NumberSeed. Ortak parçalar app-yourseed.css içindedir. Kırmızı: hesap tutmuyor, sarı: bakılmalı. */
+.ns-app { --bad: #ec4647; --look: #f2a600; }
+body:has(.ns-app) { padding-bottom: 0; }
+.ns-bad { --c: var(--bad); } .ns-look { --c: var(--look); }
+.ns-input { display: block; width: 100%; min-height: 300px; padding: 16px 18px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1rem; line-height: 1.7; resize: vertical; }
+.ns-view { position: relative; max-height: 56vh; overflow: auto; padding: 16px 18px; border: 1px solid #e0e0e0; border-radius: 8px; color: #333; font-size: 1rem; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ns-m { border-radius: 2px; background: color-mix(in srgb, var(--c) 28%, #fff); cursor: pointer; }
+.ns-m--off { background: none; text-decoration: underline dotted #767676; text-underline-offset: 4px; }
+.ns-m--now { outline: 2px solid #111; outline-offset: 1px; }
+.ns-filter { min-height: 44px; padding: 7px 14px; border: 1px solid #ccc; border-radius: 22px; background: #fff; font-size: 0.9rem; cursor: pointer; }
+.ns-filter:hover { border-color: #1a5fb4; }
+.ns-app .ns-filter[aria-pressed=false] { color: #666; background: #f4f4f4; text-decoration: line-through; }
+.ns-filter b { margin-left: 6px; }
+.ns-groups { display: grid; gap: 30px; }
+.ns-groups:empty { display: none; }
+.ns-group { min-width: 0; }
+.ns-group h3 { display: flex; gap: 10px; align-items: baseline; font-size: 1.02rem; line-height: 1.4; color: #111; }
+.ns-key { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.ns-group > p { margin: 6px 0 10px; font-size: 0.9rem; line-height: 1.55; color: #666; }
+.ns-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid #e0e0e0; }
+.ns-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e0e0e0; }
+.ns-app .ns-row__text { min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: 0.95rem; line-height: 1.5; cursor: pointer; overflow-wrap: anywhere; }
+.ns-row__text:hover q { text-decoration: underline; }
+.ns-row__text q { quotes: none; color: #666; }
+.ns-row__text q b { color: #111; font-weight: 600; }
+.ns-row__text > span { display: block; margin-top: 2px; color: #333; }
+.ns-row--off q, .ns-row--off q b, .ns-app .ns-row--off .ns-row__text > span { color: #767676; text-decoration: line-through; }
+.ns-ok summary { min-height: 44px; display: list-item; padding: 10px 0; font-weight: 600; font-size: 0.95rem; color: #333; cursor: pointer; }
+.ns-ok .ns-row { grid-template-columns: minmax(0, 1fr); padding: 8px 0; }
+@media (max-width: 768px) {
+    .ns-input { min-height: 240px; }
+    .ns-view { padding: 12px 14px; }
+}
