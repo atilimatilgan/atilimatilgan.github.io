@@ -1,0 +1,31 @@
+/* RefSeed. Ortak parçalar app-yourseed.css içindedir. */
+body { padding-bottom: 40px; }
+.ys-app .pub-year { scroll-margin-top: 90px; }
+.rs-form, .rs-top, .rs-cites, .rs-cites > div { display: grid; gap: 12px; min-width: 0; }
+.rs-cites { gap: 24px; }
+.rs-cites .ys-issues { margin-top: 0; }
+.rs-cites h3 { color: #333; font-size: 1.02rem; line-height: 1.4; }
+.rs-form textarea { display: block; width: 100%; min-height: 200px; padding: 12px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1rem; line-height: 1.55; resize: vertical; }
+.rs-form .ys-actions + .ys-help { margin-top: 0; }
+.rs-live { color: #111; font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
+.rs-text { color: #333; font-size: 0.95rem; line-height: 1.6; }
+.rs-bar { height: 8px; border-radius: 4px; background: #eee; overflow: hidden; }
+.rs-bar i { display: block; height: 100%; background: #1a5fb4; transition: width 0.3s ease; }
+.rs-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid #e0e0e0; }
+.rs-list:empty { display: none; }
+.rs-item { min-width: 0; display: grid; gap: 8px; padding: 18px 0; border-bottom: 1px solid #e0e0e0; overflow-wrap: anywhere; }
+.rs-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rs-n { color: #666; font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+.rs-tag { padding: 3px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; line-height: 1.5; }
+.rs-tag--bad { background: #b3261e; color: #fff; }
+.rs-tag--warn { background: #fdecc8; color: #5f3d00; }
+.rs-tag--ok { background: #dff3e4; color: #17532b; }
+.rs-tag--mute { background: #eee; color: #555; }
+.rs-ref { color: #333; font-size: 0.98rem; line-height: 1.6; }
+.rs-find { display: grid; gap: 5px; margin: 0; padding-left: 20px; color: #333; font-size: 0.95rem; line-height: 1.55; }
+.rs-find:empty { display: none; }
+.rs-strong { color: #b3261e; font-weight: 600; }
+.rs-rec { color: #666; font-size: 0.9rem; line-height: 1.55; }
+.rs-item a { color: #1a5fb4; }
+.rs-more { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+@media (max-width: 768px) { body { padding-bottom: 24px; } }
