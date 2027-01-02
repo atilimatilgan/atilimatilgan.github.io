@@ -1,4 +1,6 @@
 /* Odyogram Çizici. Sayfa iskeleti styles.css içindeki .listing düzenini, renkler sitenin renklerini kullanır. */
+/* Renk açıkça verilir: koyu temada devralınan beyaz yazı beyaz kutularda kaybolmasın */
+.od-app { color: #222; color-scheme: light; }
 .od-app [hidden] { display: none !important; }
 .od-app :where(button, input, select) { font: inherit; color: inherit; }
 .od-app :focus-visible { outline: 2px solid #1a5fb4; outline-offset: 2px; }
