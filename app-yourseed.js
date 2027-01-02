@@ -1,6 +1,6 @@
 /* YourSeed: yanıtlardan yapay zekâya verilecek promptu kuran uygulama.
    Sorular ve arayüz metni: app-yourseed-content.js, yazım kuralları: app-yourseed-rules.js, dikte: app-yourseed-mic.js,
-   gönderim kontrolü: app-yourseed-check.js */
+   gönderim kontrolü: app-yourseed-check.js, raporlama rehberleri: app-yourseed-guides.js */
 (() => {
   const L = document.documentElement.lang === 'tr' ? 'tr' : 'en';
   const C = window.YS_CONTENT[L], R = window.YS_RULES[L], U = C.ui, P = C.prompt;
@@ -14,14 +14,14 @@
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ mode: 'article', planTarget: 'project', promoOut: C.promoOut.map(o => o[0]), answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ mode: 'article', planTarget: 'project', promoOut: C.promoOut.map(o => o[0]), pkgOut: C.pkgOut.map(o => o[0]), guide: '', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && typeof saved === 'object') S = { ...S, ...saved };
   } catch { /* bozuk kayıt: boş başla */ }
   // Metin düzeltme sekmesi StyleSeed'e taşındı; orada kalan metni StyleSeed kendisi alır
-  const MODES = ['plan', 'article', 'check', 'review', 'promo'];
+  const MODES = ['plan', 'article', 'check', 'pkg', 'review', 'promo'];
   const moved = S.mode === 'tone' || Boolean((S.answers['tone.text'] || '').trim());
   if (!MODES.includes(S.mode)) S.mode = 'article';
 
@@ -51,11 +51,13 @@
     const same = S.comments.filter(x => x.who.trim() === c.who.trim());
     return `${c.who.trim() || U.who + ' ?'}, ${U.comment} ${same.indexOf(c) + 1}`;
   };
+  const pkgSections = () => C.pkg.filter(s => !s.out || S.pkgOut.includes(s.out));
   // Mikrofonun gezdiği sorular, açık sekmeye göre
   function questions() {
     if (S.mode === 'article') return ARTICLE;
     if (S.mode === 'plan') return PLAN;
     if (S.mode === 'promo') return PROMO;
+    if (S.mode === 'pkg') return flat(pkgSections());
     if (S.mode === 'review') return [...S.comments.map(c => ({ id: c.id, text: commentLabel(c) })), ...REVIEW];
     return [{ id: CHECK, text: U.checkQ }];
   }
@@ -140,6 +142,32 @@
     ]) + '\n';
   }
 
+  function pkgPrompt() {
+    const dil = val('lang') || U.langDefault, out = C.pkgOut.filter(([id]) => S.pkgOut.includes(id));
+    const info = [[P.lMs, val('pkgTitle') || P.none], [P.lJournal, val('journal') || P.none], [P.lPkgType, val('pkgType') || P.none], [P.lPkgEditor, val('pkgEditor') || P.revNone], [P.lPkgLang, dil], [P.lPkgOut, out.map(o => o[1]).join(', ') || P.none]];
+    const rules = { cover: R.pkgCover, highlights: R.pkgHighlights, contrib: R.pkgContrib, ai: R.pkgAi };
+    return join([
+      P.head, P.pkgRole, P.pkgInfo, infoList(info),
+      P.how, R.pkgSteps, fill(P.pkgTalk, { dil }), otherSkills('pkgSkills'),
+      P.fidelity, R.pkgFidelity, R.meaning,
+      out.length ? P.pkgDocs : '', ...out.map(([id]) => fill(rules[id], { sinir: val('pkgLimit') || P.pkgLimitNone })),
+      P.answers, P.answersNote, ...answerSections(pkgSections()), '---', P.start
+    ]) + '\n';
+  }
+
+  // Raporlama rehberi promptu gönderim kontrolü sekmesindedir; makale metnini içermez
+  const GUIDES = window.YS_GUIDES;
+  function guidePrompt() {
+    const g = GUIDES.find(x => x.id === S.guide), ad = g ? g.name : val('guideName') || P.guideNoName;
+    return join([
+      P.head, g ? fill(P.guideRole, { ad, tur: g[L] }) : fill(P.guideRoleOther, { ad }), g ? fill(P.guideSource, { url: g.url }) : '',
+      P.how, R.guideSteps, P.guideTalk,
+      P.guideRules, R.guideCheck,
+      ...(g ? [fill(P.guideItems, { ad }), P.guideItemsNote, g.items.map(i => `- ${i.n}: ${i[L]}`).join('\n')] : [P.guideNoItems]),
+      '---', P.start
+    ]) + '\n';
+  }
+
   function articlePrompt() {
     const map = { dil: val('lang') || U.langDefault, kaynak: val('refs') || U.refsDefault, ozet: val('abs') || P.absNone };
     const skills = val('skills');
@@ -163,7 +191,7 @@
     ]).replace(`${P.style}\n\n${P.answers}`, P.answers) + '\n';
   }
 
-  const buildPrompt = () => ({ plan: planPrompt, review: reviewPrompt, promo: promoPrompt }[S.mode] || articlePrompt)();
+  const buildPrompt = () => ({ plan: planPrompt, review: reviewPrompt, promo: promoPrompt, pkg: pkgPrompt }[S.mode] || articlePrompt)();
 
   /* ---------- Arayüz parçaları ---------- */
   const note = h('p', { className: 'ys-help' });
@@ -495,7 +523,7 @@
     const review = S.mode === 'review', list = review ? S.comments : questions();
     progress.textContent = fill(review ? U.progressReview : U.progress, { n: String(list.filter(handled).length), t: String(list.length) });
     progress.hidden = !list.length;
-    promptHelp.textContent = S.mode === 'promo' ? U.promoPromptHelp : S.mode !== 'plan' ? U.promptHelp : S.planTarget === 'duet' ? U.duetPromptHelp : U.planPromptHelp;
+    promptHelp.textContent = S.mode === 'promo' ? U.promoPromptHelp : S.mode === 'pkg' ? U.pkgPromptHelp : S.mode !== 'plan' ? U.promptHelp : S.planTarget === 'duet' ? U.duetPromptHelp : U.planPromptHelp;
   });
   function download() {
     const url = URL.createObjectURL(new Blob([buildPrompt()], { type: 'text/markdown;charset=utf-8' }));
@@ -516,10 +544,11 @@
       mic.stop();
       // Yalnızca açık sekme silinir; alan, dil ve araç seçimi gibi ortak tercihler kalır
       for (const { id } of questions()) { delete S.answers[id]; delete S.status[id]; }
-      const own = { article: ['journal', 'abs'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], promo: ['promoRef', 'promoLang', 'promoSkills'], check: ['limitMain', 'limitAbs', 'limitItems'] };
+      const own = { article: ['journal', 'abs'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], promo: ['promoRef', 'promoLang', 'promoSkills'], pkg: ['pkgTitle', 'journal', 'pkgType', 'pkgEditor', 'pkgLimit', 'pkgSkills'], check: ['limitMain', 'limitAbs', 'limitItems', 'guideName'] };
       for (const id of own[S.mode]) delete S.fields[id];
       if (S.mode === 'review') { delete S.answers[LETTER]; S.comments = []; S.split = ''; renderCards(); }
-      if (S.mode === 'check') S.expect = EXPECT;
+      if (S.mode === 'check') { S.expect = EXPECT; S.guide = ''; }
+      if (S.mode === 'pkg') for (const { id } of flat(C.pkg)) { delete S.answers[id]; delete S.status[id]; } // gizli bölümler de
       changed();
       toast(U.cleared);
     } } }, label);
@@ -599,6 +628,24 @@
       h('div', { className: 'ys-fields' }, field('otherTools', U.otherTools, U.otherToolsPh, { wide: true, mode }), field(skillsId, U.skills, placeholder, { wide: true, help, mode })));
   }
 
+  /* ---------- Raporlama rehberi ---------- */
+  const guidePreview = h('pre', { className: 'ys-preview', tabIndex: 0, 'aria-label': U.guideLabel });
+  const guideLink = h('a', { target: '_blank', rel: 'noopener' });
+  const guideName = h('div', { className: 'ys-fields' }, field('guideName', U.guideName, U.guideNamePh, { wide: true, mode: 'check' }));
+  const guideOut = h('div', { className: 'ys-result' },
+    h('p', {}, guideLink), guidePreview,
+    h('div', { className: 'ys-actions' }, h('button', { type: 'button', className: 'ys-btn ys-btn--main', on: { click: () => copy(guidePrompt(), guidePreview) } }, U.copy)),
+    h('p', { className: 'ys-help' }, U.guideNote));
+  syncers.push(() => {
+    const g = GUIDES.find(x => x.id === S.guide);
+    guideOut.hidden = !S.guide;
+    guideName.hidden = S.guide !== 'other';
+    if (!S.guide || S.mode !== 'check') return;
+    guideLink.href = g ? g.url : 'https://www.equator-network.org/';
+    guideLink.textContent = g ? `${U.guideLink}: ${g.name}` : U.guideFind;
+    guidePreview.textContent = guidePrompt();
+  });
+
   /* ---------- Sayfa ---------- */
   const promptSection = section('prompt', U.promptLabel, '',
     progress, promptHelp, preview,
@@ -609,7 +656,7 @@
   syncers.push(() => { promptSection.hidden = S.mode === 'check'; });
   const app = document.getElementById('ys-app');
   app.replaceChildren(
-    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['check', U.modeCheck], ['review', U.modeReview], ['promo', U.modePromo]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
+    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['check', U.modeCheck], ['pkg', U.modePkg], ['review', U.modeReview], ['promo', U.modePromo]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
     moved ? h('p', { className: 'ys-notice' }, U.toneMoved, ' ', h('a', { href: `app-styleseed-${L}.html` }, U.toneLink)) : '',
     mic.supported ? '' : h('p', { className: 'ys-notice' }, U.unsupported),
     section('setup', U.setup, 'article',
@@ -659,6 +706,22 @@
       h('div', { className: 'ys-fields' }, limitField('limitMain', U.limitMain), limitField('limitAbs', U.limitAbs), limitField('limitItems', U.limitItems)),
       h('div', { className: 'ys-field' }, h('span', {}, U.expect), chips(U.expect, Object.entries(U.parts), id => S.expect.includes(id), toggleIn('expect')))),
     section('check-result', U.resultLabel, 'check', checkOut, checkActions),
+    section('check-guide', U.guideLabel, 'check',
+      h('div', { className: 'ys-field' }, h('small', {}, U.guideHelp),
+        chips(U.guideTypes, [...GUIDES.map(g => [g.id, `${g[L]} (${g.name})`]), ['other', U.guideOther]], id => S.guide === id, id => { S.guide = S.guide === id ? '' : id; })),
+      guideName, guideOut),
+    section('pkg-setup', U.setup, 'pkg',
+      h('div', { className: 'ys-field' }, h('span', {}, U.pkgOutLabel), chips(U.pkgOutLabel, C.pkgOut, id => S.pkgOut.includes(id), toggleIn('pkgOut'))),
+      h('div', { className: 'ys-fields' },
+        field('pkgTitle', U.pkgTitle, '', { wide: true }),
+        field('journal', U.journal, '', { mode: 'pkg' }), field('pkgType', U.pkgType, U.pkgTypePh),
+        field('pkgEditor', U.pkgEditor, U.optional), field('lang', U.pkgLang, U.langDefault, { mode: 'pkg' }),
+        field('pkgLimit', U.pkgLimit, U.pkgLimitPh), field('pkgSkills', U.skills, U.optional, { help: U.skillsOtherHelp }))),
+    ...C.pkg.map(s => {
+      const el = section(s.id, s.label, 'pkg', ...s.items.map(([id, text, hint]) => question({ id, text, hint }, PROMO_STATUS)));
+      syncers.push(() => { if (!pkgSections().includes(s)) el.hidden = true; });
+      return el;
+    }),
     promptSection
   );
   document.body.append(bar, dialog, toastBox);
@@ -666,7 +729,7 @@
   mic.setLang(S.speech);
   renderCards();
   note.textContent = U.saved;
-  syncers.push(() => { if (growAll.mode !== S.mode) { growAll.mode = S.mode; growAll(); } });
+  syncers.push(() => { const view = S.mode + S.pkgOut; if (growAll.view !== view) { growAll.view = view; growAll(); } });
   growAll();
   window.addEventListener('resize', growAll);
   paintMic();

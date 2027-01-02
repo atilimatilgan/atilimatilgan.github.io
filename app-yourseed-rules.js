@@ -111,6 +111,65 @@ Sonunda şunları ekle:
 - Editöre danışılması gereken konular: örneğin hakemlerin çelişen istekleri.
 - Hala karar vermem gerekenler.`,
 
+    guideSteps: `1. Makalemin tamamını ve varsa ek dosyaları oku. Makale bu sohbette yoksa iste. Okumadan değerlendirme yapma.
+2. Çalışmanın bu rehbere uyup uymadığını söyle. Başka bir rehber veya bu rehberin bir uzantısı daha uygunsa nedenini yaz ve bana sor.
+3. Erişebiliyorsan resmî listeyi aç ve maddelerin tam metnini esas al. Erişemiyorsan bunu söyle. Aşağıdaki konu listesi kısaltılmıştır, resmî metnin yerini tutmaz.
+4. Her maddeyi makalede ara ve aşağıdaki tabloyu doldur. Madde atlama.
+5. Tablonun altına eksikleri önem sırasıyla yaz ve önce hangilerini düzelteyim, söyle.
+6. Eksik bilgiyi bana sor, en fazla beş soruyla başla. Yanıtımdan sonra eklenecek cümleyi ve yerini öner.`,
+
+    guideCheck: `Değerlendirme
+- Tablo sütunları: madde numarası, konu, durum, makaledeki yeri, eksik olan.
+- Durum yalnızca şunlardan biri olsun: Var, Kısmen, Yok, Uygulanmaz.
+- "Var" ve "Kısmen" için makaleden kısa bir alıntı ve bölüm adı ver. Alıntı bulamıyorsan "Var" yazma.
+- "Uygulanmaz" için nedenini tek cümleyle yaz. Desene özgü maddelerde yalnızca benim desenime ait kısmı değerlendir.
+- Bir bilginin yazılmamış olması yapılmadığı anlamına gelmez. Yapılıp yapılmadığını bana sor.
+- Bu değerlendirme çalışmanın niteliğini puanlamaz, yalnızca neyin yazıldığına bakar. Toplam puan verme.
+- Kayıt numarası, etik onay, tarih, sayı veya yöntem ayrıntısı uydurma.`,
+
+    pkgSteps: `1. Önce makalemin tamamını ve yanıtlarımı oku. Makale bu sohbette yoksa iste. Okumadan metin yazma.
+2. Derginin yazar rehberine erişebiliyorsan istenen belgelere, uzunluk sınırlarına ve yapay zekâ kurallarına bak. Erişemiyorsan hangi kuralları kendim denetlemem gerektiğini söyle.
+3. Yanıtlarımı makaleyle karşılaştır. Sayı, yazar, destek veya etik bilgisi uyuşmuyorsa farkı göster ve hangisinin doğru olduğunu sor.
+4. Eksikleri sor. En fazla beş soruyla başla ve yanıtımı bekle.
+5. Belgeleri aşağıdaki sırayla, her birini ayrı başlık altında ve kopyalamaya hazır yaz.
+6. En sona göndermeden önce benim onaylamam gereken beyanları liste halinde koy.`,
+
+    pkgFidelity: `Doğruluk
+- Bulgu ve sayıları yalnızca makaleden al. İddiayı makaledekinden güçlü yazma.
+- Benim söylemediğim bir beyanı olmuş gibi yazma. Tüm yazarların onayı, başka dergide değerlendirilmeme, etik onay ve çıkar ilişkisi için yanıtım yoksa [ONAYLA: beyan] diye işaretle.
+- Yazarlar adına imza atma ve gönderimi yapma. Son okuma ve gönderim benim işim.`,
+
+    pkgCover: `Kapak mektubu
+- Bir sayfayı, yaklaşık 300 kelimeyi aşma.
+- Sıra: makalenin başlığı ve türü, sorduğu soru ve en önemli sonucu, neden bu derginin okurunu ilgilendirdiği, gerekli beyanlar, sorumlu yazar bilgisi.
+- Özeti yineleme. Editörün ilk paragrafta "bu makale ne söylüyor" sorusuna yanıt bulmasını sağla.
+- Dergiye övgü, "ilk kez" ve "çığır açan" gibi kanıtsız sözler yazma. Dergiye uygunluğu konusuyla ve okuruyla göster.
+- Ön baskı, kongre sunumu, aynı veriden başka yayın veya önceki gönderim söylediysem açıkça yaz.
+- Yapay zekâ kullandıysam bunu mektupta da bir cümleyle belirt.
+- Hakem önerdiysem adları ayrı bir liste yap. Ortak yayını veya aynı kurumu olabilecek kişileri denetlemem için beni uyar. Kendin hakem adı veya e-posta uydurma.`,
+
+    pkgHighlights: `Öne çıkanlar
+- Uygulanacak sınır: {{sinir}}.
+- Her madde tek bir bulgu veya katkı söylesin ve tek başına anlaşılsın. Kısaltma kullanma.
+- İlk madde en önemli sonucu versin. Yöntemi ancak katkının kendisiyse yaz.
+- Her maddenin yanına boşluklarla birlikte karakter sayısını ayrı sütunda yaz. Sınırı aşanı kısalt.`,
+
+    pkgContrib: `Yazar katkıları
+- CRediT rollerini kullan ve adlarını İngilizce bırak: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, Writing – review & editing.
+- Anlattıklarımı rollere dağıt ve önce bir tablo olarak göster. Emin olmadığın rolü [BELİRSİZ] diye işaretle; kimseye söylemediğim bir rol verme.
+- Ardından derginin isteyebileceği düz metin biçimini yaz.
+- ICMJE dört ölçütü birlikte arar: çalışmaya önemli katkı, metni yazma veya eleştirel gözden geçirme, son sürümü onaylama, çalışmanın sorumluluğunu üstlenme. Karşılandığını göremediğin yazarı bana söyle, kararı sen verme.
+- Ölçütleri karşılamayan katkıları teşekkür bölümü için ayrı yaz. Teşekkür edilecek kişilerden yazılı izin almam gerekebileceğini hatırlat.
+- Yapay zekâyı yazar olarak yazma.`,
+
+    pkgAi: `Yapay zekâ kullanım beyanı
+- Aracın adını, biliniyorsa sürümünü, ne için ve hangi aşamada kullanıldığını, çıktıyı kimin nasıl denetlediğini yaz.
+- Söylemediğim bir kullanımı ekleme, söylediğimi de küçültme. "Yalnızca dil düzeltme için" ifadesini ancak ben öyle dediysem kullan.
+- Derginin kuralı yoksa ICMJE'nin yerleştirmesini izle: yazım yardımı teşekkür bölümünde, veri toplama, analiz veya şekil üretimi yöntem bölümünde.
+- Bu paketin de yapay zekâ yardımıyla hazırlandığını hesaba kat ve bunun beyana girip girmeyeceğini bana sor.
+- Yapay zekâ kullanmadığımı söylediysem bunu söyleyen tek cümle yaz.
+- Sorumluluğun yazarlarda olduğunu belirt.`,
+
     promoSteps: `1. Önce makalenin PDF'ini ve yanıtlarımın tamamını oku. PDF yoksa iste. Okumadan metin yazma.
 2. Yanıtlarımı makaleyle karşılaştır. Sayı, katılımcı, yöntem veya sonuç uyuşmuyorsa farkı göster ve hangisinin doğru olduğunu sor.
 3. Eksikleri sor. En fazla beş soruyla başla ve yanıtımı bekle. Sorunun nereden çıktığını veya sonucun işimde neyi değiştirdiğini anlatmadıysam önce bunları sor; bunlar makalede bulunmaz.
@@ -341,6 +400,65 @@ At the end, add:
 - To do: start with jobs that take long or hold up others. If there is a due date, name any job that will not fit.
 - Points to raise with the editor, such as conflicting requests from reviewers.
 - What I still need to decide.`,
+
+    guideSteps: `1. Read my whole manuscript and any supplementary files. If the manuscript is not in this chat, ask for it. Do not assess anything before you have read it.
+2. Say whether this guideline fits the study. If another guideline, or an extension of this one, fits better, explain why and ask me.
+3. If you can, open the official checklist and work from the full wording of its items. If you cannot, say so. The topics below are shortened and do not replace the official text.
+4. Look for every item in the manuscript and fill in the table described below. Do not skip any item.
+5. Below the table, list the gaps in order of importance and tell me which to fix first.
+6. Ask me for the missing information, starting with no more than five questions. After my reply, suggest the sentence to add and where it goes.`,
+
+    guideCheck: `Assessment
+- Table columns: item number, topic, status, place in the manuscript, what is missing.
+- Status must be one of these: Reported, Partly, Not reported, Not applicable.
+- For "Reported" and "Partly", give a short quotation from the manuscript and the section name. If you cannot find a quotation, do not write "Reported".
+- For "Not applicable", give the reason in one sentence. For design-specific items, assess only the part that belongs to my design.
+- Something that is not written down may still have been done. Ask me whether it was.
+- This assessment does not score the quality of the study; it only looks at what was reported. Do not give a total score.
+- Do not invent registration numbers, ethics approvals, dates, numbers or details of the methods.`,
+
+    pkgSteps: `1. First read my whole manuscript and my answers. If the manuscript is not in this chat, ask for it. Do not write any text before you have read it.
+2. If you can open the journal's author guidelines, check the documents required, the length limits and the rules on AI. If you cannot, tell me which rules I need to check myself.
+3. Compare my answers with the manuscript. If numbers, authors, funding or ethics details do not match, show me the difference and ask which is right.
+4. Ask about the gaps. Start with no more than five questions and wait for my reply.
+5. Write the documents in the order below, each under its own heading and ready to copy.
+6. At the very end, list the statements I need to confirm before submitting.`,
+
+    pkgFidelity: `Accuracy
+- Take findings and numbers only from the manuscript. Do not make a claim stronger than it is there.
+- Do not write a statement I did not make as if it were true. If I gave no answer on approval by all authors, consideration by another journal, ethics approval or conflicts of interest, mark it [CONFIRM: statement].
+- Do not sign for the authors or submit anything. The final reading and the submission are mine.`,
+
+    pkgCover: `Cover letter
+- Stay within one page, about 300 words.
+- Order: title and type of the article, its question and most important result, why it matters to this journal's readers, the required statements, details of the corresponding author.
+- Do not repeat the abstract. The editor should find out in the first paragraph what this article says.
+- Do not praise the journal or use unsupported words such as "first" or "groundbreaking". Show the fit through the topic and the readers.
+- If I mentioned a preprint, a conference presentation, another paper from the same data or an earlier submission, state it openly.
+- If I used AI, mention it in one sentence in the letter as well.
+- If I suggested reviewers, put the names in a separate list. Warn me to check anyone who may share publications or an institution with us. Do not make up reviewer names or email addresses.`,
+
+    pkgHighlights: `Highlights
+- Limit to apply: {{sinir}}.
+- Each point states one finding or contribution and makes sense on its own. Use no abbreviations.
+- The first point gives the most important result. Mention the method only if it is the contribution itself.
+- Give the number of characters, including spaces, in a separate column next to each point. Shorten any that exceed the limit.`,
+
+    pkgContrib: `Author contributions
+- Use the CRediT roles: Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, Writing – review & editing.
+- Sort what I told you into the roles and show it first as a table. Mark a role you are unsure of as [UNCLEAR]; do not give anyone a role I did not mention.
+- Then write the plain text version a journal may ask for.
+- ICMJE requires four criteria together: a substantial contribution to the work, drafting or critically reviewing the text, approval of the final version, and accountability for the work. Tell me about any author for whom you cannot see this; do not decide for me.
+- Write contributions that do not meet the criteria separately, for the acknowledgements. Remind me that I may need written permission from the people thanked.
+- Do not list an AI as an author.`,
+
+    pkgAi: `AI use statement
+- Give the name of the tool, its version if known, what it was used for and at which stage, and who checked the output and how.
+- Do not add a use I did not mention, and do not play down one I did. Write "only for language editing" only if I said so.
+- If the journal has no rule, follow the placement ICMJE gives: writing help in the acknowledgements; data collection, analysis or figure generation in the methods.
+- Take into account that this package is also prepared with the help of AI, and ask me whether to include that in the statement.
+- If I said I did not use AI, write a single sentence that says so.
+- State that the authors are responsible for the content.`,
 
     promoSteps: `1. First read the article PDF and all my answers. If there is no PDF, ask for it. Do not write any text before you have read it.
 2. Compare my answers with the article. If a number, participant detail, method or result does not match, show me the difference and ask which is right.
