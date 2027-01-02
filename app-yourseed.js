@@ -1,5 +1,6 @@
 /* YourSeed: yanıtlardan yapay zekâya verilecek promptu kuran uygulama.
-   Sorular ve arayüz metni: app-yourseed-content.js, yazım kuralları: app-yourseed-rules.js, dikte: app-yourseed-mic.js */
+   Sorular ve arayüz metni: app-yourseed-content.js, yazım kuralları: app-yourseed-rules.js, dikte: app-yourseed-mic.js,
+   gönderim kontrolü: app-yourseed-check.js */
 (() => {
   const L = document.documentElement.lang === 'tr' ? 'tr' : 'en';
   const C = window.YS_CONTENT[L], R = window.YS_RULES[L], U = C.ui, P = C.prompt;
@@ -7,12 +8,14 @@
   const TONE = 'tone.text';
   const SPEECH = [['tr-TR', 'Türkçe'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['de-DE', 'Deutsch'], ['fr-FR', 'Français'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-BR', 'Português (BR)'], ['nl-NL', 'Nederlands'], ['pl-PL', 'Polski'], ['ru-RU', 'Русский'], ['ar-SA', 'العربية'], ['hi-IN', 'हिन्दी'], ['zh-CN', '中文'], ['ja-JP', '日本語'], ['ko-KR', '한국어']];
   const LETTER = 'review.letter';
+  const CHECK = 'check.text';
+  const EXPECT = ['abstract', 'keywords', 'intro', 'methods', 'results', 'discussion', 'references', 'ethics', 'funding', 'conflict'];
   const flat = sections => sections.flatMap(s => s.items.map(([id, text, hint]) => ({ id, text, hint })));
   const ARTICLE = flat(C.questions), PLAN = flat(C.plan), REVIEW = flat([{ items: C.review }]);
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ mode: 'article', task: 'rewrite', planTarget: 'project', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ mode: 'article', task: 'rewrite', planTarget: 'project', answers: {}, status: {}, fields: {}, tools: [], comments: [], split: '', nextComment: 1, write: C.write.map(w => w[0]), expect: EXPECT, speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -21,7 +24,7 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); note.textContent = U.saved; }
-    catch { note.textContent = U.saveFail; }
+    catch { note.textContent = U.saveFail; if (S.mode === 'check') toast(U.saveFailCheck); }
   }
 
   /* ---------- Küçük yardımcılar ---------- */
@@ -50,6 +53,7 @@
     if (S.mode === 'article') return ARTICLE;
     if (S.mode === 'plan') return PLAN;
     if (S.mode === 'review') return [...S.comments.map(c => ({ id: c.id, text: commentLabel(c) })), ...REVIEW];
+    if (S.mode === 'check') return [{ id: CHECK, text: U.checkQ }];
     return [{ id: TONE, text: U.toneQ }];
   }
   const handled = q => Boolean(answer(q.id) || S.status[q.id]);
@@ -450,22 +454,22 @@
   const bar = h('div', { className: 'ys-bar' }, h('div', { className: 'ys-bar__in' },
     barMic, h('div', { className: 'ys-bar__info' }, barState, barText), speech, nextBtn, copyBtn));
   if (!mic.supported) { barMic.hidden = speech.hidden = barState.hidden = true; }
-  syncers.push(() => { speech.value = S.speech; nextBtn.hidden = S.mode === 'tone'; });
+  syncers.push(() => { speech.value = S.speech; nextBtn.hidden = S.mode === 'tone'; bar.hidden = S.mode === 'check'; });
 
-  async function copy() {
-    const text = buildPrompt();
+  async function copy(text, source) {
     let ok = true;
     try { await navigator.clipboard.writeText(text); }
     catch {
       const range = document.createRange();
-      range.selectNodeContents(preview);
+      range.selectNodeContents(source);
       getSelection().removeAllRanges();
       getSelection().addRange(range);
       ok = document.execCommand('copy');
     }
     toast(ok ? U.copied : U.copyFail);
   }
-  copyBtn.addEventListener('click', copy);
+  const copyPrompt = () => copy(buildPrompt(), preview);
+  copyBtn.addEventListener('click', copyPrompt);
 
   const toastBox = h('div', { className: 'ys-toast', role: 'status', hidden: true });
   let toastTimer = 0;
@@ -483,7 +487,7 @@
   let previewTimer = 0;
   syncers.push(() => {
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => { preview.textContent = buildPrompt(); }, 120);
+    if (S.mode !== 'check') previewTimer = setTimeout(() => { preview.textContent = buildPrompt(); }, 120);
     const review = S.mode === 'review', list = review ? S.comments : questions();
     progress.textContent = fill(review ? U.progressReview : U.progress, { n: String(list.filter(handled).length), t: String(list.length) });
     progress.hidden = S.mode === 'tone' || !list.length;
@@ -494,25 +498,95 @@
     h('a', { href: url, download: 'yourseed-prompt.md' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  let sure = 0;
-  const clearBtn = h('button', { type: 'button', className: 'ys-btn', on: { click: () => {
-    if (!sure) {
-      clearBtn.textContent = U.clearSure;
-      sure = setTimeout(() => { sure = 0; clearBtn.textContent = U.clear; }, 4000);
-      return;
-    }
-    clearTimeout(sure);
-    sure = 0;
-    clearBtn.textContent = U.clear;
-    mic.stop();
-    // Yalnızca açık sekme silinir; alan, dil ve araç seçimi gibi ortak tercihler kalır
-    for (const { id } of questions()) { delete S.answers[id]; delete S.status[id]; }
-    const own = { article: ['journal', 'abs'], tone: ['type'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'] };
-    for (const id of own[S.mode]) delete S.fields[id];
-    if (S.mode === 'review') { delete S.answers[LETTER]; S.comments = []; S.split = ''; renderCards(); }
-    changed();
-    toast(U.cleared);
-  } } }, U.clear);
+  function clearButton(label) {
+    let sure = 0;
+    const clearBtn = h('button', { type: 'button', className: 'ys-btn', on: { click: () => {
+      if (!sure) {
+        clearBtn.textContent = U.clearSure;
+        sure = setTimeout(() => { sure = 0; clearBtn.textContent = label; }, 4000);
+        return;
+      }
+      clearTimeout(sure);
+      sure = 0;
+      clearBtn.textContent = label;
+      mic.stop();
+      // Yalnızca açık sekme silinir; alan, dil ve araç seçimi gibi ortak tercihler kalır
+      for (const { id } of questions()) { delete S.answers[id]; delete S.status[id]; }
+      const own = { article: ['journal', 'abs'], tone: ['type'], plan: ['projectName', 'docLang', 'deadline', 'planSkills'], review: ['msTitle', 'revJournal', 'decision', 'revDeadline', 'reviewSkills'], check: ['limitMain', 'limitAbs', 'limitItems'] };
+      for (const id of own[S.mode]) delete S.fields[id];
+      if (S.mode === 'review') { delete S.answers[LETTER]; S.comments = []; S.split = ''; renderCards(); }
+      if (S.mode === 'check') S.expect = EXPECT;
+      changed();
+      toast(U.cleared);
+    } } }, label);
+    return clearBtn;
+  }
+
+  /* ---------- Gönderim kontrolü ---------- */
+  // "3.500", "3 500 kelime", "200-250" -> en büyük sayı; sayı yoksa 0
+  const limit = id => Math.max(0, ...(val(id).match(/\d{1,3}(?:[.,\s]\d{3})+(?!\d)|\d+/g) || []).map(n => +n.replace(/\D/g, '')));
+  const num = n => n.toLocaleString(L);
+  const checkArea = h('textarea', { id: 'q-check', rows: 12, placeholder: U.checkPh, 'aria-describedby': 'ys-check-help', on: { input: e => { S.answers[CHECK] = e.target.value; changed(); } } });
+  const checkOut = h('div', { className: 'ys-result' });
+  const checkActions = h('div', { className: 'ys-actions' },
+    h('button', { type: 'button', className: 'ys-btn ys-btn--main', on: { click: () => copy(checkReport(), checkOut) } }, U.copyResult), clearButton(U.clearCheck));
+  function findings() {
+    const r = window.YSCheck(answer(CHECK)), issues = [], rows = [];
+    const add = (text, help) => issues.push([text, help]);
+    const limits = { main: limit('limitMain'), abs: limit('limitAbs'), items: limit('limitItems') };
+    const count = (label, n, max) => rows.push([label, fill(U.nWords, { n: num(n) }), max ? fill(U.ofLimit, { n: num(max) }) : max === 0 ? U.noLimit : '', max > 0 && n > max]);
+    const list = a => a.join(', ');
+    if (r.noHeads) add(U.iNoHeads);
+    if (limits.main && r.main > limits.main) add(fill(U.iMain, { n: num(r.main - limits.main) }));
+    const abstracts = r.abstracts.map(a => ({ words: a.words, title: a.title || U.cAbs }));
+    for (const a of abstracts) if (limits.abs && a.words > limits.abs) add(fill(U.iAbs, { t: a.title, n: num(a.words - limits.abs) }));
+    const items = r.tables + r.figures;
+    if (limits.items && items > limits.items) add(fill(U.iItems, { n: num(items - limits.items) }));
+    const missing = Object.keys(U.parts).filter(id => S.expect.includes(id) && !r.has(id) && !(id === 'intro' && r.untitledIntro));
+    if (missing.length && !r.noHeads) add(fill(U.iMissing, { l: list(missing.map(id => U.parts[id])) }), U.iMissingHelp);
+    if (r.untitledIntro && S.expect.includes('intro')) add(U.iUntitled);
+    if (r.empty.length) add(fill(U.iEmpty, { l: list(r.empty) }));
+    if (r.unmentioned.length) add(fill(U.iUnmentioned, { l: list(r.unmentioned) }));
+    if (r.uncaptioned.length) add(fill(U.iUncaptioned, { l: list(r.uncaptioned) }), U.iUncaptionedHelp);
+
+    count(U.cMain, r.main, limits.main);
+    if (abstracts.length) abstracts.forEach(a => count(a.title, a.words, limits.abs));
+    else rows.push([U.cAbs, U.notFound, '', false]);
+    const over = limits.items > 0 && items > limits.items, itemLimit = limits.items ? fill(U.ofLimit, { n: num(limits.items) }) : U.noLimit;
+    rows.push([`${U.cTables} + ${U.cFigures}`, `${num(r.tables)} + ${num(r.figures)}`, itemLimit, over]);
+    count(U.cTotal, r.total);
+    return { issues, rows, segments: r.segments.map(s => [s.title || U.segIntro, num(s.words)]) };
+  }
+  const issueTitle = f => (f.issues.length ? fill(U.issuesN, { n: num(f.issues.length) }) : U.issuesNone);
+  function checkReport() {
+    const f = findings();
+    return join([
+      [issueTitle(f), ...f.issues.map(([t]) => `- ${t}`)].join('\n'),
+      f.rows.map(([k, v, l]) => `${k}: ${v}${l ? ` (${l})` : ''}`).join('\n'),
+      f.segments.length ? [U.segLabel, ...f.segments.map(([k, v]) => `- ${k}: ${v}`)].join('\n') : ''
+    ]) + '\n';
+  }
+  function paintCheck() {
+    const empty = !answer(CHECK);
+    checkActions.hidden = empty;
+    if (empty) return checkOut.replaceChildren(h('p', { className: 'ys-help' }, U.checkEmpty));
+    const f = findings();
+    checkOut.replaceChildren(
+      h('p', { className: 'ys-progress' }, issueTitle(f)),
+      f.issues.length ? h('ul', { className: 'ys-issues' }, ...f.issues.map(([t, help]) => h('li', {}, t, help ? h('small', {}, help) : null))) : '',
+      h('table', { className: 'ys-counts' }, h('tbody', {}, ...f.rows.map(([k, v, l, over]) => h('tr', { className: over ? 'ys-over' : '' }, h('th', { scope: 'row' }, k), h('td', {}, v), h('td', {}, l))))),
+      f.segments.length ? h('div', {}, h('p', { className: 'ys-progress' }, U.segLabel),
+        h('table', { className: 'ys-counts' }, h('tbody', {}, ...f.segments.map(([k, v]) => h('tr', {}, h('th', { scope: 'row' }, k), h('td', {}, v)))))) : '',
+      h('p', { className: 'ys-help' }, U.checkNote));
+  }
+  let checkTimer = 0;
+  syncers.push(() => {
+    clearTimeout(checkTimer);
+    if (S.mode !== 'check') return;
+    if (checkArea.value !== (S.answers[CHECK] || '')) checkArea.value = S.answers[CHECK] || '';
+    checkTimer = setTimeout(paintCheck, 150);
+  });
+  const limitField = (id, label) => field(id, label, '', { mode: 'check', help: U.limitBad, when: () => val(id) && !limit(id) });
 
   function toolsSection(mode, skillsId, placeholder, help) {
     return section(`${mode}-tools`, U.toolsLabel, mode,
@@ -521,9 +595,16 @@
   }
 
   /* ---------- Sayfa ---------- */
+  const promptSection = section('prompt', U.promptLabel, '',
+    progress, promptHelp, preview,
+    h('div', { className: 'ys-actions' },
+      h('button', { type: 'button', className: 'ys-btn ys-btn--main', on: { click: copyPrompt } }, U.copy),
+      h('button', { type: 'button', className: 'ys-btn', on: { click: download } }, U.download), clearButton(U.clear)),
+    note);
+  syncers.push(() => { promptSection.hidden = S.mode === 'check'; });
   const app = document.getElementById('ys-app');
   app.replaceChildren(
-    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['tone', U.modeTone], ['review', U.modeReview]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
+    chips('YourSeed', [['plan', U.modePlan], ['article', U.modeArticle], ['tone', U.modeTone], ['check', U.modeCheck], ['review', U.modeReview]], m => S.mode === m, m => { if (S.mode !== m) { mic.stop(); S.mode = m; current = ''; } }),
     mic.supported ? '' : h('p', { className: 'ys-notice' }, U.unsupported),
     section('setup', U.setup, 'article',
       h('div', { className: 'ys-fields' },
@@ -563,12 +644,16 @@
         field('lang', U.langTone, U.langDefault, { mode: 'tone' }), field('type', U.type, U.typeDefault, { mode: 'tone' }),
         field('field', U.field, U.fieldPh, { mode: 'tone', help: U.audiologyOn, when: isAudiology }), field('terms', U.terms, U.termsPh, { mode: 'tone' }),
         field('refs', U.refs, U.refsDefault, { mode: 'tone' }), field('skills', U.skills, U.skillsPh, { mode: 'tone', help: U.skillsHelp }))),
-    section('prompt', U.promptLabel, '',
-      progress, promptHelp, preview,
-      h('div', { className: 'ys-actions' },
-        h('button', { type: 'button', className: 'ys-btn ys-btn--main', on: { click: copy } }, U.copy),
-        h('button', { type: 'button', className: 'ys-btn', on: { click: download } }, U.download), clearBtn),
-      note)
+    section('check-text', U.textLabel, 'check',
+      h('div', { className: 'ys-q' },
+        h('label', { className: 'ys-q__text', htmlFor: checkArea.id }, U.checkQ), h('p', { className: 'ys-help', id: 'ys-check-help' }, U.checkHelp),
+        h('div', { className: 'ys-answer ys-answer--plain' }, checkArea))),
+    section('check-rules', U.rulesLabel, 'check',
+      h('p', { className: 'ys-help' }, U.rulesHelp),
+      h('div', { className: 'ys-fields' }, limitField('limitMain', U.limitMain), limitField('limitAbs', U.limitAbs), limitField('limitItems', U.limitItems)),
+      h('div', { className: 'ys-field' }, h('span', {}, U.expect), chips(U.expect, Object.entries(U.parts), id => S.expect.includes(id), toggleIn('expect')))),
+    section('check-result', U.resultLabel, 'check', checkOut, checkActions),
+    promptSection
   );
   document.body.append(bar, dialog, toastBox);
 
