@@ -10,7 +10,7 @@
   const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
   /* ---------- Durum ---------- */
-  const blank = () => ({ answers: {}, status: {}, fields: {}, docs: ['core', 'adult', 'permit'], speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
+  const blank = () => ({ answers: {}, status: {}, fields: {}, tools: [], docs: ['core', 'adult', 'permit'], speech: L === 'tr' ? 'tr-TR' : 'en-US', consent: false, local: false });
   let S = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -43,6 +43,17 @@
   /* ---------- Prompt ---------- */
   const join = parts => parts.filter(Boolean).join('\n\n');
 
+  function toolBlock() {
+    const tools = C.tools.filter(([id]) => S.tools.includes(id)), other = val('otherTools');
+    return join([
+      P.tools,
+      tools.length || other ? join([
+        tools.length ? P.toolsIntro + '\n' + tools.map(t => `- ${t[1]}: ${t[2]}`).join('\n') : '',
+        other ? `${P.toolsOther}: ${other}.` : '', P.toolsRule
+      ]) : P.noTools
+    ]);
+  }
+
   function buildPrompt() {
     const lang = val('lang') || U.langDefault, skills = val('skills');
     const docs = C.docs.filter(([id]) => S.docs.includes(id));
@@ -59,6 +70,7 @@
       P.info, info.map(([k, v]) => `- ${k}: ${v}`).join('\n'),
       P.board, P.boardText, P.boardRule,
       P.how, P.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'), fill(P.talk, { dil: lang }),
+      toolBlock(),
       skills ? join([P.skills, fill(P.skillsText, { b: skills })]) : '',
       P.rules, R.content, R.consistency, R.vulnerable, R.records, inTurkiye() ? R.turkiye : R.elsewhere,
       P.docs, has('adult', 'parent', 'child', 'privacy', 'invite') ? R.plain : '', has('core', 'permit', 'scale') ? R.official : '',
@@ -309,9 +321,11 @@
       h('div', { className: 'ys-field' }, h('span', {}, U.docsLabel), h('small', {}, U.docsHelp), chips(U.docsLabel, C.docs, id => S.docs.includes(id), toggleIn('docs'))),
       h('div', { className: 'ys-fields' },
         field('country', U.country, U.countryDefault || U.countryPh), field('lang', U.lang, U.langDefault),
-        field('field', U.field, U.fieldPh), field('kind', U.kind, U.kindPh),
-        field('skills', U.skills, U.skillsPh, { wide: true, help: U.skillsHelp }))),
+        field('field', U.field, U.fieldPh), field('kind', U.kind, U.kindPh))),
     ...C.questions.map(s => section(s.id, s.label, ...s.items.map(([id, text, hint]) => question({ id, text, hint })))),
+    section('tools', U.toolsLabel,
+      h('div', { className: 'ys-field' }, h('small', {}, U.toolsHelp), chips(U.toolsLabel, C.tools, id => S.tools.includes(id), toggleIn('tools'))),
+      h('div', { className: 'ys-fields' }, field('otherTools', U.otherTools, U.otherToolsPh, { wide: true }), field('skills', U.skills, U.skillsPh, { wide: true, help: U.skillsHelp }))),
     section('prompt', U.promptLabel,
       progress, h('p', { className: 'ys-help' }, U.promptHelp), preview,
       h('div', { className: 'ys-actions' },
