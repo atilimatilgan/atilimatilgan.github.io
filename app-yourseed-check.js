@@ -58,7 +58,7 @@ window.YSCheck = (() => {
   const NUM = '(?:[SE]?\\d{1,3}(?:\\.\\d{1,3})*|[IVX]{1,5}(?![\\p{L}\\d]))';
   const PRE = '((?:supplement(?:ary|al)|suppl?\\.|online|ek)\\s+)?';
   const CAPTION = new RegExp(`^${PRE}${NAME}\\s*(${NUM})([A-Za-z](?![\\p{L}]))?(.*)$`, 'iu');
-  const MENTION = new RegExp(`(?<![\\p{L}\\d])${PRE}${NAME}\\s*(${NUM})[A-Za-z]?(?![\\p{L}])((?:\\s*(?:,\\s*(?:and|ve)|,|and|ve|&|to|through|ile|–|-)\\s*(?:(?:tables?|tablo|figures?|figs?\\.?|şekil)\\s*)?(?:[SE]?\\d{1,3}[A-Za-z]?|[IVX]{1,5})(?![\\p{L}\\d]|[.]\\d|\\s*%))*)`, 'giu');
+  const MENTION = new RegExp(`(?<![\\p{L}])${PRE}${NAME}\\s*(${NUM})[A-Za-z]?(?![\\p{L}])((?:\\s*(?:,\\s*(?:and|ve)|,|and|ve|&|to|through|ile|–|-)\\s*(?:(?:tables?|tablo|figures?|figs?\\.?|şekil)\\s*)?(?:[SE]?\\d{1,3}[A-Za-z]?|[IVX]{1,5})(?![\\p{L}\\d]|[.]\\d|\\s*%))*)`, 'giu');
   const PLACEHOLDER = /(?:insert|place|about here|near here|buraya|yaklaşık)/iu;
   const ROMAN = { I: 1, V: 5, X: 10 };
   function number(raw) {
