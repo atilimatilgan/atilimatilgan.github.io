@@ -1,0 +1,47 @@
+/* PhraseSeed: arayüz metinleri (TR/EN) */
+window.PS_CONTENT = {
+  tr: {
+    tabs: { find: 'İfade ara', compare: 'İki ifadeyi karşılaştır' },
+    search: 'Arama', find: 'İfaden veya cümlen', ph: 'little is known about the', a: 'Birinci ifade', b: 'İkinci ifade', pa: 'associated with', pb: 'related with',
+    findHelp: 'Emin olamadığın sözcüğün yerine * koy, yazarların oraya ne yazdığını gör. Uzun cümle de yapıştırabilirsin, parça parça aranır.',
+    compareHelp: 'İki söyleyişten hangisinin makale özetlerinde daha çok geçtiğini gör.',
+    examples: 'Dene:', samples: ['play a * role in', 'these findings are consistent with *', 'speech perception in noise was', 'gürültüde konuşmayı anlama'],
+    pairs: [['associated with', 'related with'], ['in quiet and in noise', 'in quiet and noise'], ['hearing impaired children', 'children with hearing loss']],
+    field: 'Alan', fields: { all: 'Tüm alanlar', health: 'Sağlık bilimleri', hearing: 'Konuşma ve işitme' },
+    sort: 'Örnek sırası', sorts: { rel: 'En ilgili', cited: 'En çok atıf alan', recent: 'En yeni' },
+    go: 'Ara', goCompare: 'Karşılaştır', busy: 'Aranıyor…',
+    privacy: 'Yazdığın ifade arama için OpenAlex\'e gönderilir. Bu uygulama onu başka yere göndermez ve kaydetmez.',
+    results: 'Örnekler', count: '{n} özette geçiyor', countStem: 'Birebir geçmiyor. Çekim farkıyla {n} özette geçiyor.', parts: 'Cümlenin tamamı hiçbir özette geçmiyor. Ortak parçaları olan cümleler aşağıda.', partsLong: 'Uzun cümleler parça parça aranır. Ortak parçaları olan cümleler aşağıda.',
+    partsLabel: 'Başka yazarların da kullandığı parçalar', partsHelp: 'Bir parçaya dokun, onu tek başına ara.',
+    gap: 'Boşluğa en çok gelenler', after: 'Hemen ardından gelenler', before: 'Hemen önünde gelenler', gapHelp: '{n} örnek cümledeki sayılar. Birine dokun, ifadenin tamamını ara.', sideHelp: 'Aşağıdaki {n} örnek cümleye göre. Birine dokun, aramayı genişlet.',
+    none: 'Bu ifade hiçbir özette bulunamadı. Daha kısa bir parça dene veya alanı genişlet.', noExamples: 'Örnek cümle çıkarılamadı, ifade cümle sınırına denk gelmiş olabilir.', noText: 'Özetlerde aranacak en az iki sözcük yaz.', star: 'Tek bir * kullan, yanında en az iki sözcük olsun.', two: 'İki kutuya da birer ifade yaz.',
+    more: 'Daha çok örnek', scholar: 'Google Scholar\'da aç', etal: 've ark.', noAuthor: 'Yazar bilgisi yok', open: 'Makaleyi aç',
+    times: '"{a}" yaklaşık {x} kat daha sık.', same: 'İkisi hemen hemen aynı sıklıkta.', neither: 'İki ifade de özetlerde bulunamadı.', only: 'Yalnızca "{a}" bulundu.', compareNote: 'Sık geçen her zaman doğru olan değildir. İki ifade farklı anlamlar taşıyor olabilir, örneklere bak.', see: 'Örnekleri gör',
+    limit: 'Bugünkü ücretsiz arama hakkın doldu. Yarın yenilenir veya aşağıya kendi OpenAlex anahtarını ekleyebilirsin.', badKey: 'OpenAlex anahtarı kabul edilmedi. Anahtarı denetle veya sil.', fail: 'Arama yapılamadı. İnternet bağlantını denetleyip yeniden dene.',
+    left: 'Bugün yaklaşık {n} arama hakkın kaldı.',
+    about: 'Kaynak', aboutText: ['Örnekler OpenAlex\'teki makale özetlerinden gelir. Tam metinler aranmaz, özeti açık olmayan makaleler görünmez. Google Scholar başka uygulamaların arama yapmasına izin vermediği için oraya yalnızca bağlantı veriliyor.', 'Kalıp ifadeleri rahatça kullanabilirsin. Bir yazara özgü cümleyi aynen alma, kendi sözlerinle yaz ve kaynağı göster. Türkçe özet sayısı İngilizceden çok daha azdır.'],
+    key: 'OpenAlex anahtarı (isteğe bağlı)', keyHelp: 'Anahtarsız günde yaklaşık 100 arama yapılabilir, aynı ağı kullananlar bu hakkı paylaşabilir. Ücretsiz anahtarla sınır yaklaşık 1.000 olur. Anahtar yalnızca bu tarayıcıda saklanır ve OpenAlex\'e gönderilir.', keyLink: 'Ücretsiz anahtar al'
+  },
+  en: {
+    tabs: { find: 'Find a phrase', compare: 'Compare two phrases' },
+    search: 'Search', find: 'Your phrase or sentence', ph: 'little is known about the', a: 'First phrase', b: 'Second phrase', pa: 'associated with', pb: 'related with',
+    findHelp: 'Put * in place of a word you are unsure of to see what authors write there. You can also paste a long sentence; it is searched in parts.',
+    compareHelp: 'See which of two wordings appears more often in article abstracts.',
+    examples: 'Try:', samples: ['play a * role in', 'these findings are consistent with *', 'speech perception in noise was', 'little is known about the'],
+    pairs: [['associated with', 'related with'], ['in quiet and in noise', 'in quiet and noise'], ['hearing impaired children', 'children with hearing loss']],
+    field: 'Field', fields: { all: 'All fields', health: 'Health sciences', hearing: 'Speech and hearing' },
+    sort: 'Order of examples', sorts: { rel: 'Most relevant', cited: 'Most cited', recent: 'Newest' },
+    go: 'Search', goCompare: 'Compare', busy: 'Searching…',
+    privacy: 'Your phrase is sent to OpenAlex to run the search. This app does not send it anywhere else or store it.',
+    results: 'Examples', count: 'Found in {n} abstracts', countStem: 'No exact match. Found in {n} abstracts with different word endings.', parts: 'The whole sentence does not appear in any abstract. These sentences share parts of it.', partsLong: 'Long sentences are searched in parts. These sentences share parts of yours.',
+    partsLabel: 'Parts that other authors also use', partsHelp: 'Select a part to search for it on its own.',
+    gap: 'Most common words in the gap', after: 'What comes right after', before: 'What comes right before', gapHelp: 'Counts from {n} example sentences. Select one to search the full phrase.', sideHelp: 'Based on the {n} example sentences below. Select one to extend the search.',
+    none: 'This phrase was not found in any abstract. Try a shorter part or a wider field.', noExamples: 'No example sentence could be extracted. The phrase may run across a sentence break.', noText: 'Type at least two words to search for.', star: 'Use a single * with at least two other words.', two: 'Type a phrase in both boxes.',
+    more: 'More examples', scholar: 'Open in Google Scholar', etal: 'et al.', noAuthor: 'No author listed', open: 'Open article',
+    times: '"{a}" is about {x} times as common.', same: 'Both are about equally common.', neither: 'Neither phrase was found in abstracts.', only: 'Only "{a}" was found.', compareNote: 'More common does not always mean correct. The two phrases may mean different things, so check the examples.', see: 'See examples',
+    limit: 'You have used today\'s free searches. They renew tomorrow, or you can add your own OpenAlex key below.', badKey: 'OpenAlex did not accept the key. Check it or remove it.', fail: 'The search failed. Check your connection and try again.',
+    left: 'About {n} searches left today.',
+    about: 'Source', aboutText: ['Examples come from article abstracts in OpenAlex. Full texts are not searched, and articles without an open abstract do not appear. Google Scholar does not let other apps run searches, so this app only links to it.', 'Common phrases are free to use. Do not copy a sentence that is particular to one author: write it in your own words and cite the source.'],
+    key: 'OpenAlex key (optional)', keyHelp: 'Without a key you get about 100 searches a day, possibly shared with others on your network. A free key raises this to about 1,000. The key is stored only in this browser and sent only to OpenAlex.', keyLink: 'Get a free key'
+  }
+};

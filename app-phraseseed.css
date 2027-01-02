@@ -1,0 +1,33 @@
+/* PhraseSeed. Ortak parçalar app-yourseed.css içindedir. */
+body { padding-bottom: 40px; }
+.ps-form, .ps-pane, .ps-out-box, .ps-examples, .ps-side { display: grid; gap: 14px; min-width: 0; }
+.ps-form { gap: 22px; }
+.ps-out-box { gap: 26px; }
+.ps-out-box:empty { display: none; }
+.ps-pane textarea { display: block; width: 100%; padding: 12px 14px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #333; font-size: 1.1rem; line-height: 1.5; resize: vertical; }
+.ps-tries, .ps-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ps-tries > span, .ps-opt > span { color: #666; font-size: 0.88rem; }
+.ps-opt { display: grid; gap: 8px; }
+.ps-pill { max-width: 100%; min-height: 40px; padding: 6px 13px; border: 1px solid #cfe3f2; border-radius: 8px; background: #f0f8fd; font-size: 0.93rem; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ps-pill:hover { border-color: #1a5fb4; }
+.ps-pill b { margin-left: 8px; color: #666; font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ps-live { color: #111; font-size: 1.15rem; font-weight: 600; line-height: 1.45; }
+.ps-live:empty { display: none; }
+.ps-group { display: grid; gap: 8px; }
+.ps-group h3, .ps-side h3 { color: #333; font-size: 1.02rem; line-height: 1.4; overflow-wrap: anywhere; }
+.ps-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid #e0e0e0; }
+.ps-list:empty { display: none; }
+.ps-list li { min-width: 0; padding: 16px 0; border-bottom: 1px solid #e0e0e0; }
+.ps-sentence { color: #333; font-size: 1.05rem; line-height: 1.65; overflow-wrap: anywhere; }
+.ps-sentence mark { padding: 1px 2px; border-radius: 3px; background: #cceeff; color: #111; font-weight: 600; }
+.ps-ref { margin-top: 6px; color: #666; font-size: 0.88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.ps-ref a, .ps-out, .ys-field small a { color: #1a5fb4; }
+.ps-out { justify-self: start; align-self: center; padding: 8px 0; font-size: 0.93rem; }
+.ps-text { color: #333; font-size: 0.95rem; line-height: 1.6; }
+.ps-examples .ys-btn { justify-self: start; }
+.ps-side + .ps-side { padding-top: 10px; }
+.ps-meter { height: 12px; border-radius: 4px; background: #eee; overflow: hidden; }
+.ps-meter i { display: block; height: 100%; border-radius: 4px; background: #1a5fb4; }
+.ys-field label { display: grid; gap: 7px; }
+@media (max-width: 768px) { body { padding-bottom: 24px; } }
+.ps-form, .ys-app .pub-year { scroll-margin-top: 90px; }
