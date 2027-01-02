@@ -113,7 +113,7 @@
   view.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(e.target.closest('.ss-m')); } });
 
   /* ---------- Metin bölümü ---------- */
-  const input = h('textarea', { className: 'ss-input', id: 'ss-text', placeholder: U.ph, spellcheck: false, 'aria-label': U.text, on: {
+  const input = h('textarea', { className: 'ss-input', id: 'ss-input', placeholder: U.ph, spellcheck: false, 'aria-label': U.text, on: {
     input: () => { S.text = input.value; save(); drawBar(); tools(); },
     paste: () => { const fresh = !input.value.trim(); setTimeout(() => { S.text = input.value; if (fresh && S.text.trim()) check(); }, 0); }
   } });
